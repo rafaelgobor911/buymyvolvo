@@ -116,6 +116,17 @@ export const SETTINGS: SettingDef[] = [
     fallback: 30,
   },
   {
+    key: "queue_max_age_days",
+    group: "operation",
+    label: "Idade máxima da fila (dias)",
+    help: "Posts mais antigos que isso não entram, e o job diário apaga de vez os anúncios nunca publicados e sem autorização. 0 desliga.",
+    kind: "number",
+    min: 0,
+    max: 365,
+    integer: true,
+    fallback: 20,
+  },
+  {
     key: "hashtag_budget_max",
     group: "operation",
     label: "Hashtags únicas por 7 dias",

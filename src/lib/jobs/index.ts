@@ -15,7 +15,15 @@ import { prefilter } from "@/lib/extraction/prefilter";
 import { collectBusinessDiscovery, collectHashtags } from "./collect";
 import type { JobDeps, JobOptions } from "./deps";
 import { expireListings, tokenHealth } from "./maintenance";
-import { type JobContext, type JobResult, type JobRun, runJob, type Sql } from "./runner";
+import { purgeStaleQueue } from "./purge";
+import {
+  type JobContext,
+  type JobResult,
+  type JobRun,
+  numberSetting,
+  runJob,
+  type Sql,
+} from "./runner";
 
 export { createJobDeps, type JobDeps, type JobOptions } from "./deps";
 export type { JobRun } from "./runner";
@@ -27,15 +35,22 @@ async function processPosts(
   options: JobOptions,
 ): Promise<JobResult> {
   const limit = options.limit ?? 50;
+  const maxAgeDays = await numberSetting(ctx.sql, "queue_max_age_days", 20);
   if (ctx.dryRun) {
     // No AI calls in a dry run: report what would be sent to extraction.
-    const pending = await ctx.sql<{ caption: string | null; source_type: string | null }[]>`
-      select rp.caption, s.type as source_type from public.raw_posts rp
+    const pending = await ctx.sql<
+      { caption: string | null; source_type: string | null; posted_at: Date | null }[]
+    >`
+      select rp.caption, s.type as source_type, rp.posted_at from public.raw_posts rp
       left join public.sources s on s.id = rp.source_id
       where rp.processing_status = 'pending' and rp.gone_at is null
       order by rp.fetched_at, rp.id limit ${limit}`;
+    const cutoff = maxAgeDays ? ctx.now.getTime() - maxAgeDays * 86_400_000 : null;
+    const isOld = (p: { posted_at: Date | null }) =>
+      cutoff !== null && p.posted_at !== null && p.posted_at.getTime() < cutoff;
+    const tooOld = pending.filter(isOld).length;
     const toExtract = pending.filter(
-      (p) => prefilter(p.caption, { origin: prefilterOrigin(p.source_type) }).pass,
+      (p) => !isOld(p) && prefilter(p.caption, { origin: prefilterOrigin(p.source_type) }).pass,
     ).length;
     const [edited] = await ctx.sql<{ n: number }[]>`
       select count(*)::int as n from public.raw_posts rp
@@ -52,6 +67,7 @@ async function processPosts(
     return {
       stats: {
         pending: pending.length,
+        tooOld,
         wouldExtract: toExtract,
         editedCaptions: edited?.n ?? 0,
         failedRetryable: failed?.n ?? 0,
@@ -61,7 +77,7 @@ async function processPosts(
   const pipelineDeps = { extract: deps.extract(), now: () => ctx.now };
   // Like the pipeline itself, this writes directly (process-posts never runs as a dry run here).
   const requeued = options.retryErrors ? await requeueFailedRawPosts(ctx.sql) : 0;
-  const result = await processPendingRawPosts(ctx.sql, pipelineDeps, { limit });
+  const result = await processPendingRawPosts(ctx.sql, pipelineDeps, { limit, maxAgeDays });
   // Captions edited after extraction: price and km follow the post (history in audit_log).
   const edits = await reprocessEditedCaptions(ctx.sql, pipelineDeps, {
     limit: Math.max(5, limit - result.processed),
@@ -119,6 +135,12 @@ export const JOBS = {
     description: "Expira anúncios só de hashtag após o prazo configurado (diário)",
     lockSeconds: 120,
     run: (ctx: JobContext) => expireListings(ctx),
+  },
+  "purge-stale-queue": {
+    description:
+      "Apaga de vez a fila antiga: anúncios nunca publicados e sem autorização, e posts com mais dias que o limite (diário)",
+    lockSeconds: 300,
+    run: (ctx: JobContext) => purgeStaleQueue(ctx),
   },
 } satisfies Record<
   string,

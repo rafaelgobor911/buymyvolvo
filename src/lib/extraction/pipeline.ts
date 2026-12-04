@@ -32,6 +32,8 @@ export interface PipelineDeps {
 }
 
 export type PipelineOutcome =
+  /** Published before the queue age limit: dropped before any AI call. */
+  | "too_old"
   | "blocklisted"
   | "prefiltered_out"
   | "not_listing"
@@ -197,11 +199,22 @@ export async function processRawPost(
   post: RawPostRow,
   deps: PipelineDeps,
   threshold: number,
+  options: { maxAgeDays?: number } = {},
 ): Promise<{ outcome: PipelineOutcome; usage: TokenUsage; model?: string; error?: string }> {
   const now = deps.now?.() ?? new Date();
   const caption = post.caption ?? "";
   const username = post.ig_username?.toLowerCase() ?? null;
   const base = { prompt_version: EXTRACTION_PROMPT_VERSION };
+
+  // Older than the queue age limit: it would never be published (the purge job deletes it).
+  if (
+    options.maxAgeDays &&
+    post.posted_at &&
+    post.posted_at.getTime() < now.getTime() - options.maxAgeDays * 86_400_000
+  ) {
+    await finish(sql, post.id, "not_listing", { ...base, skipped: "too_old" });
+    return { outcome: "too_old", usage: emptyUsage() };
+  }
 
   if (
     (await isBlocked(sql, "ig_media_id", post.ig_media_id)) ||
@@ -323,7 +336,7 @@ export async function processRawPost(
 export async function processPendingRawPosts(
   sql: postgres.Sql,
   deps: PipelineDeps,
-  options: { limit?: number } = {},
+  options: { limit?: number; maxAgeDays?: number } = {},
 ): Promise<PipelineStats> {
   const threshold = await publishThreshold(sql);
   const posts = await sql<RawPostRow[]>`
@@ -340,6 +353,7 @@ export async function processPendingRawPosts(
   const stats: PipelineStats = {
     processed: 0,
     outcomes: {
+      too_old: 0,
       blocklisted: 0,
       prefiltered_out: 0,
       not_listing: 0,
@@ -354,7 +368,9 @@ export async function processPendingRawPosts(
     errorMessages: [],
   };
   for (const post of posts) {
-    const { outcome, usage, model, error } = await processRawPost(sql, post, deps, threshold);
+    const { outcome, usage, model, error } = await processRawPost(sql, post, deps, threshold, {
+      maxAgeDays: options.maxAgeDays,
+    });
     stats.processed++;
     stats.outcomes[outcome]++;
     if (error) {

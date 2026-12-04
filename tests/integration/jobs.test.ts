@@ -243,6 +243,8 @@ describe.skipIf(!url)("collection jobs (fixtures)", () => {
     };
     const tag = await slugOf("fxm_tag_02");
     const shop = await slugOf("fxm_nordica_04");
+    // The page reads the real clock: start from a fresh listing whatever today's date is.
+    await sql`update public.listings set first_seen_at = now() where id = ${tag.id}`;
     expect((await getListingBySlug(tag.slug))?.possiblyUnavailable).toBe(false);
     await sql`update public.listings set first_seen_at = now() - interval '20 days'
               where id in (${tag.id}, ${shop.id})`;

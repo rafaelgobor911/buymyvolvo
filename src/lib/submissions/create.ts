@@ -63,7 +63,8 @@ export async function createPublicListing(
     const perDay = Number(limit?.value) > 0 ? Number(limit?.value) : 3;
     const [{ n }] = await sql<{ n: number }[]>`
       select count(*)::int as n from public.listing_submissions
-      where ip_hash = ${input.ipHash} and created_at > now() - interval '24 hours'`;
+      where ip_hash = ${input.ipHash}
+        and created_at > ${now}::timestamptz - interval '24 hours'`;
     if (n >= perDay) {
       return {
         ok: false,

@@ -14,6 +14,7 @@ const valid = {
   lead_dedupe_hours: "24",
   hashtag_stale_after_days: "14",
   hashtag_expire_after_days: "30",
+  queue_max_age_days: "20",
   hashtag_budget_max: "25",
   business_discovery_pages: "2",
   token_alert_days: "10",

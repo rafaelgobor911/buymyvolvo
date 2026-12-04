@@ -26,6 +26,8 @@ export function becameSold(before: string | null, after: string | null): boolean
 
 export interface UpsertResult {
   inserted: number;
+  /** New posts older than the queue age limit: not stored (they could never be published). */
+  skippedOld: number;
   /** raw_posts ids returned by this scan (new and known). */
   seenIds: string[];
   captionChanged: number;
@@ -37,12 +39,31 @@ export interface UpsertResult {
  * Upsert by ig_media_id (idempotent). A known post gets last_seen_at, its
  * current caption and, if the caption changed to "vendido", its listings are
  * marked sold. The first source that found a post stays its source_id.
+ *
+ * With `maxAgeDays` (the queue age limit), a post the site does not know yet
+ * and that was published before the limit is not stored: it could never be
+ * published, and the purge job deletes old posts, so storing it again would
+ * bring it back on every scan. Known posts are always updated (that is how
+ * published listings notice "vendido" and deleted posts).
  */
 export async function upsertPosts(
   tx: Tx,
-  input: { sourceId: string; username: string | null; media: IgMedia[]; now: Date },
+  input: {
+    sourceId: string;
+    username: string | null;
+    media: IgMedia[];
+    now: Date;
+    maxAgeDays?: number;
+  },
 ): Promise<UpsertResult> {
-  const result: UpsertResult = { inserted: 0, seenIds: [], captionChanged: 0, sold: 0, blocked: 0 };
+  const result: UpsertResult = {
+    inserted: 0,
+    skippedOld: 0,
+    seenIds: [],
+    captionChanged: 0,
+    sold: 0,
+    blocked: 0,
+  };
   if (input.media.length === 0) return result;
 
   const ids = input.media.map((m) => m.id);
@@ -59,10 +80,16 @@ export async function upsertPosts(
     ).map((r) => [r.ig_media_id, r.caption]),
   );
 
+  const cutoff = input.maxAgeDays ? input.now.getTime() - input.maxAgeDays * 86_400_000 : null;
   const soldPostIds: string[] = [];
   for (const m of input.media) {
     if (blocked.has(m.id)) {
       result.blocked++;
+      continue;
+    }
+    const postedAt = parseIgTimestamp(m.timestamp);
+    if (cutoff !== null && !previous.has(m.id) && postedAt && postedAt.getTime() < cutoff) {
+      result.skippedOld++;
       continue;
     }
     const caption = m.caption ?? null;
@@ -72,7 +99,7 @@ export async function upsertPosts(
         fetched_at, last_seen_at
       ) values (
         ${m.id}, ${input.sourceId}, ${m.permalink}, ${caption}, ${mediaType(m.media_type)},
-        ${input.username}, ${parseIgTimestamp(m.timestamp)}, ${input.now}, ${input.now}
+        ${input.username}, ${postedAt}, ${input.now}, ${input.now}
       )
       on conflict (ig_media_id) do update set
         last_seen_at = excluded.last_seen_at,

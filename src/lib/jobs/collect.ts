@@ -85,6 +85,7 @@ export async function collectBusinessDiscovery(
     failed: 0,
     posts: 0,
     new: 0,
+    skippedOld: 0,
     captionChanged: 0,
     sold: 0,
     gone: 0,
@@ -101,6 +102,7 @@ export async function collectBusinessDiscovery(
   const igUserId = deps.igUserId();
   const requestsBefore = client.requests;
   const pages = await numberSetting(ctx.sql, "business_discovery_pages", 2);
+  const maxAgeDays = await numberSetting(ctx.sql, "queue_max_age_days", 20);
 
   const started = Date.now();
   for (const [index, source] of sources.entries()) {
@@ -138,6 +140,7 @@ export async function collectBusinessDiscovery(
           username: scan.profile.username.toLowerCase(),
           media: scan.media,
           now: ctx.now,
+          maxAgeDays,
         });
         // Only judge disappearances when the scan returned something (an empty
         // answer from an account that has posts is more likely a glitch).
@@ -155,6 +158,7 @@ export async function collectBusinessDiscovery(
       stats.scanned++;
       stats.posts += scan.media.length;
       stats.new += result.upsert.inserted;
+      stats.skippedOld += result.upsert.skippedOld;
       stats.captionChanged += result.upsert.captionChanged;
       stats.sold += result.upsert.sold;
       stats.blocked += result.upsert.blocked;
@@ -238,6 +242,7 @@ export async function collectHashtags(
     syncedFromMeta: 0,
     posts: 0,
     new: 0,
+    skippedOld: 0,
     blocked: 0,
     failed: 0,
     stoppedEarly: null as null | "rate_limit" | "permission" | "usage" | "time",
@@ -251,6 +256,7 @@ export async function collectHashtags(
   const igUserId = deps.igUserId();
   const requestsBefore = client.requests;
   stats.budgetMax = Math.min(30, await numberSetting(ctx.sql, "hashtag_budget_max", 25));
+  const maxAgeDays = await numberSetting(ctx.sql, "queue_max_age_days", 20);
 
   stats.syncedFromMeta = await ctx.write(async (tx) =>
     syncBudget(tx, igUserId, await recentlySearchedHashtags(client, igUserId), ctx.now),
@@ -308,6 +314,7 @@ export async function collectHashtags(
           username: null,
           media,
           now: ctx.now,
+          maxAgeDays,
         });
         await tx`
           update public.sources set last_polled_at = ${ctx.now}, last_error = null,
@@ -327,6 +334,7 @@ export async function collectHashtags(
       stats.queried++;
       stats.posts += outcome.media;
       stats.new += outcome.upsert.inserted;
+      stats.skippedOld += outcome.upsert.skippedOld;
       stats.blocked += outcome.upsert.blocked;
       ctx.log(
         `#${source.handle}: ${outcome.media} posts nas últimas 24h, ${outcome.upsert.inserted} novos`,
