@@ -453,3 +453,16 @@ Pedido do dono do produto (13/11/2026), a partir da avaliação final da Fase 10
 - **Testes:** leitura das carrocerias e avisos (unidade), as regras da taxonomia, buscas de aceitação nos anúncios fictícios (integração) e o caminho da home até a busca (e2e).
 
 **Pendências da Fase 11:** o rascunho de descrição das versões espera a revisão do dono do produto (Dynamic e Kinetic a conferir na taxonomia).
+
+## Fase 12: limpeza da fila antiga
+
+Pedido do dono do produto (04/12/2026): não vale a pena levar ao site anúncio de mais de 20 dias; apagar de vez, só o que nunca foi publicado, contando da data do post mais recente.
+
+- **Situação em 04/12:** nenhum anúncio publicado (comissão ainda não definida, então não há convite); a fila só crescia, porque anúncio de loja não expira enquanto o post está no perfil, e a primeira coleta (09/11) trouxe posts antigos das lojas.
+- **Regra:** `queue_max_age_days` = 20 (Configurações; 0 desliga). A coleta não guarda post desconhecido mais antigo; o `process-posts` descarta post pendente mais antigo antes da IA.
+- **Job `purge-stale-queue`:** apaga de vez anúncios nunca publicados e sem autorização além do limite (com convite, texto colado, correções e visitas) e os posts antigos que não sustentam anúncio mantido. Fica de fora: autorizado ou publicado, removido, e anúncio com contato, foto, reivindicação ou pedido de remoção. Ensaio conta sem apagar.
+- **Produção:** depois do merge e da migration, ensaio pelo GitHub, contagens para o dono do produto, rodada de verdade com o ok dele e, só então, o job entra no agendamento diário (06h17).
+- **De quebra:** dois testes dependiam do calendário (o limite por aparelho do formulário usava o relógio do banco, e não o mesmo da gravação; o teste do aviso "pode não estar mais disponível" partia de um anúncio que já tinha envelhecido). Corrigidos; a CI falharia no próximo envio sem isso.
+- **Operação, para lembrar:** os jobs falharam com HTTP 500 de 01/12 16h a 02/12 15h (UTC), sem resposta do nosso código (provável instabilidade da Vercel ou do Supabase); voltaram sozinhos. O token da Meta vence em 07/01/2027.
+
+**Pendências da Fase 12:** aprovação do merge; ensaio e rodada em produção; ligar o agendamento diário depois do ok.

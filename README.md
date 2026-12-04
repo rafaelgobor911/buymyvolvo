@@ -23,6 +23,7 @@ Buscador de anúncios de Volvo à venda no Brasil ([buymyvolvo.com.br](https://b
 | 9c   | Pesquisa de fontes (documento)              | ✅ aprovada 13/11/2026 |
 | 10   | Design: identidade, termos Volvo, controles | ✅ no ar em 13/11/2026 |
 | 11   | Busca por carroceria                        | ✅ no ar em 13/11/2026 |
+| 12   | Limpeza da fila com mais de 20 dias         | aguardando aprovação   |
 
 ## Stack
 

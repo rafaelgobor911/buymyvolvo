@@ -222,6 +222,12 @@ RUNBOOK.md               colocar no ar, rotina e incidentes
 - **Alvos de toque:** no celular, tudo o que se toca tem pelo menos 44px (links soltos ganham área com `-my-3 py-3`, sem mudar o layout). Títulos equilibram as linhas e parágrafos evitam palavra sozinha (base do `globals.css`).
 - O aviso "did not produce a static shell" no servidor de desenvolvimento já existia antes da Fase 10 (só em dev; o build passa).
 
+## Limpeza da fila (Fase 12)
+
+- **Idade máxima da fila:** `app_settings.queue_max_age_days` (20, decisão do dono do produto de 04/12/2026; 0 desliga; em Configurações). A coleta não guarda post **desconhecido** mais antigo que isso (post já conhecido continua sendo relido: é assim que "vendido" e post apagado funcionam nos anúncios publicados), e o `process-posts` descarta post pendente mais antigo antes da IA (`too_old`).
+- **`purge-stale-queue`** (`lib/jobs/purge.ts`, diário depois do ensaio aprovado em produção): **apaga de vez** os anúncios nunca publicados e sem autorização (`pending_review`, `rejected` ou `expired` com `authorized_at` nulo) cuja referência passou do limite: o post mais recente (repostagem renova), um convite mais novo ou, no anúncio colado no admin, o cadastro. Vai junto o que é deles (cascade: fontes, convite, texto colado, correções, visitas) e os posts; e também os posts antigos que não sustentam um anúncio mantido. **Nunca apaga:** autorizado ou publicado, `removed` (o bloqueio depende dele), anúncio com lead, foto, reivindicação ou pedido de remoção. O `audit_log` não é apagado; o `job_runs` guarda só contagens.
+- A limpeza é global: o teste (`tests/integration/purge.test.ts`) usa um relógio anterior às datas do seed para não apagar os dados fictícios compartilhados.
+
 ## Variáveis de ambiente
 
 - Segredos **só** em variáveis de ambiente. **Nunca** commite `.env*` (o `.gitignore` já bloqueia). Mantenha `.env.example` atualizado a cada variável nova.

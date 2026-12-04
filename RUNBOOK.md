@@ -113,12 +113,22 @@ Todo dia, a cada hora, aos 17 minutos (UTC):
 | `process-posts`              | toda hora, depois das coletas                 |
 | `token-health`               | 1 vez por dia (06h17 em Brasília)             |
 | `expire-listings`            | 1 vez por dia (06h17 em Brasília)             |
+| `purge-stale-queue`          | 1 vez por dia (06h17), depois de aprovado     |
 
 - O GitHub pode atrasar execuções agendadas em alguns minutos. Isso não é problema: os jobs têm trava e são idempotentes.
 - Para rodar um job na mão:
   - pelo GitHub: **Actions** → **Jobs agendados** → **Run workflow**, escolhendo o job (e "Ensaio" para não gravar);
   - pelo site: `/admin/jobs`.
 - **Minutos do GitHub:** repositório privado tem 2.000 minutos grátis por mês. Cada rodada leva de 1 a 5 minutos. Se passar do limite, reduza as horas (linha `cron` do workflow).
+
+### Fila antiga (desde a Fase 12)
+
+- **Configurações → Idade máxima da fila** (20 dias; 0 desliga): posts mais antigos não entram, e o `purge-stale-queue` **apaga de vez** os anúncios nunca publicados e sem autorização cujo post mais recente passou do limite, junto com os posts antigos que não viraram anúncio mantido. Autorizados, publicados, removidos e anúncios com contato, foto, reivindicação ou pedido de remoção nunca são apagados.
+- Mudou o limite? Rode primeiro o job com **Ensaio** (Actions → Jobs agendados → `purge-stale-queue` + Ensaio) e confira as contagens antes da rodada de verdade.
+
+### Token da Meta
+
+- O token de usuário vale 60 dias (o atual vence em **07/01/2027**). O `token-health` avisa no admin a partir de 10 dias antes. Renove pelo Graph API Explorer (passo a passo em `docs/meta-setup.md`) e troque `IG_LONG_LIVED_TOKEN` na Vercel, com um Redeploy.
 
 ### O que olhar
 
