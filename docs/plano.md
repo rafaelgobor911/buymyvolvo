@@ -465,4 +465,6 @@ Pedido do dono do produto (04/12/2026): não vale a pena levar ao site anúncio 
 - **De quebra:** dois testes dependiam do calendário (o limite por aparelho do formulário usava o relógio do banco, e não o mesmo da gravação; o teste do aviso "pode não estar mais disponível" partia de um anúncio que já tinha envelhecido). Corrigidos; a CI falharia no próximo envio sem isso.
 - **Operação, para lembrar:** os jobs falharam com HTTP 500 de 01/12 16h a 02/12 15h (UTC), sem resposta do nosso código (provável instabilidade da Vercel ou do Supabase); voltaram sozinhos. O token da Meta vence em 07/01/2027.
 
-**Pendências da Fase 12:** aprovação do merge; ensaio e rodada em produção; ligar o agendamento diário depois do ok.
+**No ar em 04/12/2026:** migration aplicada e merge feito. O ensaio em produção (limite em 14/11) contou 105 anúncios (104 em moderação, 1 rejeitado; nenhum colado no admin nem com correção da moderação) e 2.469 posts; com o ok do dono do produto, a rodada de verdade apagou os 105 anúncios e 2.470 posts (mais um passou do limite entre as duas). O job entrou no agendamento diário (06h17).
+
+**Operação:** o secret `MIGRATION_DATABASE_URL` do GitHub estava com a senha antiga do banco (a da Vercel já era a nova) e foi atualizado pelo dono do produto em 04/12. Trocou a senha do banco? Atualize os dois.
