@@ -29,7 +29,9 @@ describe("alert filters", () => {
   it("keeps a model with its variants and labels it like the search chips", () => {
     const params = canonicalAlertParams({ q: "v40 2015 a 2018" });
     expect(params.modelo?.split(",")).toContain("v40");
-    expect(alertLabel(params)).toMatch(/^V40 \(inclui Cross Country\) · A partir de 2015 · Até 2018$/);
+    expect(alertLabel(params)).toMatch(
+      /^V40 \(inclui Cross Country\) · A partir de 2015 · Até 2018$/,
+    );
     expect(alertLabel({})).toBe("Qualquer Volvo");
   });
 

@@ -7,6 +7,7 @@ import { after, connection } from "next/server";
 import { cache, Suspense } from "react";
 
 import { TrackEvent } from "@/components/analytics/analytics";
+import { AlertForm } from "@/components/alerts/alert-form";
 import { JsonLd } from "@/components/json-ld";
 import { ListingAlerts } from "@/components/listing-alerts";
 import { ListingGrid, listingTitle, RepasseBadge } from "@/components/listing-card";
@@ -38,6 +39,8 @@ import { recordView } from "@/lib/listings/views";
 import { breadcrumbJsonLd, carJsonLd } from "@/lib/seo/json-ld";
 import { landingPath, LANDING_ROOT } from "@/lib/seo/landing";
 import { nameParts } from "@/lib/taxonomy/explain";
+import { alertLabel, canonicalAlertParams } from "@/lib/alerts/filters";
+import { alertsAvailable } from "@/lib/alerts/server";
 import { absoluteUrl, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { FUEL_LABELS, getModel, TRANSMISSION_LABELS } from "@/lib/taxonomy";
@@ -115,6 +118,19 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
   const baseModelName = getModel(baseModelId)?.name ?? listing.modelName;
   const isActive = listing.status === "active";
   const url = absoluteUrl(`/anuncio/${listing.slug}`);
+  // Sold or expired: offer an alert for the same model, two model years either side.
+  const alert =
+    !isActive && alertsAvailable()
+      ? canonicalAlertParams({
+          modelo: baseModelId,
+          ...(listing.yearModel
+            ? {
+                ano_min: String(listing.yearModel - 2),
+                ano_max: String(listing.yearModel + 2),
+              }
+            : {}),
+        })
+      : null;
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 pt-6 pb-32 sm:px-6 lg:pb-16">
@@ -304,6 +320,16 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
           </p>
         </aside>
       </div>
+
+      {alert && (
+        <AlertForm
+          params={alert}
+          label={alertLabel(alert)}
+          source="anuncio"
+          heading="Avise-me quando entrar um parecido"
+          intro={`Receba por e-mail os próximos ${baseModelName} que entrarem no site, logo que forem publicados.`}
+        />
+      )}
 
       {similar.length > 0 && (
         <section aria-labelledby="similares" className="flex flex-col gap-4">

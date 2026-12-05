@@ -6,6 +6,7 @@ import {
   addBlockAction,
   addSourcesAction,
   claimDecisionAction,
+  deleteAlertsByEmailAction,
   removalAction,
   runJobAction,
   setSourceLocationAction,
@@ -254,6 +255,26 @@ export function SourceLocationForm({
         </Button>
       </div>
       <FormMessage state={state} />
+    </form>
+  );
+}
+
+export function DeleteAlertsForm() {
+  const [state, formAction, pending] = useActionState(deleteAlertsByEmailAction, IDLE);
+  return (
+    <form onSubmit={submitWith(formAction)} className="flex flex-col gap-3">
+      <Field id="al-email" label="E-mail de quem pediu">
+        <Input id="al-email" name="email" type="email" autoComplete="off" className="max-w-sm" />
+      </Field>
+      <FormMessage state={state} />
+      <Button
+        type="submit"
+        variant="destructive"
+        disabled={pending}
+        className="h-10 self-start rounded-xl px-4"
+      >
+        Apagar os alertas deste e-mail
+      </Button>
     </form>
   );
 }

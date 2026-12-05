@@ -5,11 +5,14 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache, Suspense } from "react";
 
+import { AlertForm } from "@/components/alerts/alert-form";
 import { JsonLd } from "@/components/json-ld";
 import { ListingGrid } from "@/components/listing-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { checklistFor, MADE_BY_SWEDEN_URL } from "@/content/checklists";
 import { landingText } from "@/content/landing-texts";
+import { alertLabel, alertParams } from "@/lib/alerts/filters";
+import { alertsAvailable } from "@/lib/alerts/server";
 import { formatInteger, formatPrice } from "@/lib/listings/format";
 import { searchListings, searchStats, type SearchStats } from "@/lib/listings/queries";
 import { PAGE_SIZE, resolveSearch } from "@/lib/search/filters";
@@ -105,6 +108,7 @@ async function LandingView({ params }: { params: Promise<{ rota: string[] }> }) 
   const intro = landingIntro(landing);
   const editorial = landingText(landing.path);
   const crumbs = breadcrumbs(landing);
+  const alert = alertsAvailable() ? alertParams(filters) : null;
   const checklist = checklistFor({
     modelId: landing.model.id,
     engineId: landing.engine?.id ?? null,
@@ -176,6 +180,19 @@ async function LandingView({ params }: { params: Promise<{ rota: string[] }> }) 
           <EmptyState landing={landing} />
         )}
       </section>
+
+      {alert && (
+        <AlertForm
+          params={alert}
+          label={alertLabel(alert)}
+          source="modelo"
+          heading={
+            total === 0
+              ? `Avise-me quando entrar um ${landing.name}${landing.where ? ` ${landing.where}` : ""}`
+              : `Receba os próximos ${landing.name} por e-mail`
+          }
+        />
+      )}
 
       <FacetLinks landing={landing} counts={counts} />
 

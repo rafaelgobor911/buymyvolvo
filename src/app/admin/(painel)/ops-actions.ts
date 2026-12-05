@@ -7,6 +7,7 @@
 import { refresh } from "next/cache";
 
 import { actorOf, requireAdmin } from "@/lib/admin/auth";
+import { deleteAlertsByEmail } from "@/lib/alerts/data";
 import { addBlock, confirmRemoval, rejectRemoval, removeBlock } from "@/lib/admin/blocklist";
 import { approveClaim, rejectClaim } from "@/lib/admin/claims";
 import { setSellerPlan } from "@/lib/admin/ops";
@@ -174,4 +175,22 @@ export async function setSellerPlanAction(form: FormData) {
     actor: actorOf(admin),
   });
   refresh();
+}
+
+/** Data subject request: every alert of an address goes; the log keeps only the count. */
+export async function deleteAlertsByEmailAction(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const admin = await requireAdmin();
+  const deleted = await deleteAlertsByEmail(db(), str(form, "email"), actorOf(admin));
+  if (deleted === null) return { status: "error", message: "Confira o e-mail." };
+  refresh();
+  return {
+    status: "saved",
+    message:
+      deleted === 0
+        ? "Nenhum alerta com esse e-mail."
+        : `${deleted} ${deleted === 1 ? "alerta apagado" : "alertas apagados"}, com o e-mail.`,
+  };
 }

@@ -137,7 +137,10 @@ export function matchesEmail(input: {
     total === 1
       ? `Novo anúncio para o seu alerta: ${first.title} ${first.years}`
       : `${total} novos anúncios para o seu alerta: ${label}`;
-  const heading = total === 1 ? "Entrou um Volvo para o seu alerta" : `Entraram ${total} Volvos para o seu alerta`;
+  const heading =
+    total === 1
+      ? "Entrou um Volvo para o seu alerta"
+      : `Entraram ${total} Volvos para o seu alerta`;
 
   const items = listings
     .map((l) => {
@@ -186,7 +189,12 @@ export function renewalEmail(input: {
 ${button(input.manageUrl, "Manter o alerta")}`;
   return {
     subject,
-    html: layout(site, body, footer.html, `Um clique mantém o alerta por mais ${input.months} meses.`),
+    html: layout(
+      site,
+      body,
+      footer.html,
+      `Um clique mantém o alerta por mais ${input.months} meses.`,
+    ),
     text: `Seu alerta vence em ${until}\n\n${label}\n\nAinda procurando? Com um clique o alerta vale por mais ${input.months} meses. Sem resposta, ele é cancelado em ${until} e seu e-mail é apagado.\n\nManter o alerta: ${input.manageUrl}\n\n${footer.text}`,
   };
 }

@@ -1,9 +1,9 @@
-import { BellRing } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { AlertForm } from "@/components/alerts/alert-form";
 import { TrackEvent } from "@/components/analytics/analytics";
 import { ListingGrid } from "@/components/listing-card";
 import { FiltersForm } from "@/components/search/filters-form";
@@ -12,6 +12,8 @@ import { InterpretedChips, Pagination, SortLinks } from "@/components/search/res
 import { SearchBox } from "@/components/search/search-box";
 import { Skeleton } from "@/components/ui/skeleton";
 import { POPULAR_SEARCHES } from "@/content/popular";
+import { alertLabel, alertParams } from "@/lib/alerts/filters";
+import { alertsAvailable } from "@/lib/alerts/server";
 import { formatInteger } from "@/lib/listings/format";
 import { searchListings } from "@/lib/listings/queries";
 import {
@@ -58,6 +60,17 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
   const filters = resolveSearch(params, { now });
   const chips = describeFilters(filters);
   const result = await searchListings(filters);
+  const alert = alertsAvailable() ? alertParams(filters) : null;
+  const alertForm = alert && (
+    <AlertForm
+      params={alert}
+      label={alertLabel(alert)}
+      source="busca"
+      heading={
+        result.total === 0 ? "Avise-me quando entrar um assim" : "Receba os próximos por e-mail"
+      }
+    />
+  );
 
   return (
     <>
@@ -100,11 +113,12 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
           </div>
 
           {result.total === 0 ? (
-            <EmptyState chips={chips} params={params} />
+            <EmptyState chips={chips} params={params} alertForm={alertForm} />
           ) : (
             <>
               <ListingGrid listings={result.items} now={now} headingLevel={2} />
               <Pagination params={params} page={result.page} pageCount={result.pageCount} />
+              {alertForm}
             </>
           )}
         </section>
@@ -113,9 +127,18 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
   );
 }
 
-function EmptyState({ chips, params }: { chips: FilterChip[]; params: RawParams }) {
+function EmptyState({
+  chips,
+  params,
+  alertForm,
+}: {
+  chips: FilterChip[];
+  params: RawParams;
+  alertForm: React.ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-6 rounded-2xl border border-dashed border-border p-6 sm:p-8">
+      {alertForm}
       <p className="text-muted-foreground">
         Nenhum anúncio ativo combina com todos esses critérios agora. Tente afrouxar a busca:
       </p>
@@ -148,13 +171,6 @@ function EmptyState({ chips, params }: { chips: FilterChip[]; params: RawParams 
             </li>
           ))}
         </ul>
-      </div>
-      <div className="flex flex-col gap-2 rounded-xl bg-muted p-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="flex items-center gap-2 text-sm">
-          <BellRing className="size-4 text-primary" aria-hidden />
-          Quer ser avisado quando aparecer um carro assim?
-        </p>
-        <span className="text-sm text-muted-foreground">Alertas por e-mail em breve.</span>
       </div>
     </div>
   );

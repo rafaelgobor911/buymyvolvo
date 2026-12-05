@@ -7,7 +7,8 @@
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-const CODE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.([A-Za-z0-9_-]{22})$/;
+const CODE =
+  /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.([A-Za-z0-9_-]{22})$/;
 
 const sign = (key: string, alertId: string) =>
   createHmac("sha256", `search-alert:${key}`).update(alertId).digest("base64url").slice(0, 22);

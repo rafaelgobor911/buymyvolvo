@@ -216,9 +216,9 @@ describe.skipIf(!url)("search alerts (database)", () => {
       },
     );
     expect(result).toMatchObject({ ok: false, code: "send_failed" });
-    expect(await sql`select 1 from search_alerts where email = 'falha@alerta.example'`).toHaveLength(
-      0,
-    );
+    expect(
+      await sql`select 1 from search_alerts where email = 'falha@alerta.example'`,
+    ).toHaveLength(0);
   });
 
   it("confirms within 48 hours, and only once", async () => {
@@ -321,7 +321,9 @@ describe.skipIf(!url)("search alerts (database)", () => {
     expect(demand.byModel.find((m) => m.label === "XC60")?.count).toBeGreaterThanOrEqual(1);
     expect(JSON.stringify(demand)).not.toContain("@");
 
-    expect(await deleteAlertsByEmail(sql, "XC60@alerta.example", "admin:teste@example.com")).toBe(1);
+    expect(await deleteAlertsByEmail(sql, "XC60@alerta.example", "admin:teste@example.com")).toBe(
+      1,
+    );
     const [log] = await sql<{ changes: unknown; note: string }[]>`
       select changes, note from audit_log where action = 'search_alert.delete_by_email'
       order by id desc limit 1`;

@@ -10,7 +10,8 @@ export interface LegalDocument {
   title: string;
   version: string;
   draftNotice: string;
-  sections: ReadonlyArray<{ heading: string; paragraphs: readonly string[] }>;
+  /** `id` is the anchor of a section that other pages link to (/privacidade#alertas). */
+  sections: ReadonlyArray<{ id?: string; heading: string; paragraphs: readonly string[] }>;
 }
 
 const DRAFT_NOTICE =
@@ -83,7 +84,7 @@ export const TERMS_OF_USE: LegalDocument = {
 
 export const PRIVACY_POLICY: LegalDocument = {
   title: "Política de Privacidade",
-  version: "2026-11-19-rascunho",
+  version: "2026-12-05-rascunho",
   draftNotice: DRAFT_NOTICE,
   sections: [
     {
@@ -101,7 +102,16 @@ export const PRIVACY_POLICY: LegalDocument = {
       ],
     },
     {
-      heading: "3. Anunciantes",
+      id: "alertas",
+      heading: "3. Alertas de busca",
+      paragraphs: [
+        "Se você pedir um alerta de busca (“Avise-me quando entrar”), guardamos o seu e-mail e a busca escolhida (modelo, ano, preço, estado e outros filtros), só para avisar quando entrar um anúncio que combine com ela. O alerta só começa depois que você confirma pelo link enviado ao seu e-mail; sem a confirmação, o pedido é apagado em 48 horas. Base legal: consentimento, que você pode revogar a qualquer momento.",
+        "Cada alerta vale 6 meses e pode ser renovado com um clique. Todo e-mail de alerta tem um link para gerenciar e cancelar. Cancelado ou vencido sem renovação, o alerta é apagado, e o seu e-mail também, se não houver outro alerta. Para limitar abusos, guardamos por 24 horas uma assinatura irreversível (hash com chave secreta) do IP de quem pediu o alerta.",
+        "O e-mail do alerta não é usado para outra finalidade, não aparece para os anunciantes nem para a nossa equipe no painel e nunca é enviado ao Google. Os e-mails são entregues pelo Resend, um serviço de envio de e-mails.",
+      ],
+    },
+    {
+      heading: "4. Anunciantes",
       paragraphs: [
         "De anúncios publicados no Instagram, guardamos o @ da conta, o telefone e a cidade que o próprio anúncio publicou, os dados do carro e o link para o post. A legenda é lida por um serviço de inteligência artificial (Anthropic) para organizar esses dados e escrever um resumo. Usamos o contato publicado para pedir a autorização do vendedor; sem ela, o anúncio não é publicado. Base legal: [legítimo interesse, a validar com o advogado].",
         "Anúncios que o vendedor nos manda ou que a nossa equipe copia à mão de outro site para pedir a autorização dele: guardamos o texto, o contato e o link do anúncio, só para a moderação e o convite. O texto também é lido pelo serviço de inteligência artificial e nunca é publicado.",
@@ -113,7 +123,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       ],
     },
     {
-      heading: "4. Cookies e tecnologias parecidas",
+      heading: "5. Cookies e tecnologias parecidas",
       paragraphs: [
         "Essenciais (sempre ativos): o cookie de sessão de quem entra na área do vendedor ou do administrador, a sua escolha sobre cookies e a preferência de tema claro ou escuro (guardada no próprio navegador).",
         "Medição (só com o seu consentimento): Google Analytics, para entender como o site é usado (páginas vistas e cliques de contato, sem dados do comprador).",
@@ -122,27 +132,27 @@ export const PRIVACY_POLICY: LegalDocument = {
       ],
     },
     {
-      heading: "5. Com quem compartilhamos",
+      heading: "6. Com quem compartilhamos",
       paragraphs: [
         "Na intermediação: o vendedor recebe os dados do comprador interessado (e vice-versa) quando for preciso para apresentar as partes e seguir a negociação.",
-        "Prestadores que operam o site por nós: Vercel (hospedagem), Supabase (banco de dados, login e armazenamento de fotos), Anthropic (organização dos textos dos anúncios), Meta (origem dos anúncios do Instagram e WhatsApp) e Google (login com Google e, com consentimento, Google Analytics). Alguns desses serviços processam dados fora do Brasil. [Transferência internacional e salvaguardas a validar com o advogado.]",
+        "Prestadores que operam o site por nós: Vercel (hospedagem), Supabase (banco de dados, login e armazenamento de fotos), Resend (envio dos e-mails de alerta), Anthropic (organização dos textos dos anúncios), Meta (origem dos anúncios do Instagram e WhatsApp) e Google (login com Google e, com consentimento, Google Analytics). Alguns desses serviços processam dados fora do Brasil. [Transferência internacional e salvaguardas a validar com o advogado.]",
         "Não vendemos dados pessoais.",
       ],
     },
     {
-      heading: "6. Por quanto tempo",
+      heading: "7. Por quanto tempo",
       paragraphs: [
-        "Anúncios: enquanto estiverem no site ou até o pedido de remoção. Lista de bloqueio: enquanto for necessária para cumprir o pedido de remoção. Dados da negociação (comprador e vendedor), registros de contato e de auditoria: [prazo a definir]. Conta do vendedor: até o pedido de exclusão.",
+        "Anúncios: enquanto estiverem no site ou até o pedido de remoção. Alertas de busca: até o cancelamento ou o fim do prazo de 6 meses sem renovação (pedido não confirmado: 48 horas). Lista de bloqueio: enquanto for necessária para cumprir o pedido de remoção. Dados da negociação (comprador e vendedor), registros de contato e de auditoria: [prazo a definir]. Conta do vendedor: até o pedido de exclusão.",
       ],
     },
     {
-      heading: "7. Seus direitos",
+      heading: "8. Seus direitos",
       paragraphs: [
         "Pela LGPD (art. 18), você pode pedir confirmação do tratamento, acesso, correção, anonimização, bloqueio ou eliminação de dados desnecessários, portabilidade, informação sobre compartilhamento e revogação do consentimento. Para anúncios, o caminho mais rápido é o link “Remover” na página do anúncio. Para os demais pedidos: [e-mail a definir].",
       ],
     },
     {
-      heading: "8. Segurança e alterações",
+      heading: "9. Segurança e alterações",
       paragraphs: [
         "O acesso aos dados é restrito por regras no próprio banco (cada consulta pública só enxerga as colunas públicas), e as ações da equipe ficam registradas. Esta política pode mudar; a data da versão fica no topo da página.",
       ],

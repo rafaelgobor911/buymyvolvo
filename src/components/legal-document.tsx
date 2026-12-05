@@ -21,7 +21,7 @@ export function LegalDocumentView({ doc }: { doc: LegalDocument }) {
         {doc.draftNotice}
       </p>
       {doc.sections.map((section) => (
-        <section key={section.heading} className="flex flex-col gap-2">
+        <section key={section.heading} id={section.id} className="flex scroll-mt-20 flex-col gap-2">
           <h2 className="text-lg font-semibold">{withSite(section.heading)}</h2>
           {section.paragraphs.map((p) => (
             <p key={p} className="text-pretty text-muted-foreground">
