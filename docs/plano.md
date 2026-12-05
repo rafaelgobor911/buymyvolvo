@@ -484,10 +484,12 @@ Pedido do dono do produto (05/12/2026), com a comissão definida e os primeiros 
 
 **No ar em 05/12/2026:** migration aplicada pelo workflow e merge feito. Os alertas só aparecem no site depois que o Resend estiver configurado na Vercel (RUNBOOK 1.6); até lá o job `send-search-alerts` roda de hora em hora sem nada para enviar.
 
-### 13b (aguardando aprovação; sem migration)
+### 13b (aprovada e no ar em 05/12/2026; sem migration)
 
 - **Páginas:** `/guia/xc60`, `/guia/xc40` (XC40 + EX40), `/guia/xc90`, `/guia/v40` (V40 + V40 Cross Country) e o índice `/guia`. Cada guia: introdução, ficha (carroceria, anos-modelo no Brasil, gerações, combustíveis), gerações com uma nota, motores vendidos no Brasil agrupados por combustível (com "Só em: …" e os anos quando a taxonomia restringe), versões (antes e depois da troca de nomes de 2023), o que checar antes de comprar, e a parte viva: faixa dos preços pedidos nos nossos anúncios, até 6 anúncios, links para as páginas de modelo e o alerta de busca.
 - **Fonte dos fatos:** a taxonomia revisada em 07/11. Nada de preço de mercado, FIPE, desvalorização ou "defeitos crônicos"; os textos editoriais são poucos e descritivos (plataforma compartilhada, troca de nome do EX40, as duas vidas do V40).
 - **Rascunhos:** os quatro estão com `reviewed: false`: no ar para revisão, mas `noindex`, fora do sitemap e sem links no site. A revisão do dono do produto liga tudo (um campo por guia em `src/content/guides.ts`).
 - **Para revisar com atenção:** as listas que vêm da taxonomia (versões Dynamic/Kinetic no XC60 e no XC90, ainda com `review`; o T6 nas duas gerações do XC60; os motores do V40 da 1ª geração, que a taxonomia não tem e a página diz) e as notas de geração.
 - **Correção junto:** o formulário "Anuncie" oferecia motores a gasolina para o EX40; agora só os elétricos.
+
+**No ar em 05/12/2026:** merge feito e CI verde. Em produção, os quatro guias e o índice respondem 200 com `noindex`, `/guia/XC60` redireciona (308), `/guia/xc70` dá 404 e o sitemap não tem guias. O formulário de alerta já aparece no site (busca, páginas de modelo e guias), sinal de que `RESEND_API_KEY` e `EMAIL_FROM` estão na Vercel.
