@@ -37,6 +37,11 @@ describe("publicFormOptions", () => {
     expect(options.enginesByModel.xc60!.map((e) => e.value)).toContain("t8");
     expect(options.enginesByModel.xc60!.map((e) => e.value)).not.toContain("b5"); // not in Brazil
     expect(options.enginesByModel.ex30!.map((e) => e.value)).not.toContain("t8");
+    // EX40 is the new name of the electric XC40: electric engines only.
+    expect(options.enginesByModel.ex40!.map((e) => e.value).sort()).toEqual([
+      "single-motor",
+      "twin-motor",
+    ]);
   });
 });
 

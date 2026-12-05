@@ -146,6 +146,11 @@ Todo dia, a cada hora, aos 17 minutos (UTC):
 - **Pedido de exclusão (LGPD):** o comprador cancela sozinho por qualquer e-mail de alerta. Se pedir para nós, use **Apagar a pedido** em `/admin/alertas` (o registro guarda só a quantidade).
 - E-mails que voltam ou marcados como spam aparecem no painel do Resend (**Emails**). Endereço que volta sempre: apague os alertas dele em `/admin/alertas`.
 
+### Guias dos modelos (desde a Fase 13b)
+
+- Os guias (`/guia/xc60`, `/guia/xc40`, `/guia/xc90`, `/guia/v40`) começam como **rascunho**: abrem normalmente, com o aviso "Rascunho em revisão", mas o Google não indexa e o site não tem links para eles.
+- **Para publicar um guia:** revise a página inteira (os textos e as listas de motores e versões). Texto errado se corrige em `src/content/guides.ts`; motor, versão ou ano errado se corrige na taxonomia (`src/lib/taxonomy/data.ts` + `npm run db:generate`), e a correção vale para o site todo. Depois, mude `reviewed` para `true` e o `updatedAt` para a data do dia. O guia entra no sitemap, no rodapé ("Guias") e nas páginas do modelo.
+
 ### Token da Meta
 
 - O token de usuário vale 60 dias (o atual vence em **07/01/2027**). O `token-health` avisa no admin a partir de 10 dias antes. Renove pelo Graph API Explorer (passo a passo em `docs/meta-setup.md`) e troque `IG_LONG_LIVED_TOKEN` na Vercel, com um Redeploy.

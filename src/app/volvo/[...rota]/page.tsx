@@ -8,11 +8,13 @@ import { cache, Suspense } from "react";
 import { AlertForm } from "@/components/alerts/alert-form";
 import { JsonLd } from "@/components/json-ld";
 import { ListingGrid } from "@/components/listing-card";
+import { PriceSummary } from "@/components/price-summary";
 import { Skeleton } from "@/components/ui/skeleton";
 import { checklistFor, MADE_BY_SWEDEN_URL } from "@/content/checklists";
 import { landingText } from "@/content/landing-texts";
 import { alertLabel, alertParams } from "@/lib/alerts/filters";
 import { alertsAvailable } from "@/lib/alerts/server";
+import { guidePath, guideTitle, reviewedGuideFor } from "@/lib/guides/guide";
 import { formatInteger, formatPrice } from "@/lib/listings/format";
 import { searchListings, searchStats, type SearchStats } from "@/lib/listings/queries";
 import { PAGE_SIZE, resolveSearch } from "@/lib/search/filters";
@@ -109,6 +111,7 @@ async function LandingView({ params }: { params: Promise<{ rota: string[] }> }) 
   const editorial = landingText(landing.path);
   const crumbs = breadcrumbs(landing);
   const alert = alertsAvailable() ? alertParams(filters) : null;
+  const guide = reviewedGuideFor(landing.model.id);
   const checklist = checklistFor({
     modelId: landing.model.id,
     engineId: landing.engine?.id ?? null,
@@ -207,6 +210,17 @@ async function LandingView({ params }: { params: Promise<{ rota: string[] }> }) 
             </p>
           ))}
           {editorial && <p className="text-pretty text-muted-foreground">{editorial}</p>}
+          {guide && (
+            <p>
+              <Link
+                href={guidePath(guide)}
+                className="-my-3 inline-flex items-center gap-1 py-3 font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Leia o {guideTitle(guide).replace(/^Guia/, "guia")}
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </p>
+          )}
           {intro.related.length > 0 && (
             <ul className="flex flex-wrap gap-2 pt-1">
               {intro.related.map((link) => (
@@ -247,39 +261,6 @@ async function LandingView({ params }: { params: Promise<{ rota: string[] }> }) 
         </section>
       </div>
     </>
-  );
-}
-
-/** Asking-price range from our own active listings (not a market reference). */
-function PriceSummary({ stats }: { stats: SearchStats }) {
-  if (stats.priced === 0 || stats.priceMinCents === null || stats.priceMaxCents === null) {
-    return null;
-  }
-  const single = stats.priceMinCents === stats.priceMaxCents;
-  return (
-    <section
-      aria-labelledby="precos"
-      className="flex flex-col gap-3 rounded-2xl border border-border p-5 sm:p-6"
-    >
-      <h2 id="precos" className="text-sm font-medium text-muted-foreground">
-        {single ? "Preço pedido" : "Faixa de preços pedidos"}
-      </h2>
-      <p className="text-2xl font-semibold tracking-tight sm:text-3xl">
-        {single
-          ? formatPrice(stats.priceMinCents)
-          : `${formatPrice(stats.priceMinCents)} a ${formatPrice(stats.priceMaxCents)}`}
-      </p>
-      {stats.priced >= 3 && stats.priceMedianCents !== null && (
-        <p className="text-muted-foreground">
-          Metade dos anúncios pede até {formatPrice(stats.priceMedianCents)}.
-        </p>
-      )}
-      <p className="text-xs text-muted-foreground">
-        Calculado com {formatInteger(stats.priced)}{" "}
-        {stats.priced === 1 ? "anúncio ativo" : "anúncios ativos"} com preço neste site, sem
-        repasses. É o preço que os vendedores pedem, não uma tabela de referência (como a FIPE).
-      </p>
-    </section>
   );
 }
 

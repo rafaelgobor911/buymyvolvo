@@ -49,9 +49,9 @@ A especificação completa está em `docs/PROMPT.md`. O plano revisado e as deci
 
 ```
 src/
-  app/                   rotas: / , /busca , /volvo (+ /[modelo]/[versão|uf]/[uf]), /anuncio/[slug] (+ /remover, /reivindicar), /anunciar (+ /enviado, /fotos), /autorizar/[código], /r/[código], /a/[código], /admin, /vendedor (+ /anuncios/[id]), /alertas/[código], /api/alertas/[código]/cancelar, /termos, /privacidade, /termos-do-anunciante, /auth/callback, /fotos/[...] (só local), /api/cron/[job], sitemap.xml, robots.txt
+  app/                   rotas: / , /busca , /volvo (+ /[modelo]/[versão|uf]/[uf]), /anuncio/[slug] (+ /remover, /reivindicar), /anunciar (+ /enviado, /fotos), /autorizar/[código], /r/[código], /a/[código], /admin, /vendedor (+ /anuncios/[id]), /alertas/[código], /api/alertas/[código]/cancelar, /guia (+ /[modelo]), /termos, /privacidade, /termos-do-anunciante, /auth/callback, /fotos/[...] (só local), /api/cron/[job], sitemap.xml, robots.txt
   components/            componentes do site; ui/ = shadcn; search/ = busca e filtros; admin/ = telas do admin; alerts/ = formulário do alerta; analytics/ = banner de cookies e eventos
-  content/               textos editoriais (checklists por modelo, buscas populares, textos das páginas de modelo) e jurídicos (legal.ts, seller-terms.ts)
+  content/               textos editoriais (checklists por modelo, buscas populares, textos das páginas de modelo, guias dos modelos em guides.ts) e jurídicos (legal.ts, seller-terms.ts)
   lib/
     env/                 validação de env (schema.ts, public.ts, server.ts)
     taxonomy/            modelos, gerações, motores, versões (data.ts = fonte única)
@@ -70,6 +70,7 @@ src/
     photos/              fotos do vendedor: processamento (sharp), armazenamento (Supabase ou local) e banco
     billing/             planos (só estrutura) e a interface BillingProvider
     alerts/              alertas de busca: filtros, link assinado, e-mails (Resend), dados e job de envio
+    guides/              guias dos modelos: fatos da taxonomia + textos de content/guides.ts (guide.ts, puro)
     seo/                 páginas por modelo/versão/UF (landing.ts, puro), contagens (queries.ts) e JSON-LD
     analytics/           consentimento (LGPD), Google tag (GA4/Ads) e itens dos eventos
     auth/                login por link no e-mail (Supabase) e retorno das sessões
@@ -240,6 +241,14 @@ RUNBOOK.md               colocar no ar, rotina e incidentes
 - **E-mail:** Resend pela API HTTP (`RESEND_API_KEY` + `EMAIL_FROM`, com `Idempotency-Key`), HTML com estilos inline e cores hex (`lib/alerts/email.ts`). Sem as chaves, o formulário não aparece; em modo de prévia fora de produção, os e-mails vão para `.data/emails` (o e2e lê dali). Testes usam `memoryMailer()`.
 - **Admin** (`/admin/alertas`): só contagens (ativos, compradores, pendentes, por modelo e UF) e **Apagar a pedido** por e-mail (o `audit_log` guarda só a quantidade).
 - Política de Privacidade (rascunho), seção 3 "Alertas de busca" (`/privacidade#alertas`).
+
+## Guias dos modelos (Fase 13b)
+
+- **O que é:** `/guia/<slug>` (XC60, XC40 + EX40, XC90, V40 + V40 Cross Country) e o índice `/guia`. Gerações, motores e versões vendidos no Brasil, anos-modelo e o que checar saem da **taxonomia** (`lib/guides/guide.ts`, puro: `guideFacts()`); `content/guides.ts` guarda só a introdução e uma nota por geração (rascunhos, REVISAR). Um teste barra preço, FIPE, porcentagem, "desvaloriza", "mais vendido" nos textos.
+- **Rascunho até a revisão:** `reviewed: false` deixa o guia no ar com o aviso "Rascunho em revisão", mas `noindex`, fora do sitemap e sem links do resto do site (rodapé, páginas de modelo). O índice `/guia` lista todos e fica `noindex` enquanto nenhum foi revisado; depois, só os revisados. O dono do produto revisa e muda para `reviewed: true` (e o `updatedAt`): aí entram o índice, o sitemap e os links.
+- **Fatos honestos:** anos do motor só quando a taxonomia os restringe (`brazil: [...]`, como o D5 no XC60) e mais estreitos que as gerações; geração sem motor na taxonomia é dita na página ("ainda não estão nesta lista"), nunca escondida. O EX40 só tem motores elétricos (`brazilEnginesFor`, também usado no formulário "Anuncie"). Versões divididas em "Lançadas até 2022" e "Lançadas desde 2023" quando o guia tem as duas eras (os anos de cada versão vão ao lado).
+- **Parte do mercado** (dentro de `<Suspense>`, com `connection()`): a faixa dos preços pedidos (`PriceSummary`, a mesma das páginas de modelo, sem repasse), até 6 anúncios, links para as páginas de modelo e o alerta de busca (origem `guia`). A busca do guia usa só os modelos-base (`v40` já inclui o Cross Country; `xc40,ex40`).
+- **Rotas:** só os slugs de `GUIDES` (`generateStaticParams`); o `proxy.ts` responde 308 para maiúsculas e 404 para slug ou caminho inválido. JSON-LD `Article` + `BreadcrumbList`.
 
 ## Variáveis de ambiente
 

@@ -8,14 +8,12 @@ import { extractPhones, normalizePhoneBR } from "@/lib/extraction/normalize";
 import { parseCnpj, parseCpf } from "@/lib/identity/document";
 import { UFS } from "@/lib/search/places";
 import {
-  enginesForSelect,
+  brazilEnginesFor,
   type Fuel,
   FUEL_LABELS,
   FUELS,
   getModel,
   impliedFuel,
-  isEngineCompatible,
-  isEngineOfferedInBrazil,
   isTrimCompatible,
   modelsForSelect,
   type Transmission,
@@ -44,9 +42,10 @@ export function publicFormOptions(): PublicFormOptions {
   const enginesByModel: Record<string, Option[]> = {};
   const trimsByModel: Record<string, Option[]> = {};
   for (const { model } of models) {
-    enginesByModel[model.id] = enginesForSelect()
-      .filter((e) => isEngineCompatible(e.id, model.id) && isEngineOfferedInBrazil(e.id, model.id))
-      .map((e) => ({ value: e.id, label: e.name }));
+    enginesByModel[model.id] = brazilEnginesFor(model.id).map((e) => ({
+      value: e.id,
+      label: e.name,
+    }));
     trimsByModel[model.id] = trimsForSelect()
       .filter(({ trim }) => isTrimCompatible(trim.id, model.id))
       .map(({ trim }) => ({ value: trim.id, label: trim.name }));

@@ -3,15 +3,18 @@ import Link from "next/link";
 import { CookiePreferencesButton } from "@/components/analytics/analytics";
 import { MADE_BY_SWEDEN_URL } from "@/content/checklists";
 import { analyticsEnabled } from "@/lib/analytics/config";
+import { GUIDE_ROOT, reviewedGuides } from "@/lib/guides/guide";
 import { site } from "@/lib/site";
 
 const LINKS = [
   { href: "/volvo", label: "Modelos" },
+  // The guides appear once the owner reviewed at least one.
+  ...(reviewedGuides().length ? [{ href: GUIDE_ROOT, label: "Guias" }] : []),
   { href: "/anunciar", label: "Anuncie seu Volvo" },
   { href: "/termos", label: "Termos de Uso" },
   { href: "/privacidade", label: "Privacidade" },
   { href: "/termos-do-anunciante", label: "Termos do Anunciante" },
-] as const;
+];
 
 /** 44px tall on phones (touch), plain text links from 640px. */
 const linkClass =

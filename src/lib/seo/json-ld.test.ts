@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { breadcrumbJsonLd, carJsonLd, serializeJsonLd } from "@/lib/seo/json-ld";
+import { articleJsonLd, breadcrumbJsonLd, carJsonLd, serializeJsonLd } from "@/lib/seo/json-ld";
 
 const base = {
   url: "https://buymyvolvo.com.br/anuncio/volvo-xc60-t8-2020-sp-abc12",
@@ -75,5 +75,26 @@ describe("breadcrumbJsonLd", () => {
         { name: "XC60", url: "https://x/volvo/xc60" },
       ]).itemListElement.map((i) => i.position),
     ).toEqual([1, 2]);
+  });
+});
+
+describe("articleJsonLd", () => {
+  it("describes a guide published by the site, with its last change", () => {
+    const data = articleJsonLd({
+      url: "https://example.com/guia/xc60",
+      headline: "Guia do Volvo XC60 usado",
+      description: "Gerações, motores e versões.",
+      dateModified: "2026-12-05",
+      site: { name: "Buy My Volvo", url: "https://example.com/" },
+      about: ["Volvo XC60"],
+    });
+    expect(data).toMatchObject({
+      "@type": "Article",
+      headline: "Guia do Volvo XC60 usado",
+      dateModified: "2026-12-05",
+      inLanguage: "pt-BR",
+      about: [{ "@type": "Thing", name: "Volvo XC60" }],
+      publisher: { "@type": "Organization", name: "Buy My Volvo" },
+    });
   });
 });

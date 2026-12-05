@@ -122,3 +122,27 @@ export function websiteJsonLd(input: { name: string; url: string; instagram: str
     },
   };
 }
+
+/** A guide page: what it is about, who publishes it and when it last changed. */
+export function articleJsonLd(input: {
+  url: string;
+  headline: string;
+  description: string;
+  dateModified: string;
+  site: { name: string; url: string };
+  about: string[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: input.headline,
+    description: input.description,
+    url: input.url,
+    mainEntityOfPage: input.url,
+    inLanguage: "pt-BR",
+    dateModified: input.dateModified,
+    about: input.about.map((name) => ({ "@type": "Thing", name })),
+    author: { "@type": "Organization", name: input.site.name, url: input.site.url },
+    publisher: { "@type": "Organization", name: input.site.name, url: input.site.url },
+  };
+}

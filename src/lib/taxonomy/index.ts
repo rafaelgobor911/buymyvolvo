@@ -179,6 +179,20 @@ export function enginesForSelect(): EngineDef[] {
   return ENGINES.filter((e) => e.brazil !== false);
 }
 
+/**
+ * Engines offered in Brazil for a model (public form, model guides). A model
+ * that is the new name of an electric version (EX40) gets only electric engines.
+ */
+export function brazilEnginesFor(modelId: string): EngineDef[] {
+  const electricOnly = modelById.get(modelId)?.renamedFrom?.scope === "electric";
+  return enginesForSelect().filter(
+    (e) =>
+      isEngineCompatible(e.id, modelId) &&
+      isEngineOfferedInBrazil(e.id, modelId) &&
+      (!electricOnly || e.fuels.includes("eletrico")),
+  );
+}
+
 /** A model, or a model-year window of it, that has a given body type. */
 export interface BodyMatch {
   modelId: string;
