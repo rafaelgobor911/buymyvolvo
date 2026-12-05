@@ -9,6 +9,7 @@ import {
   requeueFailedRawPosts,
   reprocessEditedCaptions,
 } from "@/lib/extraction/pipeline";
+import { sendSearchAlerts } from "@/lib/alerts/send";
 import { addUsage } from "@/lib/extraction/cost";
 import { prefilter } from "@/lib/extraction/prefilter";
 
@@ -135,6 +136,12 @@ export const JOBS = {
     description: "Expira anúncios só de hashtag após o prazo configurado (diário)",
     lockSeconds: 120,
     run: (ctx: JobContext) => expireListings(ctx),
+  },
+  "send-search-alerts": {
+    description:
+      "Envia os alertas de busca com os anúncios novos, os avisos de renovação e apaga alertas vencidos ou não confirmados (a cada 1h)",
+    lockSeconds: 600,
+    run: (ctx: JobContext, deps: JobDeps) => sendSearchAlerts(ctx, deps),
   },
   "purge-stale-queue": {
     description:

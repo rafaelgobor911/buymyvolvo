@@ -10,6 +10,7 @@ import { timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db/client";
 import { serverEnv } from "@/lib/env/server";
 import { createJobDeps, isJobName, runNamedJob } from "@/lib/jobs";
+import { photoUrl } from "@/lib/photos/storage";
 
 export const maxDuration = 300;
 
@@ -34,7 +35,8 @@ async function handle(request: Request, ctx: RouteContext<"/api/cron/[job]">) {
   const dryRun = query.get("dry_run") === "1";
   const retryErrors = query.get("retry_errors") === "1";
   // Leave room under maxDuration: sources not reached stay due for the next call.
-  const run = await runNamedJob(db(), job, createJobDeps(env), {
+  const deps = createJobDeps(env, { photoUrl: (path) => photoUrl(path, 640) });
+  const run = await runNamedJob(db(), job, deps, {
     dryRun,
     retryErrors,
     maxSeconds: 240,

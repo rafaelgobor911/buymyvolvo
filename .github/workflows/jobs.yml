@@ -11,6 +11,7 @@
 #   - collect-hashtags            every hour (each hashtag is due once a day;
 #                                 sources not reached in 240 s wait for the next call)
 #   - process-posts               every hour, after the collections
+#   - send-search-alerts          every hour, after process-posts (new listings → alert e-mails)
 #   - token-health, expire-listings, purge-stale-queue
 #                                 once a day, at 09:17 UTC (06:17 in Brasília)
 # Jobs hold a lock and are idempotent: a late or repeated run is harmless.
@@ -30,6 +31,7 @@ on:
           - collect-business-discovery
           - collect-hashtags
           - process-posts
+          - send-search-alerts
           - token-health
           - expire-listings
           - purge-stale-queue
@@ -63,7 +65,7 @@ jobs:
             hour=$((10#$(date -u +%H)))
             jobs=""
             [ $((hour % 3)) -eq 0 ] && jobs="collect-business-discovery"
-            jobs="$jobs collect-hashtags process-posts"
+            jobs="$jobs collect-hashtags process-posts send-search-alerts"
             [ "$hour" -eq 9 ] && jobs="$jobs token-health expire-listings purge-stale-queue"
           fi
           echo "jobs=$jobs" >> "$GITHUB_OUTPUT"

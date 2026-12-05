@@ -109,6 +109,10 @@ export const serverEnvSchema = z.object({
       .pipe(z.array(z.email())),
   ),
   HASH_SALT: optionalSecret,
+  /** Resend API key for the search-alert e-mails (Phase 13a). */
+  RESEND_API_KEY: optionalString,
+  /** Sender of the alert e-mails, e.g. "Buy My Volvo <alertas@buymyvolvo.com.br>". */
+  EMAIL_FROM: optionalString,
   /**
    * Test-only admin login (e2e, screenshots): signs in as this e-mail without
    * Google. Works only with NEXT_PUBLIC_DEMO_MODE on and outside Vercel

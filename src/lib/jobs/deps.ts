@@ -5,6 +5,8 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 
+import { type Mailer, mailerFromEnv } from "@/lib/alerts/mailer";
+import { publicEnv } from "@/lib/env/public";
 import { requireKeys, type ServerEnv } from "@/lib/env/schema";
 import { DEFAULT_EXTRACTION_MODEL, extractListing } from "@/lib/extraction/extract";
 import type { PipelineDeps } from "@/lib/extraction/pipeline";
@@ -39,14 +41,29 @@ export interface JobDeps {
   token(): string;
   appId(): string | null;
   extract(): PipelineDeps["extract"];
+  /** Sends the search-alert e-mails (Resend, or the local outbox in demo mode). */
+  mailer(): Mailer;
+  /** Key that signs the links in the alert e-mails (HASH_SALT). */
+  alertKey(): string;
+  /** Absolute base of the links in e-mails. */
+  siteUrl(): string;
+  /** Public URL of a licensed photo (small size), or null where photos are not served. */
+  photoUrl(storagePath: string): string | null;
 }
 
 export function createJobDeps(
   env: ServerEnv,
-  options: { fixtures?: FixtureWorld; extract?: PipelineDeps["extract"] } = {},
+  options: {
+    fixtures?: FixtureWorld;
+    extract?: PipelineDeps["extract"];
+    mailer?: Mailer;
+    siteUrl?: string;
+    photoUrl?: (storagePath: string) => string | null;
+  } = {},
 ): JobDeps {
   let graph: GraphClient | undefined;
   let extract: PipelineDeps["extract"] | undefined = options.extract;
+  let mailer: Mailer | null | undefined;
   const world = options.fixtures;
 
   const instagram = () => requireKeys(env, ["IG_LONG_LIVED_TOKEN", "IG_BUSINESS_USER_ID"]);
@@ -82,5 +99,15 @@ export function createJobDeps(
       extract = (input) => extractListing(input, { client, model });
       return extract;
     },
+    mailer() {
+      mailer ??= options.mailer ?? mailerFromEnv({ ...env, demoMode: publicEnv.NEXT_PUBLIC_DEMO_MODE });
+      if (mailer) return mailer;
+      // Outside demo mode: a clear error naming what is missing.
+      requireKeys(env, ["RESEND_API_KEY", "EMAIL_FROM"]);
+      throw new Error("E-mail dos alertas não configurado.");
+    },
+    alertKey: () => requireKeys(env, ["HASH_SALT"]).HASH_SALT,
+    siteUrl: () => options.siteUrl ?? publicEnv.NEXT_PUBLIC_SITE_URL,
+    photoUrl: (storagePath) => options.photoUrl?.(storagePath) ?? null,
   };
 }
