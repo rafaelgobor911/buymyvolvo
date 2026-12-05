@@ -1,12 +1,31 @@
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+
 import { expect, type Page, test } from "@playwright/test";
 
-import { type EmailMessage, readOutbox } from "../../src/lib/alerts/mailer";
+import { type EmailMessage, OUTBOX_DIR } from "../../src/lib/alerts/mailer";
 
 /**
  * Search alerts with the local outbox (demo mode writes each e-mail as JSON in
  * .data/emails). Addresses use the e2e domain that global-setup cleans up.
  */
 const E2E_ALERT_DOMAIN = "alertas-e2e.example.com";
+
+/**
+ * E-mails in the outbox, newest last. Kept here, not in the mailer: reading a
+ * folder by dynamic names makes the build trace the whole project.
+ */
+async function readOutbox(): Promise<EmailMessage[]> {
+  const files = (await readdir(OUTBOX_DIR).catch(() => [] as string[])).filter((f) =>
+    f.endsWith(".json"),
+  );
+  files.sort();
+  return Promise.all(
+    files.map(
+      async (f) => JSON.parse(await readFile(path.join(OUTBOX_DIR, f), "utf8")) as EmailMessage,
+    ),
+  );
+}
 
 async function emailTo(address: string): Promise<EmailMessage> {
   let found: EmailMessage | undefined;

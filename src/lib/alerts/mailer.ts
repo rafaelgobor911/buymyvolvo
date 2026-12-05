@@ -5,7 +5,7 @@
  * and the e2e tests read. No mailer → no alerts (the form does not show).
  * Does not import `server-only`: the alerts job runs from the CLI too.
  */
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 export interface EmailMessage {
@@ -76,15 +76,6 @@ export function outboxMailer(dir = OUTBOX_DIR): Mailer {
       await writeFile(path.join(dir, name), JSON.stringify(message, null, 2));
     },
   };
-}
-
-/** E-mails sent to a local outbox, newest last (development and e2e). */
-export async function readOutbox(dir = OUTBOX_DIR): Promise<EmailMessage[]> {
-  const files = (await readdir(dir).catch(() => [] as string[])).filter((f) => f.endsWith(".json"));
-  files.sort();
-  return Promise.all(
-    files.map(async (f) => JSON.parse(await readFile(path.join(dir, f), "utf8")) as EmailMessage),
-  );
 }
 
 /** Keeps e-mails in memory (unit and integration tests). */
