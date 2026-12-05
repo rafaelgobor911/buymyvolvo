@@ -83,16 +83,69 @@ export function isSoldInBrazil(kind: "model" | "engine" | "trim", id: string): b
   return !!item && item.brazil !== false;
 }
 
+export interface YearSpan {
+  start: number;
+  end: number | null;
+}
+
+/** Spans minus the parts the cuts cover (open ends stay open). */
+function subtractSpans(spans: YearSpan[], cuts: YearSpan[]): YearSpan[] {
+  let result = spans;
+  for (const cut of cuts) {
+    result = result.flatMap((s) => {
+      if (!overlaps(s.start, s.end, cut.start, cut.end)) return [s];
+      const parts: YearSpan[] = [];
+      if (s.start < cut.start) parts.push({ start: s.start, end: cut.start - 1 });
+      if (cut.end !== null && (s.end === null || s.end > cut.end)) {
+        parts.push({ start: cut.end + 1, end: s.end });
+      }
+      return parts;
+    });
+  }
+  return result;
+}
+
+/** Spans clipped to the model's own years (first generation to the last). */
+function clipToModel(spans: YearSpan[], modelId: string): YearSpan[] {
+  const generations = modelById.get(modelId)?.generations ?? [];
+  if (generations.length === 0) return spans;
+  const first = Math.min(...generations.map((g) => g.yearStart));
+  const last = generations.some((g) => g.yearEnd === null)
+    ? null
+    : Math.max(...generations.map((g) => g.yearEnd ?? 0));
+  return spans
+    .map((s) => ({
+      start: Math.max(s.start, first),
+      end: last === null ? s.end : s.end === null ? last : Math.min(s.end, last),
+    }))
+    .filter((s) => s.end === null || s.end >= s.start);
+}
+
+/**
+ * Model years when an engine was offered in Brazil for this model: the
+ * `brazil` offers (or the engine's own years) minus `notInBrazil`, inside the
+ * model's years. Empty when never. Platform compatibility is a separate check
+ * (isEngineCompatible).
+ */
+export function brazilYearsFor(engineId: string, modelId: string): YearSpan[] {
+  const engine = engineById.get(engineId);
+  if (!engine || engine.brazil === false) return [];
+  const baseModelId = modelById.get(modelId)?.parentId ?? modelId;
+  const allowed: YearSpan[] = engine.brazil
+    ? engine.brazil
+        .filter((o) => o.modelIds.includes(modelId) || o.modelIds.includes(baseModelId))
+        .map((o) => ({ start: o.yearStart, end: o.yearEnd }))
+    : [{ start: engine.yearStart, end: engine.yearEnd }];
+  const cuts = (engine.notInBrazil ?? [])
+    .filter((o) => o.modelIds.includes(modelId))
+    .map((o) => ({ start: o.yearStart, end: o.yearEnd }));
+  return clipToModel(subtractSpans(allowed, cuts), modelId);
+}
+
 /** Whether an engine was offered in Brazil for this model (and year window). */
 export function isEngineOfferedInBrazil(engineId: string, modelId: string, years: YearWindow = {}) {
-  const engine = engineById.get(engineId);
-  if (!engine || engine.brazil === false) return false;
-  if (!engine.brazil) return true;
-  const baseModelId = modelById.get(modelId)?.parentId ?? modelId;
-  return engine.brazil.some(
-    (offer) =>
-      (offer.modelIds.includes(modelId) || offer.modelIds.includes(baseModelId)) &&
-      overlaps(offer.yearStart, offer.yearEnd, years.min ?? 0, years.max ?? null),
+  return brazilYearsFor(engineId, modelId).some((s) =>
+    overlaps(s.start, s.end, years.min ?? 0, years.max ?? null),
   );
 }
 
@@ -129,6 +182,9 @@ export function isTrimCompatible(
   if (!trim) return false;
   const baseModelId = modelById.get(modelId)?.parentId ?? modelId;
   if (trim.modelIds && !trim.modelIds.includes(modelId) && !trim.modelIds.includes(baseModelId)) {
+    return false;
+  }
+  if (trim.exceptModelIds?.includes(modelId) || trim.exceptModelIds?.includes(baseModelId)) {
     return false;
   }
   if (

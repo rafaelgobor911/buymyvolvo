@@ -59,6 +59,9 @@ function engineFuels(engineId: string, fuel?: Fuel | null): Fuel[] {
   return fuel && engine.fuels.includes(fuel) ? [fuel] : engine.fuels;
 }
 
+/** "Motor a gasolina": a fuel in plain words (engines the taxonomy does not hold yet). */
+export const fuelMeaning = (fuel: Fuel) => capitalize(FUEL_MEANING[fuel]);
+
 /** "Híbrido plug-in (motor a gasolina e motor elétrico, …)" for the listing page. */
 export function engineExplanation(engineId: string, fuel?: Fuel | null): string | null {
   const motors = ELECTRIC_MOTORS[engineId];

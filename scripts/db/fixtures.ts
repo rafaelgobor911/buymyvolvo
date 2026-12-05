@@ -171,8 +171,8 @@ const ROWS: Row[] = [
   ["s60", "t5", "r-design", 2019, 2020, 39_000, 175_000, "Campinas", "SP", "particular", "branco", A, "gasolina", [], 4, { status: "removed" }],
   ["v40", "t4", "r-design", 2016, 2017, 58_000, 99_000, "São Paulo", "SP", "particular", "cinza", A, "gasolina", [], 12, { status: "sold" }],
   ["xc90", "t8", "inscription", 2020, 2020, 50_000, 320_000, "São Paulo", "SP", "particular", "preto", A, "hibrido_plugin", [], 45, { status: "expired" }],
-  ["xc40", "twin-motor", null, 2021, 2021, 40_000, 175_000, "Porto Alegre", "RS", "particular", "branco", A, "eletrico", [], 2, { status: "pending_review", outreach: "authorized", post: {
-    caption: "Vendo meu XC40 Recharge Twin 2021, branco, 40 mil km, bateria na garantia e carregador de parede junto. 175 mil. Porto Alegre. {telefone}",
+  ["xc40", "twin-motor", null, 2022, 2022, 40_000, 175_000, "Porto Alegre", "RS", "particular", "branco", A, "eletrico", [], 2, { status: "pending_review", outreach: "authorized", post: {
+    caption: "Vendo meu XC40 Recharge Twin 2022, branco, 40 mil km, bateria na garantia e carregador de parede junto. 175 mil. Porto Alegre. {telefone}",
     confidence: 0.8,
     issues: [],
   } }],

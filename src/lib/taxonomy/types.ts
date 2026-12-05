@@ -70,6 +70,13 @@ export interface EngineDef {
    * models/years (variants count as their parent model); absent = no restriction.
    */
   brazil?: false | BrazilOffer[];
+  /**
+   * Models and years where it was NOT offered in Brazil, inside what `brazil`
+   * allows (T5: never on the XC90). Exact model only: excluding a variant
+   * (V40 Cross Country) keeps the parent. Not mirrored in SQL nor in the
+   * extraction prompt: the normalization enforces it.
+   */
+  notInBrazil?: BrazilOffer[];
   review?: string;
 }
 
@@ -79,6 +86,8 @@ export interface TrimDef {
   yearStart: number;
   yearEnd: number | null;
   modelIds?: string[];
+  /** Models that never had it (Dynamic and Kinetic: not on the XC90). Not mirrored in SQL. */
+  exceptModelIds?: string[];
   engineIds?: string[];
   aliases: string[];
   /**

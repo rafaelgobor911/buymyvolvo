@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   aliasKey,
+  brazilYearsFor,
   ENGINES,
   FUELS,
   isEngineCompatible,
+  isEngineOfferedInBrazil,
   isTrimCompatible,
   MODELS,
   modelsForSelect,
@@ -97,5 +99,37 @@ describe("compatibility", () => {
 
   it("accepts parent-model trims on variants", () => {
     expect(isTrimCompatible("r-design", "v40-cc")).toBe(true);
+  });
+
+  it("keeps Dynamic and Kinetic off the XC90", () => {
+    expect(isTrimCompatible("dynamic", "xc90")).toBe(false);
+    expect(isTrimCompatible("kinetic", "xc90")).toBe(false);
+    expect(isTrimCompatible("dynamic", "xc60")).toBe(true);
+    expect(isTrimCompatible("kinetic", "xc60")).toBe(true);
+  });
+});
+
+describe("Brazilian market exclusions (owner, 05/12/2026)", () => {
+  it("cuts years out of what the engine allows", () => {
+    expect(brazilYearsFor("t6", "xc60")).toEqual([{ start: 2009, end: 2017 }]);
+    expect(brazilYearsFor("twin-motor", "xc40")).toEqual([{ start: 2022, end: null }]);
+    expect(brazilYearsFor("single-motor", "xc40")).toEqual([{ start: 2023, end: null }]);
+    expect(brazilYearsFor("t5", "xc90")).toEqual([]);
+  });
+
+  it("checks the year window against the cut", () => {
+    expect(isEngineOfferedInBrazil("t6", "xc60", { min: 2015, max: 2017 })).toBe(true);
+    expect(isEngineOfferedInBrazil("t6", "xc60", { min: 2018 })).toBe(false);
+    expect(isEngineOfferedInBrazil("twin-motor", "xc40", { max: 2021 })).toBe(false);
+    expect(isEngineOfferedInBrazil("twin-motor", "xc40", { min: 2022 })).toBe(true);
+    expect(isEngineOfferedInBrazil("single-motor", "xc40", { min: 2022, max: 2022 })).toBe(false);
+    expect(isEngineOfferedInBrazil("t5", "xc90")).toBe(false);
+  });
+
+  it("excludes only the exact model: the variant cut keeps the parent", () => {
+    expect(isEngineOfferedInBrazil("t3", "v40-cc")).toBe(false);
+    expect(isEngineOfferedInBrazil("t3", "v40", { min: 2016, max: 2016 })).toBe(true);
+    expect(isEngineOfferedInBrazil("t5", "xc60")).toBe(true);
+    expect(isEngineOfferedInBrazil("t6", "xc90")).toBe(true);
   });
 });

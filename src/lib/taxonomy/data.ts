@@ -358,6 +358,8 @@ export const ENGINES: EngineDef[] = [
     yearEnd: null,
     aliases: [],
     brazil: [{ modelIds: ["v40"], yearStart: 2015, yearEnd: 2017 }],
+    // Owner, 05/12/2026: the V40 Cross Country had only T4 and T5 here.
+    notInBrazil: [{ modelIds: ["v40-cc"], yearStart: 2013, yearEnd: null }],
   },
   {
     // T4 1.6 (S60, P3) and T4 2.0 Drive-E (S60, V60, V40, XC40). No T4 Recharge in Brazil.
@@ -379,6 +381,8 @@ export const ENGINES: EngineDef[] = [
     yearStart: 1994,
     yearEnd: null,
     aliases: [],
+    // Owner, 05/12/2026: no XC90 T5 in Brazil (1st generation: 3.2, T6 and V8).
+    notInBrazil: [{ modelIds: ["xc90"], yearStart: 2003, yearEnd: null }],
   },
   {
     id: "t5r",
@@ -399,6 +403,8 @@ export const ENGINES: EngineDef[] = [
     yearStart: 1999,
     yearEnd: null,
     aliases: [],
+    // Owner, 05/12/2026: the XC60 T6 was only in the 1st generation.
+    notInBrazil: [{ modelIds: ["xc60"], yearStart: 2018, yearEnd: null }],
   },
   {
     id: "t8",
@@ -481,6 +487,8 @@ export const ENGINES: EngineDef[] = [
     yearStart: 2022,
     yearEnd: null,
     aliases: ["single", "single motor extended range", "extended range", "p6"],
+    // Owner, 05/12/2026: XC40 Single Motor in Brazil from model year 2023.
+    notInBrazil: [{ modelIds: ["xc40"], yearStart: 2022, yearEnd: 2022 }],
   },
   {
     // "Recharge" and "Pure Electric" are treated as fuel, not as an engine.
@@ -492,6 +500,8 @@ export const ENGINES: EngineDef[] = [
     yearEnd: null,
     // P8: Recharge naming of the XC40/C40 twin motor, still used in EX40/EC40 ads.
     aliases: ["twin", "twin motor performance", "p8"],
+    // Owner, 05/12/2026: XC40 Twin Motor in Brazil from model year 2022.
+    notInBrazil: [{ modelIds: ["xc40"], yearStart: 2020, yearEnd: 2021 }],
   },
 ];
 
@@ -535,7 +545,15 @@ export const TRIMS: TrimDef[] = [
   },
   { id: "inscription", name: "Inscription", yearStart: 2015, yearEnd: 2022, aliases: [] },
   { id: "momentum", name: "Momentum", yearStart: 2015, yearEnd: 2021, aliases: [] },
-  { id: "kinetic", name: "Kinetic", yearStart: 2010, yearEnd: 2013, aliases: [] },
+  {
+    // Owner, 05/12/2026: Kinetic and Dynamic never on the XC90.
+    id: "kinetic",
+    name: "Kinetic",
+    yearStart: 2010,
+    yearEnd: 2013,
+    exceptModelIds: ["xc90"],
+    aliases: [],
+  },
   {
     id: "summum",
     name: "Summum",
@@ -544,7 +562,14 @@ export const TRIMS: TrimDef[] = [
     aliases: [],
     brazil: false,
   },
-  { id: "dynamic", name: "Dynamic", yearStart: 2008, yearEnd: 2016, aliases: [] },
+  {
+    id: "dynamic",
+    name: "Dynamic",
+    yearStart: 2008,
+    yearEnd: 2016,
+    exceptModelIds: ["xc90"],
+    aliases: [],
+  },
   { id: "core", name: "Core", yearStart: 2023, yearEnd: null, aliases: [] },
   { id: "plus", name: "Plus", yearStart: 2023, yearEnd: null, aliases: [] },
   { id: "ultimate", name: "Ultimate", yearStart: 2023, yearEnd: null, aliases: [] },

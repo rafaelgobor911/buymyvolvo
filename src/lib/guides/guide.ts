@@ -10,10 +10,12 @@ import {
   BODY_LABELS,
   BODY_TITLES,
   brazilEnginesFor,
+  brazilYearsFor,
+  type EngineDef,
   FUEL_LABELS,
   FUELS,
+  type Fuel,
   type Generation,
-  getEngine,
   getModel,
   impliedFuel,
   isEngineCompatible,
@@ -21,7 +23,7 @@ import {
   type TrimDef,
   trimsForSelect,
 } from "@/lib/taxonomy";
-import { engineExplanation, TRIM_MEANING } from "@/lib/taxonomy/explain";
+import { engineExplanation, fuelMeaning, TRIM_MEANING } from "@/lib/taxonomy/explain";
 
 export const GUIDE_ROOT = "/guia";
 
@@ -76,7 +78,7 @@ function within(span: Span, gens: Generation[]): Span[] {
   });
 }
 
-interface GuideGen {
+export interface GuideGen {
   model: ModelDef;
   gen: Generation;
 }
@@ -90,13 +92,24 @@ export interface GuideGeneration {
 }
 
 export interface GuideEngine {
-  id: string;
+  /** Taxonomy id; null for engines it does not hold yet (XC90 3.2 and V8). */
+  id: string | null;
   name: string;
   explanation: string;
-  /** Generations that had it, when not all of the guide's did. */
-  generations: string[];
-  /** Years in Brazil, when the taxonomy narrows them (D5 on the XC60: 2015 a 2020). */
+  /** Years in Brazil inside the generation, when narrower than it (D5 on the XC60 1ª: 2015 a 2017). */
   years: string | null;
+  /** What the owner confirmed: mechanics under the same name, power, gearbox. */
+  notes: string[];
+}
+
+export interface GuideEngineGeneration {
+  id: string;
+  /** "XC60 1ª geração" */
+  name: string;
+  years: string;
+  engines: GuideEngine[];
+  /** A note under the list (a gearbox shared by every engine). */
+  note: string | null;
 }
 
 export interface GuideTrim {
@@ -114,10 +127,12 @@ export interface GuideFacts {
   /** Model years in Brazil, all models together ("desde 2009"). */
   years: string;
   generations: GuideGeneration[];
-  /** Engines grouped by fuel, in the usual order; codes with several fuels last. */
-  engineGroups: { label: string; items: GuideEngine[] }[];
-  /** Generations with no engine in the taxonomy (said on the page, not hidden). */
+  /** Engines of each generation, in the guide's order (generations with none are left out). */
+  engineGenerations: GuideEngineGeneration[];
+  /** Generations with no engine known (said on the page, not hidden). */
   generationsWithoutEngines: string[];
+  /** Fuels of the guide's engines, in the usual order ("Gasolina", "Híbrido plug-in"). */
+  fuels: string[];
   trimEras: { label: string | null; items: GuideTrim[] }[];
   trimNote: string;
   checklist: string[];
@@ -129,17 +144,59 @@ export interface GuideFacts {
 const genName = ({ model, gen }: GuideGen) =>
   gen.name === model.name ? model.name : `${model.name} ${gen.name}`;
 
-function engineYears(engineId: string, gens: GuideGen[]): Span | null {
-  const engine = getEngine(engineId)!;
-  const spans = gens.flatMap(({ model, gen }) => {
-    const offers: Span[] = Array.isArray(engine.brazil)
-      ? engine.brazil
-          .filter((o) => o.modelIds.some((id) => id === model.id || id === model.parentId))
-          .map((o) => ({ start: o.yearStart, end: o.yearEnd }))
-      : [{ start: engine.yearStart, end: engine.yearEnd }];
-    return offers.flatMap((o) => within(o, [gen]));
+/** Engines the taxonomy offers a generation in Brazil, with their years inside it. */
+export function taxonomyEnginesOf({ model, gen }: GuideGen): { engine: EngineDef; span: Span }[] {
+  const window = { min: gen.yearStart, max: gen.yearEnd ?? undefined };
+  return brazilEnginesFor(model.id).flatMap((engine) => {
+    if (!isEngineCompatible(engine.id, model.id, window)) return [];
+    const span = union(brazilYearsFor(engine.id, model.id).flatMap((s) => within(s, [gen])));
+    return span ? [{ engine, span }] : [];
   });
-  return union(spans);
+}
+
+const sameSpan = (a: Span, b: Span) => a.start === b.start && a.end === b.end;
+
+interface GenEngine {
+  fuels: Fuel[];
+  item: GuideEngine;
+}
+
+/** The generation's engines: the guide's curated list when it has one, else the taxonomy's. */
+function generationEngines(guide: GuideContent, g: GuideGen): GenEngine[] {
+  const offered = taxonomyEnginesOf(g);
+  const genSpan = { start: g.gen.yearStart, end: g.gen.yearEnd };
+  const fromTaxonomy = (id: string, fuel: Fuel | undefined, notes: string[]): GenEngine | null => {
+    const found = offered.find((o) => o.engine.id === id);
+    if (!found) return null; // guide.test.ts keeps the curated lists in line with the taxonomy
+    return {
+      fuels: fuel ? [fuel] : found.engine.fuels,
+      item: {
+        id,
+        name: found.engine.name,
+        explanation: engineExplanation(id, fuel) ?? "",
+        years: sameSpan(found.span, genSpan) ? null : yearsText(found.span.start, found.span.end),
+        notes,
+      } satisfies GuideEngine,
+    };
+  };
+  const curated = guide.engines?.[g.gen.id];
+  if (!curated) return offered.flatMap((o) => fromTaxonomy(o.engine.id, undefined, []) ?? []);
+  return curated.flatMap((c): GenEngine[] => {
+    if (c.engineId) return [fromTaxonomy(c.engineId, c.fuel, c.notes ?? [])].filter((e) => !!e);
+    const fuel = c.fuel ?? "gasolina";
+    return [
+      {
+        fuels: [fuel],
+        item: {
+          id: null,
+          name: c.name ?? "",
+          explanation: fuelMeaning(fuel),
+          years: null,
+          notes: c.notes ?? [],
+        } satisfies GuideEngine,
+      },
+    ];
+  });
 }
 
 export function guideFacts(guide: GuideContent): GuideFacts {
@@ -157,45 +214,24 @@ export function guideFacts(guide: GuideContent): GuideFacts {
     note: guide.generationNotes[g.gen.id] ?? null,
   }));
 
-  // Engines offered in Brazil, with the generations whose platform takes them.
-  const engineIds = [...new Set(models.flatMap((m) => brazilEnginesFor(m.id).map((e) => e.id)))];
-  const engines = engineIds.map((id) => {
-    const withEngine = gens.filter(
-      ({ model, gen }) =>
-        brazilEnginesFor(model.id).some((e) => e.id === id) &&
-        isEngineCompatible(id, model.id, { min: gen.yearStart, max: gen.yearEnd ?? undefined }),
-    );
-    const span = engineYears(id, withEngine);
-    const genSpan = union(
-      withEngine.map(({ gen }) => ({ start: gen.yearStart, end: gen.yearEnd })),
-    );
-    const narrowed = span && genSpan && (span.start !== genSpan.start || span.end !== genSpan.end);
-    const engine = getEngine(id)!;
-    return {
-      fuels: engine.fuels,
-      item: {
-        id,
-        name: engine.name,
-        explanation: engineExplanation(id) ?? "",
-        generations: withEngine.length === gens.length ? [] : withEngine.map(genName),
-        years: narrowed ? yearsText(span.start, span.end) : null,
-      } satisfies GuideEngine,
-      gens: withEngine,
-    };
-  });
-  const engineGroups: GuideFacts["engineGroups"] = [];
-  for (const fuel of FUELS) {
-    const items = engines.filter((e) => e.fuels.length === 1 && e.fuels[0] === fuel);
-    if (items.length)
-      engineGroups.push({ label: FUEL_LABELS[fuel], items: items.map((e) => e.item) });
-  }
-  const several = engines.filter((e) => e.fuels.length > 1);
-  if (several.length) {
-    engineGroups.push({ label: "Mais de um combustível", items: several.map((e) => e.item) });
-  }
-  const generationsWithoutEngines = gens
-    .filter((g) => !engines.some((e) => e.gens.includes(g)))
-    .map(genName);
+  // Engines by generation: the guide's curated list or the taxonomy's.
+  const byGen = gens.map((g) => ({ g, engines: generationEngines(guide, g) }));
+  const engineGenerations: GuideEngineGeneration[] = byGen
+    .filter((x) => x.engines.length > 0)
+    .map(({ g, engines }) => ({
+      id: g.gen.id,
+      name: genName(g),
+      years: yearsText(g.gen.yearStart, g.gen.yearEnd),
+      engines: engines.map((e) => e.item),
+      note: guide.engineNotes?.[g.gen.id] ?? null,
+    }));
+  const generationsWithoutEngines = byGen.filter((x) => !x.engines.length).map((x) => genName(x.g));
+  // Fuels of single-fuel engines only: a code with several (T5) says nothing about this model.
+  const allEngines = byGen.flatMap((x) => x.engines);
+  const fuels = FUELS.filter((f) =>
+    allEngines.some((e) => e.fuels.length === 1 && e.fuels[0] === f),
+  ).map((f) => FUEL_LABELS[f]);
+  const engineIds = [...new Set(allEngines.flatMap((e) => (e.item.id ? [e.item.id] : [])))];
 
   // Versions, cut to the generations of each model they overlap; split by launch at the 2023
   // renaming (a version launched before it may run past 2022: its years say so).
@@ -220,11 +256,11 @@ export function guideFacts(guide: GuideContent): GuideFacts {
     yearModel: null,
   });
   const specific = new Set<string>();
-  for (const e of engines) {
+  for (const engineId of engineIds) {
     for (const item of checklistFor({
       modelId: models[0]!.id,
-      engineId: e.item.id,
-      fuel: impliedFuel(e.item.id) ?? null,
+      engineId,
+      fuel: impliedFuel(engineId) ?? null,
       yearModel: all.start,
     })) {
       if (!general.includes(item)) specific.add(item);
@@ -239,12 +275,17 @@ export function guideFacts(guide: GuideContent): GuideFacts {
     body: joinPt(bodies).replace(/^./, (c) => c.toUpperCase()),
     years: yearsText(all.start, all.end),
     generations,
-    engineGroups,
+    engineGenerations,
     generationsWithoutEngines,
+    fuels,
     trimEras,
-    trimNote: renamed
-      ? `${TRIM_MEANING}. Em 2023, a Volvo trocou os nomes das versões.`
-      : `${TRIM_MEANING}.`,
+    trimNote: [
+      `${TRIM_MEANING}.`,
+      renamed && "Em 2023, a Volvo trocou os nomes das versões.",
+      guide.trimNote,
+    ]
+      .filter(Boolean)
+      .join(" "),
     checklist: [...specific, ...general],
     searchParams: { modelo: base.map((m) => m.id).join(",") },
     landingLinks: models.map((m) => ({
@@ -258,7 +299,11 @@ function trimFacts(trim: TrimDef, models: ModelDef[], gens: GuideGen[]) {
   const baseOf = (m: ModelDef) => m.parentId ?? m.id;
   const fits = gens.filter(
     ({ model }) =>
-      !trim.modelIds || trim.modelIds.includes(model.id) || trim.modelIds.includes(baseOf(model)),
+      (!trim.modelIds ||
+        trim.modelIds.includes(model.id) ||
+        trim.modelIds.includes(baseOf(model))) &&
+      !trim.exceptModelIds?.includes(model.id) &&
+      !trim.exceptModelIds?.includes(baseOf(model)),
   );
   const spans = fits.flatMap(({ gen }) =>
     within({ start: trim.yearStart, end: trim.yearEnd }, [gen]),

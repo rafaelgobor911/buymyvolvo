@@ -3,11 +3,25 @@ import { describe, expect, it } from "vitest";
 import { GUIDES } from "@/content/guides";
 import { getModel, isSoldInBrazil } from "@/lib/taxonomy";
 
-import { guideBySlug, guideFacts, guidePath, guideTitle, reviewedGuideFor } from "./guide";
+import {
+  guideBySlug,
+  guideFacts,
+  guidePath,
+  guideTitle,
+  reviewedGuideFor,
+  taxonomyEnginesOf,
+} from "./guide";
 
 const guide = (slug: string) => guideBySlug(slug)!;
-const engineNames = (slug: string) =>
-  guideFacts(guide(slug)).engineGroups.flatMap((g) => g.items.map((e) => e.name));
+/** Engine names by generation id. */
+const enginesByGen = (slug: string) =>
+  Object.fromEntries(
+    guideFacts(guide(slug)).engineGenerations.map((g) => [g.id, g.engines.map((e) => e.name)]),
+  );
+const engine = (slug: string, genId: string, name: string) =>
+  guideFacts(guide(slug))
+    .engineGenerations.find((g) => g.id === genId)!
+    .engines.find((e) => e.name === name)!;
 
 describe("model guides", () => {
   it("cover the four models the owner chose, all sold in Brazil", () => {
@@ -23,10 +37,40 @@ describe("model guides", () => {
 
   it("keep market data out of the editorial texts", () => {
     for (const g of GUIDES) {
-      const text = [...g.intro, ...Object.values(g.generationNotes)]
+      const text = [
+        ...g.intro,
+        ...Object.values(g.generationNotes),
+        ...Object.values(g.engines ?? {}).flatMap((list) => list.flatMap((e) => e.notes ?? [])),
+        ...Object.values(g.engineNotes ?? {}),
+        g.trimNote ?? "",
+      ]
         .join(" ")
         .replace(/100% elétric/g, "");
       expect(text).not.toMatch(/R\$|FIPE|desvaloriza|\d+\s?%|mais vendid|mais procurad/i);
+    }
+  });
+
+  it("keep the curated engine lists in line with the taxonomy", () => {
+    for (const g of GUIDES) {
+      const gens = g.modelIds.flatMap((id) =>
+        getModel(id)!.generations.map((gen) => ({ model: getModel(id)!, gen })),
+      );
+      for (const id of [...Object.keys(g.engines ?? {}), ...Object.keys(g.engineNotes ?? {})]) {
+        expect(
+          gens.map((x) => x.gen.id),
+          `${g.slug}: ${id}`,
+        ).toContain(id);
+      }
+      for (const [genId, list] of Object.entries(g.engines ?? {})) {
+        const offered = taxonomyEnginesOf(gens.find((x) => x.gen.id === genId)!).map(
+          (o) => o.engine.id,
+        );
+        const curated = list.flatMap((e) => (e.engineId ? [e.engineId] : []));
+        // Every engine the taxonomy offers the generation in Brazil, and nothing else.
+        expect([...curated].sort(), `${g.slug} ${genId}`).toEqual([...offered].sort());
+        // Engines outside the taxonomy need a name; taxonomy ones take theirs from it.
+        for (const e of list) expect(!!e.engineId !== !!e.name, `${g.slug} ${genId}`).toBe(true);
+      }
     }
   });
 
@@ -35,33 +79,73 @@ describe("model guides", () => {
     expect(xc60.body).toBe("SUV");
     expect(xc60.years).toBe("desde 2009");
     expect(xc60.generations.map((g) => g.name)).toEqual(["XC60 1ª geração", "XC60 2ª geração"]);
-    const engines = xc60.engineGroups.flatMap((g) => g.items);
-    // Never sold here: out of the guide.
-    expect(engines.map((e) => e.name)).not.toContain("B5");
-    // The T8 only fits the second generation; the D5 has its years in Brazil.
-    expect(engines.find((e) => e.name === "T8")!.generations).toEqual(["XC60 2ª geração"]);
-    expect(engines.find((e) => e.name === "D5")!.years).toBe("2015 a 2020");
+    expect(xc60.fuels).toEqual(["Gasolina", "Diesel", "Híbrido plug-in"]);
     expect(xc60.trimEras.map((e) => e.label)).toEqual(["Lançadas até 2022", "Lançadas desde 2023"]);
     expect(xc60.trimNote).toContain("Em 2023, a Volvo trocou os nomes das versões.");
     expect(xc60.checklist.at(-1)).toMatch(/vistoria cautelar/);
   });
 
-  it("gives the EX40 only electric engines and marks what was XC40 only", () => {
-    const facts = guideFacts(guide("xc40"));
-    const t4 = facts.engineGroups.flatMap((g) => g.items).find((e) => e.name === "T4")!;
-    expect(t4.generations).toEqual(["XC40"]);
-    const electric = facts.engineGroups.find((g) => g.label === "Elétrico")!;
-    expect(electric.items.map((e) => e.name)).toEqual(["Single Motor", "Twin Motor"]);
-    expect(electric.items.every((e) => e.generations.length === 0)).toBe(true);
-    const momentum = facts.trimEras.flatMap((e) => e.items).find((t) => t.name === "Momentum")!;
+  it("lists the engines of each generation, with the years in Brazil when narrower", () => {
+    // Owner, 05/12/2026: the T6 only in the 1st generation; never sold here (B5) stays out.
+    expect(enginesByGen("xc60")).toEqual({
+      "xc60-1": ["T5", "T6", "D5"],
+      "xc60-2": ["T5", "T8", "D5"],
+    });
+    expect(engine("xc60", "xc60-1", "D5").years).toBe("2015 a 2017");
+    expect(engine("xc60", "xc60-2", "D5").years).toBe("2018 a 2020");
+    expect(engine("xc60", "xc60-1", "T6").years).toBeNull();
+    // Two mechanics under the T5 name, and a fuel narrowed for the model.
+    expect(engine("xc60", "xc60-1", "T5").notes).toHaveLength(2);
+    expect(engine("xc60", "xc60-1", "T5").explanation).toBe("Motor a gasolina");
+  });
+
+  it("gives the XC40 the electric years and codes, and the EX40 only electric engines", () => {
+    const xc40 = enginesByGen("xc40");
+    expect(xc40).toEqual({
+      xc40: ["T4", "T5", "Twin Motor", "Single Motor"],
+      ex40: ["Single Motor", "Twin Motor"],
+    });
+    expect(engine("xc40", "xc40", "Twin Motor").years).toBe("desde 2022");
+    expect(engine("xc40", "xc40", "Twin Motor").notes.join(" ")).toContain("P8");
+    expect(engine("xc40", "xc40", "Single Motor").years).toBe("desde 2023");
+    expect(engine("xc40", "xc40", "Single Motor").notes.join(" ")).toContain("P6");
+    const momentum = guideFacts(guide("xc40"))
+      .trimEras.flatMap((e) => e.items)
+      .find((t) => t.name === "Momentum")!;
     expect(momentum.onlyIn).toEqual(["XC40"]);
   });
 
-  it("says when a generation has no engine in the taxonomy", () => {
+  it("shows engines outside the taxonomy and says the XC90 never had the T5", () => {
+    const facts = guideFacts(guide("xc90"));
+    expect(enginesByGen("xc90")).toEqual({
+      "xc90-1": ["3.2", "T6", "V8"],
+      "xc90-2": ["T6", "T8", "D5"],
+    });
+    expect(engine("xc90", "xc90-1", "3.2")).toMatchObject({
+      id: null,
+      explanation: "Motor a gasolina",
+    });
+    expect(facts.engineGenerations[0]!.note).toMatch(/não teve o motor T5/);
+    expect(facts.generationsWithoutEngines).toEqual([]);
+    // Owner: no Dynamic or Kinetic on the XC90.
+    const trims = facts.trimEras.flatMap((e) => e.items.map((t) => t.name));
+    expect(trims).not.toContain("Dynamic");
+    expect(trims).not.toContain("Kinetic");
+    expect(facts.trimNote).toMatch(/Momentum era a versão de entrada/);
+  });
+
+  it("gives the V40 perua its engines and keeps the T3 off the Cross Country", () => {
     const v40 = guideFacts(guide("v40"));
-    expect(v40.generationsWithoutEngines).toEqual(["V40 1ª geração (perua)"]);
     expect(v40.body).toBe("Perua e hatch");
-    expect(engineNames("v40")).toEqual(["T3", "T4", "T5"]);
+    expect(v40.fuels).toEqual(["Gasolina"]);
+    expect(v40.generationsWithoutEngines).toEqual([]);
+    expect(enginesByGen("v40")).toEqual({
+      "v40-1": ["2.0", "2.0 Turbo", "T4"],
+      "v40-2": ["T3", "T4", "T5"],
+      "v40-cc": ["T4", "T5"],
+    });
+    expect(engine("v40", "v40-2", "T3").years).toBe("2015 a 2017");
+    expect(v40.generations[0]!.note).toBe("Perua média.");
   });
 
   it("searches the base models (the V40 already includes the Cross Country)", () => {

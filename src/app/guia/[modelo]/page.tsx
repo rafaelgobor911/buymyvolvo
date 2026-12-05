@@ -17,7 +17,6 @@ import { alertsAvailable } from "@/lib/alerts/server";
 import {
   GUIDE_ROOT,
   guideBySlug,
-  type GuideEngine,
   type GuideFacts,
   guideFacts,
   guidePath,
@@ -66,7 +65,6 @@ export default async function GuidePage(props: PageProps<"/guia/[modelo]">) {
   const facts = guideFacts(guide);
   const title = guideTitle(guide);
   const url = absoluteUrl(guidePath(guide));
-  const fuels = facts.engineGroups.flatMap((g) => (g.label.startsWith("Mais") ? [] : [g.label]));
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-6 sm:px-6 sm:py-8">
@@ -143,7 +141,7 @@ export default async function GuidePage(props: PageProps<"/guia/[modelo]">) {
         <Fact term="Carroceria">{facts.body}</Fact>
         <Fact term="Anos-modelo no Brasil">{facts.years}</Fact>
         <Fact term="Gerações">{formatInteger(facts.generations.length)}</Fact>
-        <Fact term="Combustíveis">{fuels.join(", ") || "—"}</Fact>
+        <Fact term="Combustíveis">{facts.fuels.join(", ") || "—"}</Fact>
       </dl>
 
       <div className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -165,24 +163,42 @@ export default async function GuidePage(props: PageProps<"/guia/[modelo]">) {
           <Section id="motores" title="Motores vendidos no Brasil">
             <p className="text-pretty text-muted-foreground">
               O código do motor vem no nome do carro ({engineExample(facts)}, por exemplo) e diz o
-              tipo de motor.
+              tipo de motor. O mesmo código pode esconder mecânicas diferentes conforme a geração e
+              o ano: as observações dizem quando.
             </p>
-            {facts.engineGroups.map((group) => (
-              <div key={group.label} className="flex flex-col gap-2">
-                <h3 className="text-sm font-medium text-muted-foreground">{group.label}</h3>
-                <ul className="flex flex-col gap-2">
-                  {group.items.map((e) => (
-                    <li key={e.id} className="flex flex-col gap-0.5">
+            {facts.engineGenerations.map((gen) => (
+              <div key={gen.id} className="flex flex-col gap-3">
+                <h3 className="font-medium">
+                  {gen.name}{" "}
+                  <span className="text-sm font-normal text-muted-foreground">
+                    · anos-modelo {gen.years}
+                  </span>
+                </h3>
+                <ul className="flex flex-col gap-3">
+                  {gen.engines.map((e) => (
+                    <li key={e.id ?? e.name} className="flex flex-col gap-1">
                       <p>
                         <span className="font-medium">{e.name}</span>
                         <span className="text-muted-foreground">: {e.explanation}</span>
                       </p>
-                      {(e.generations.length > 0 || e.years) && (
-                        <p className="text-sm text-muted-foreground">{engineMeta(e)}</p>
+                      {e.years && (
+                        <p className="text-sm text-muted-foreground">
+                          No Brasil, anos-modelo {e.years}.
+                        </p>
+                      )}
+                      {e.notes.length > 0 && (
+                        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-pretty marker:text-primary">
+                          {e.notes.map((note) => (
+                            <li key={note}>{note}</li>
+                          ))}
+                        </ul>
                       )}
                     </li>
                   ))}
                 </ul>
+                {gen.note && (
+                  <p className="text-sm text-pretty text-muted-foreground">{gen.note}</p>
+                )}
               </div>
             ))}
             {facts.generationsWithoutEngines.length > 0 && (
@@ -249,20 +265,9 @@ export default async function GuidePage(props: PageProps<"/guia/[modelo]">) {
   );
 }
 
-/** "Só em: XC60 2ª geração; no Brasil, anos-modelo 2015 a 2020." */
-function engineMeta(e: GuideEngine) {
-  const text = [
-    e.generations.length > 0 && `só em: ${e.generations.join(", ")}`,
-    e.years && `no Brasil, anos-modelo ${e.years}`,
-  ]
-    .filter(Boolean)
-    .join("; ");
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
-}
-
 /** "XC90 T8": the guide's first model with one of its engine codes. */
 function engineExample(facts: GuideFacts) {
-  const names = facts.engineGroups.flatMap((g) => g.items.map((e) => e.name));
+  const names = facts.engineGenerations.flatMap((g) => g.engines.map((e) => e.name));
   const code = names.find((n) => /^[TDP]\d$/.test(n)) ?? names[0];
   return code ? `${facts.models[0]!.name} ${code}` : facts.models[0]!.name;
 }

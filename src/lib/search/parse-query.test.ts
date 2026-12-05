@@ -334,6 +334,22 @@ describe("parseQuery: Brazilian market (owner review 2026-11-07)", () => {
     expect(parse("xc60 d5 2018").warnings.join(" ")).not.toMatch(/No Brasil/);
   });
 
+  it("explains engines excluded on one model", () => {
+    expect(parse("xc90 t5").warnings).toContain("No Brasil, o XC90 não teve o T5.");
+    expect(parse("v40 cross country t3").warnings).toContain(
+      "No Brasil, o T3 foi oferecido em: V40 (2015–2017).",
+    );
+    expect(parse("xc60 t6 2019").warnings).toContain(
+      "No Brasil, o XC60 teve o T6 nos anos-modelo 2009–2017.",
+    );
+    expect(parse("xc40 twin 2021").warnings).toContain(
+      "No Brasil, o XC40 teve o Twin Motor a partir do ano-modelo 2022.",
+    );
+    expect(parse("xc60 t6 2016").warnings.join(" ")).not.toMatch(/No Brasil/);
+    expect(parse("xc40 twin 2023").warnings.join(" ")).not.toMatch(/No Brasil/);
+    expect(parse("xc60 t5").warnings.join(" ")).not.toMatch(/No Brasil/);
+  });
+
   it("Ultimate and Ultra include their Dark variants; 'dark' narrows", () => {
     expect(parse("xc60 ultimate").trimIds).toEqual(["ultimate", "ultimate-dark"]);
     expect(parse("xc60 ultimate dark").trimIds).toEqual(["ultimate-dark"]);

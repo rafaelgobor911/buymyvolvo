@@ -15,6 +15,7 @@ import {
   BODY_LABELS,
   type BodyType,
   bodyTypeMatches,
+  brazilYearsFor,
   describeBrazilOffers,
   ENGINES,
   type Fuel,
@@ -317,6 +318,27 @@ const joinPt = (items: string[]) =>
   items.length <= 1
     ? (items[0] ?? "")
     : `${items.slice(0, -1).join(", ")} e ${items[items.length - 1]}`;
+
+/**
+ * "No Brasil, o XC60 teve o T6 nos anos-modelo 2009–2017." (or "não teve o T5"
+ * when the model never had it here), for engines excluded on some models.
+ */
+function engineYearsWarning(engineId: string, engineName: string, modelId: string): string {
+  const model = getModel(modelId);
+  const name = model?.name ?? modelId;
+  const spans = brazilYearsFor(engineId, modelId);
+  if (spans.length === 0) return `No Brasil, o ${name} não teve o ${engineName}.`;
+  const only = spans.length === 1 ? spans[0]! : null;
+  const when =
+    only?.end === null
+      ? `a partir do ano-modelo ${only.start}`
+      : only && only.end === only.start
+        ? `só no ano-modelo ${only.start}`
+        : `nos anos-modelo ${joinPt(
+            spans.map((s) => (s.end === null ? `a partir de ${s.start}` : `${s.start}–${s.end}`)),
+          )}`;
+  return `No Brasil, o ${name} teve o ${engineName} ${when}.`;
+}
 
 // ---------------------------------------------------------------------------
 // Text folding (same length as the input so spans map back to the original)
@@ -810,6 +832,14 @@ export function parseQuery(input: string, options: ParseOptions = {}): ParsedQue
     ) {
       result.warnings.push(
         `No Brasil, o ${engine.name} foi oferecido em: ${describeBrazilOffers(engine.brazil)}.`,
+      );
+    } else if (
+      engine.notInBrazil &&
+      result.modelIds.length > 0 &&
+      !result.modelIds.some((m) => isEngineOfferedInBrazil(engineId, m, yearWindow))
+    ) {
+      result.warnings.push(
+        result.modelIds.map((m) => engineYearsWarning(engine.id, engine.name, m)).join(" "),
       );
     }
   }

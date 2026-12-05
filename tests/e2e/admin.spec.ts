@@ -62,7 +62,7 @@ test.describe("Admin", () => {
 
     const short = await page.request.get("/a/d64", { maxRedirects: 0 });
     const location = short.headers()["location"]!;
-    expect(location).toBe("/anuncio/volvo-xc40-twin-motor-2021-porto-alegre-rs-d64");
+    expect(location).toBe("/anuncio/volvo-xc40-twin-motor-2022-porto-alegre-rs-d64");
     await page.goto(location);
     await expect(page.getByText("R$ 172.000").first()).toBeVisible();
 
