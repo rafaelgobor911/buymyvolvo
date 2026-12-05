@@ -4,10 +4,12 @@ import { GUIDES } from "@/content/guides";
 import { getModel, isSoldInBrazil } from "@/lib/taxonomy";
 
 import {
+  fewUnitsText,
   guideBySlug,
   guideFacts,
   guidePath,
   guideTitle,
+  recallStartText,
   reviewedGuideFor,
   taxonomyEnginesOf,
 } from "./guide";
@@ -165,5 +167,66 @@ describe("model guides", () => {
     const linked = reviewedGuideFor("v40-cc");
     expect(linked).toBe(reviewedGuideFor("v40"));
     if (!guide("v40").reviewed) expect(linked).toBeUndefined();
+  });
+});
+
+describe("recalls in the guides", () => {
+  const recallsOf = (slug: string, genId: string) =>
+    guideFacts(guide(slug)).recalls.find((g) => g.id === genId)!;
+
+  it("list each generation's campaigns, newest first, with the years cut to it", () => {
+    const xc90 = recallsOf("xc90", "xc90-2");
+    const numbers = xc90.items.map((r) => r.number);
+    expect([...numbers].sort().reverse()).toEqual(numbers);
+    const belts = xc90.items.find((r) => r.number === "00025")!;
+    expect(belts.part).toBe("Cintos da 2ª fileira");
+    expect(belts.years).toBe("2015 a 2024");
+    expect(xc90.items.find((r) => r.number === "00017")!.only).toBe("versão Excellence");
+    // The 1st generation has no notice since 2016: said on the page, not hidden.
+    expect(recallsOf("xc90", "xc90-1")).toMatchObject({ items: [], fewUnits: null });
+    // A campaign of several models shows up in each guide with its own years.
+    expect(recallsOf("xc60", "xc60-1").items.map((r) => [r.number, r.years])).toContainEqual([
+      "00019",
+      "2013 a 2016",
+    ]);
+    expect(recallsOf("v40", "v40-cc").items.map((r) => r.number)).toEqual(["00019"]);
+  });
+
+  it("group the campaigns of one to four cars in a single line", () => {
+    const xc90 = recallsOf("xc90", "xc90-2");
+    expect(xc90.items.map((r) => r.number)).not.toContain("00020");
+    expect(xc90.fewUnits).toBe(
+      "Outras duas campanhas atingiram um único carro desta geração cada uma (comunicados 00020 e 00024).",
+    );
+    expect(recallsOf("v40", "v40-2").fewUnits).toBe(
+      "Outra campanha atingiu só dois carros desta geração (comunicado 00002).",
+    );
+    expect(
+      fewUnitsText(
+        [
+          { number: "00002", units: 2 },
+          { number: "00013", units: 3 },
+        ],
+        false,
+      ),
+    ).toBe(
+      "Duas campanhas atingiram de dois a três carros desta geração cada uma (comunicados 00002 e 00013).",
+    );
+  });
+
+  it("date the repairs as the notice does", () => {
+    const campaign = (start: string | null, planned?: boolean) => ({
+      number: "00099",
+      start,
+      planned,
+      vehicles: [],
+      part: "",
+      problem: "",
+      repair: "",
+    });
+    expect(recallStartText(campaign("2021-08-02"))).toBe("atendimento desde 02/08/2021");
+    expect(recallStartText(campaign("2019-03"))).toBe("atendimento desde março de 2019");
+    expect(recallStartText(campaign("2026-12-23", true))).toBe("reparos previstos para 23/12/2026");
+    expect(recallStartText(campaign(null))).toBeNull();
   });
 });

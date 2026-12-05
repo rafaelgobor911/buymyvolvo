@@ -51,7 +51,7 @@ A especificação completa está em `docs/PROMPT.md`. O plano revisado e as deci
 src/
   app/                   rotas: / , /busca , /volvo (+ /[modelo]/[versão|uf]/[uf]), /anuncio/[slug] (+ /remover, /reivindicar), /anunciar (+ /enviado, /fotos), /autorizar/[código], /r/[código], /a/[código], /admin, /vendedor (+ /anuncios/[id]), /alertas/[código], /api/alertas/[código]/cancelar, /guia (+ /[modelo]), /termos, /privacidade, /termos-do-anunciante, /auth/callback, /fotos/[...] (só local), /api/cron/[job], sitemap.xml, robots.txt
   components/            componentes do site; ui/ = shadcn; search/ = busca e filtros; admin/ = telas do admin; alerts/ = formulário do alerta; analytics/ = banner de cookies e eventos
-  content/               textos editoriais (checklists por modelo, buscas populares, textos das páginas de modelo, guias dos modelos em guides.ts) e jurídicos (legal.ts, seller-terms.ts)
+  content/               textos editoriais (checklists por modelo, buscas populares, textos das páginas de modelo, guias dos modelos em guides.ts, recalls da Volvo em recalls.ts) e jurídicos (legal.ts, seller-terms.ts)
   lib/
     env/                 validação de env (schema.ts, public.ts, server.ts)
     taxonomy/            modelos, gerações, motores, versões (data.ts = fonte única)
@@ -250,6 +250,14 @@ RUNBOOK.md               colocar no ar, rotina e incidentes
 - **Fatos honestos:** o EX40 só tem motores elétricos (`brazilEnginesFor`, também usado no formulário "Anuncie"). Versões divididas em "Lançadas até 2022" e "Lançadas desde 2023" quando o guia tem as duas eras (os anos de cada versão vão ao lado); versão com `exceptModelIds` some do guia desse modelo.
 - **Parte do mercado** (dentro de `<Suspense>`, com `connection()`): a faixa dos preços pedidos (`PriceSummary`, a mesma das páginas de modelo, sem repasse), até 6 anúncios, links para as páginas de modelo e o alerta de busca (origem `guia`). A busca do guia usa só os modelos-base (`v40` já inclui o Cross Country; `xc40,ex40`).
 - **Rotas:** só os slugs de `GUIDES` (`generateStaticParams`); o `proxy.ts` responde 308 para maiúsculas e 404 para slug ou caminho inválido. JSON-LD `Article` + `BreadcrumbList`.
+
+## Recalls nos guias (Fase 13c)
+
+- **Fonte:** os comunicados de recall da Volvo Car Brasil (nº 00001, de 2016, em diante) na página oficial `VOLVO_RECALLS_URL` (https://www.volvocars.com/br/l/proprietario/recalls/), onde também fica a consulta pelo chassi. O dono do produto baixou os PDFs à mão; **nada é buscado automaticamente** do site da Volvo.
+- **Dados:** `src/content/recalls.ts`, uma entrada por campanha: número, início do atendimento como o comunicado diz (dia, mês ou nulo quando é "imediato"), modelos com anos-modelo (o título do comunicado ou a 10ª letra do chassi), o que é só parte do modelo (`only`: "híbridos plug-in (T8)", "versão Excellence", "blindados pela Carbon"), peça, defeito e risco, reparo e o que fazer até o reparo. Tudo **com palavras nossas**; os PDFs não são copiados nem hospedados (trazem a marca e fotos de produto da Volvo, regra 6), e a página linka a fonte oficial.
+- **Guia** (`guideFacts().recalls`): seção "Recalls" por geração, do comunicado mais novo ao mais antigo, com os anos cortados à geração. Campanha de 1 a 4 carros (`units`) vira uma linha só ("Outras duas campanhas atingiram um único carro…"); geração sem comunicado é dita ("Nenhum comunicado desde 2016 inclui o XC90 1ª geração"). O texto lembra que a campanha vale só para os chassis listados e que o recall acompanha o carro.
+- **Testes** (`src/content/recalls.test.ts`): modelos, anos, motores e combustíveis existem na taxonomia (motor vendido no Brasil naqueles anos); números únicos e em ordem; nada de preço, FIPE, telefone ou link nos textos. Comunicado novo: acrescente a entrada no fim (mesmo formato) e rode os testes.
+- **Divergências com a taxonomia ficam no comentário e vão para o dono do produto**, sem mudar a taxonomia por conta própria (00011: XC90 diesel 2016–2017, quando a taxonomia tem o D5 no XC90 só desde 2018; 00033: XC40 elétrico desde 2021).
 
 ## Variáveis de ambiente
 

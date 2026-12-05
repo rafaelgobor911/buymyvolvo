@@ -12,6 +12,7 @@ import { PriceSummary } from "@/components/price-summary";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MADE_BY_SWEDEN_URL } from "@/content/checklists";
 import { GUIDES, type GuideContent } from "@/content/guides";
+import { RECALLS_SINCE, VOLVO_RECALLS_URL } from "@/content/recalls";
 import { alertLabel, alertParams } from "@/lib/alerts/filters";
 import { alertsAvailable } from "@/lib/alerts/server";
 import {
@@ -39,7 +40,7 @@ export function generateStaticParams() {
 }
 
 function describe(guide: GuideContent, facts: GuideFacts) {
-  return `${guideTitle(guide)}: gerações, motores e versões vendidos no Brasil (${facts.years}) e o que conferir antes de comprar.`;
+  return `${guideTitle(guide)}: gerações, motores e versões vendidos no Brasil (${facts.years}), recalls e o que conferir antes de comprar.`;
 }
 
 export async function generateMetadata(props: PageProps<"/guia/[modelo]">): Promise<Metadata> {
@@ -253,8 +254,20 @@ export default async function GuidePage(props: PageProps<"/guia/[modelo]">) {
             </a>
             .
           </p>
+          <p className="text-sm text-muted-foreground">
+            Confira também os{" "}
+            <a
+              href="#recalls"
+              className="-my-3 inline-flex py-3 font-medium text-primary underline-offset-4 hover:underline"
+            >
+              recalls do {guide.name}
+            </a>
+            .
+          </p>
         </Section>
       </div>
+
+      <Recalls facts={facts} />
 
       <Suspense fallback={<MarketSkeleton />}>
         <GuideMarket guide={guide} facts={facts} />
@@ -297,6 +310,87 @@ function Section({
       </h2>
       {children}
     </section>
+  );
+}
+
+/** Volvo Car Brasil's recall campaigns, by generation, in our words (content/recalls.ts). */
+function Recalls({ facts }: { facts: GuideFacts }) {
+  const empty = facts.recalls.filter((g) => !g.items.length && !g.fewUnits).map((g) => g.name);
+  return (
+    <Section id="recalls" title="Recalls">
+      <div className="flex max-w-3xl flex-col gap-2 text-pretty text-muted-foreground">
+        <p>
+          As convocações da Volvo Car Brasil desde {RECALLS_SINCE}, resumidas por nós. Cada campanha
+          vale só para os chassis listados no comunicado: os anos dizem onde procurar, não que todo
+          carro desses anos foi convocado.
+        </p>
+        <p>
+          O reparo é gratuito e o recall acompanha o carro, não o dono. Peça ao vendedor o
+          comprovante ou consulte o chassi na{" "}
+          <a
+            href={VOLVO_RECALLS_URL}
+            className="font-medium text-primary underline-offset-4 hover:underline"
+            target="_blank"
+            rel="noopener"
+          >
+            página de recalls da Volvo
+          </a>
+          , onde também estão os comunicados completos.
+        </p>
+      </div>
+      {facts.recalls
+        .filter((g) => g.items.length > 0 || g.fewUnits)
+        .map((gen) => (
+          <div key={gen.id} className="flex flex-col gap-3">
+            <h3 className="font-medium">
+              {gen.name}{" "}
+              <span className="text-sm font-normal text-muted-foreground">
+                · anos-modelo {gen.years}
+              </span>
+            </h3>
+            {gen.items.length > 0 && (
+              <ul className="grid gap-3 md:grid-cols-2">
+                {gen.items.map((r) => (
+                  <li
+                    key={r.number}
+                    className="flex flex-col gap-1.5 rounded-2xl border border-border p-4"
+                  >
+                    <p className="font-medium text-balance">{r.part}</p>
+                    <p className="text-sm text-muted-foreground">
+                      Anos-modelo {r.years}
+                      {r.only && `, só ${r.only}`}
+                    </p>
+                    <p className="text-pretty">{r.problem}</p>
+                    <p className="text-sm text-pretty text-muted-foreground">
+                      <span className="font-medium text-foreground">Reparo:</span> {r.repair}
+                    </p>
+                    {r.meanwhile && (
+                      <p className="rounded-lg bg-secondary px-3 py-2 text-sm text-pretty">
+                        <span className="font-medium">Até o reparo:</span> {r.meanwhile}
+                      </p>
+                    )}
+                    <p className="mt-auto pt-1 text-sm text-muted-foreground">
+                      Comunicado nº {r.number}
+                      {r.start && ` · ${r.start}`}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {gen.fewUnits && (
+              <p className="text-sm text-pretty text-muted-foreground">
+                {gen.fewUnits} A consulta pelo chassi diz se o carro foi convocado.
+              </p>
+            )}
+          </div>
+        ))}
+      {empty.length > 0 && (
+        <p className="text-sm text-pretty text-muted-foreground">
+          Nenhum comunicado desde {RECALLS_SINCE} inclui o {empty.join(" nem o ")}. Recalls mais
+          antigos podem existir: a consulta pelo chassi mostra.
+        </p>
+      )}
+    </Section>
   );
 }
 

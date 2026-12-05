@@ -151,6 +151,7 @@ Todo dia, a cada hora, aos 17 minutos (UTC):
 - Os quatro guias (`/guia/xc60`, `/guia/xc40`, `/guia/xc90`, `/guia/v40`) foram revisados em 05/12/2026 e estão publicados: no sitemap, no rodapé ("Guias") e nas páginas do modelo.
 - **Corrigir um guia:** texto, observação de motor ou nota se corrige em `src/content/guides.ts` (e o `updatedAt` vai para a data do dia); motor, versão ou ano errado se corrige na taxonomia (`src/lib/taxonomy/data.ts` + `npm run db:generate`), e a correção vale para o site todo. Se a taxonomia ganhar ou perder um motor numa geração que tem lista curada, um teste falha até a lista do guia acompanhar.
 - **Guia novo** começa como rascunho (`reviewed: false`): abre normalmente, com o aviso "Rascunho em revisão", mas o Google não indexa e o site não tem links para ele. Depois da revisão, `reviewed: true`.
+- **Recall novo da Volvo** (Fase 13c): baixe o comunicado na página de recalls da Volvo, acrescente a campanha no fim de `src/content/recalls.ts` (resumo com palavras próprias, anos-modelo, o que é só parte do modelo) e rode `npm test`. Os guias mostram sozinhos, na geração certa. Campanha de 1 a 4 carros leva `units`.
 
 ### Token da Meta
 

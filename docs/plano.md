@@ -500,3 +500,14 @@ Pedido do dono do produto (05/12/2026), com a comissão definida e os primeiros 
 - **Guias:** motores por geração, com as observações dele: XC60 T5 com duas mecânicas (Ford com Powershift até 2013/2014; Drive-E com Aisin de 8 marchas desde 2014/2014, mantido na 2ª geração, onde era o motor mais forte até o T8) e T6 com três (6 cilindros de 285 cv, uma evolução mais potente e o T6 Drive-E de 2015, só com tração dianteira); XC40 com P8/P6; XC90 1ª geração com 3.2, T6 2.9 biturbo e V8 (e o aviso de que não teve T5) e a frase das versões da 2ª geração; perua V40 com 2.0 (136 cv), 2.0 Turbo e T4 (200 cv), câmbio manual de 5 marchas ou automático. A nota "produzida na Holanda" saiu. Os quatro passaram a `reviewed: true`.
 - **Ficaram de fora por dúvida** (regra dele: "não precisa informar se não temos certeza"): as potências da evolução do T6 6 cilindros e do T6 Drive-E (as fontes divergem entre 304 e 306 cv), a do 2.0 Turbo da perua e o número de marchas do automático da perua.
 - **Ainda fora da taxonomia:** 3.2 e V8 do XC90 e os motores da perua V40 aparecem nos guias, mas a busca e a extração ainda não os reconhecem (incluir muda o prompt e pede as duas avaliações).
+
+### 13c Recalls nos guias (em revisão; sem migration)
+
+Pedido do dono do produto (05/12/2026): uma base de recalls por modelo. Os dados abertos do Senatran só têm totais anuais; ele escolheu os comunicados da Volvo Car Brasil e baixou os 35 PDFs à mão (34 campanhas, de 00001 a 00037; o 00001-2 repete o 00001; não há 00008 nem 00027 na página).
+
+- **Dados:** `src/content/recalls.ts`, com palavras nossas: anos-modelo, peça, defeito e risco, reparo, o que fazer até o reparo e o início do atendimento. Os PDFs não vão para o site (marca e fotos de produto da Volvo): a seção linka a página oficial, com a consulta pelo chassi.
+- **Guias:** seção "Recalls" por geração. XC90 2ª geração: 17 campanhas e mais duas de um carro só; XC60: 2 na 1ª geração e 10 na 2ª; XC40 + EX40: 8 + 2; V40: 2 no hatch e 1 no Cross Country. A 1ª geração do XC90 e a perua V40 não aparecem em nenhum comunicado desde 2016, e a página diz isso.
+- **Ficam no arquivo para depois:** as campanhas de S60, V60, S90, S80, V70, XC70, C40/EC40, EX30 e EX90 (servem a guias futuros e ao aviso na página do anúncio).
+- **Para o dono do produto decidir:** o 00011 convoca XC90 **diesel** 2016–2017, mas a taxonomia tem o D5 no XC90 só de 2018 a 2020; o 00033 tem XC40 **elétrico** com chassi de 2021 (letra M), mas a taxonomia tem o Twin Motor no XC40 só desde 2022. Os dados seguem o comunicado e a taxonomia ficou como está.
+- **Datas suspeitas nos PDFs:** o 00023 tem fabricação depois do início do atendimento e o 00030 repete a data de fabricação do XC90 do 00025; nos dois, valem os anos-modelo do título e do chassi.
+- **Próximo passo possível:** na página do anúncio, avisar que aquele modelo e ano teve recalls (com o link da consulta pelo chassi).

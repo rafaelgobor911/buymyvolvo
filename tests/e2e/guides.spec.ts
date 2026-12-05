@@ -77,6 +77,40 @@ test.describe("Guias dos modelos", () => {
     ).toHaveAttribute("href", "/guia");
   });
 
+  test("recalls por geração, com o link para a consulta pelo chassi", async ({ page }) => {
+    await page.goto("/guia/xc90");
+    const recalls = page.getByRole("region", { name: "Recalls" });
+    await expect(recalls.getByRole("heading", { name: /^XC90 2ª geração/ })).toBeVisible();
+    const belts = recalls.getByRole("listitem").filter({ hasText: "Cintos da 2ª fileira" });
+    await expect(belts.getByText("Anos-modelo 2015 a 2024")).toBeVisible();
+    await expect(belts.getByText("Comunicado nº 00025")).toBeVisible();
+    await expect(
+      recalls.getByText(/^Outras duas campanhas atingiram um único carro desta geração/),
+    ).toBeVisible();
+    await expect(
+      recalls.getByText(/Nenhum comunicado desde 2016 inclui o XC90 1ª geração/),
+    ).toBeVisible();
+    const official = recalls.getByRole("link", { name: "página de recalls da Volvo" });
+    await expect(official).toHaveAttribute(
+      "href",
+      "https://www.volvocars.com/br/l/proprietario/recalls/",
+    );
+    await expect(official).toHaveAttribute("target", "_blank");
+    // The checklist points to the section.
+    await page.getByRole("link", { name: "recalls do XC90" }).click();
+    await expect(page).toHaveURL(/#recalls$/);
+
+    await page.goto("/guia/xc40");
+    const plugin = page
+      .getByRole("region", { name: "Recalls" })
+      .getByRole("listitem")
+      .filter({ hasText: "Comunicado nº 00036" });
+    await expect(
+      plugin.getByText("Anos-modelo 2020 a 2022, só híbridos plug-in (T5)"),
+    ).toBeVisible();
+    await expect(plugin.getByText(/Até o reparo:/)).toBeVisible();
+  });
+
   test("a 1ª geração do XC90 e a perua V40 mostram os motores fora da taxonomia", async ({
     page,
   }) => {
