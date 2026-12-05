@@ -100,7 +100,8 @@ export function createJobDeps(
       return extract;
     },
     mailer() {
-      mailer ??= options.mailer ?? mailerFromEnv({ ...env, demoMode: publicEnv.NEXT_PUBLIC_DEMO_MODE });
+      mailer ??=
+        options.mailer ?? mailerFromEnv({ ...env, demoMode: publicEnv.NEXT_PUBLIC_DEMO_MODE });
       if (mailer) return mailer;
       // Outside demo mode: a clear error naming what is missing.
       requireKeys(env, ["RESEND_API_KEY", "EMAIL_FROM"]);

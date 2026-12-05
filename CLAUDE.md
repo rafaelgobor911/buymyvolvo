@@ -49,13 +49,13 @@ A especificação completa está em `docs/PROMPT.md`. O plano revisado e as deci
 
 ```
 src/
-  app/                   rotas: / , /busca , /volvo (+ /[modelo]/[versão|uf]/[uf]), /anuncio/[slug] (+ /remover, /reivindicar), /anunciar (+ /enviado, /fotos), /autorizar/[código], /r/[código], /a/[código], /admin, /vendedor (+ /anuncios/[id]), /termos, /privacidade, /termos-do-anunciante, /auth/callback, /fotos/[...] (só local), /api/cron/[job], sitemap.xml, robots.txt
-  components/            componentes do site; ui/ = shadcn; search/ = busca e filtros; admin/ = telas do admin; analytics/ = banner de cookies e eventos
+  app/                   rotas: / , /busca , /volvo (+ /[modelo]/[versão|uf]/[uf]), /anuncio/[slug] (+ /remover, /reivindicar), /anunciar (+ /enviado, /fotos), /autorizar/[código], /r/[código], /a/[código], /admin, /vendedor (+ /anuncios/[id]), /alertas/[código], /api/alertas/[código]/cancelar, /termos, /privacidade, /termos-do-anunciante, /auth/callback, /fotos/[...] (só local), /api/cron/[job], sitemap.xml, robots.txt
+  components/            componentes do site; ui/ = shadcn; search/ = busca e filtros; admin/ = telas do admin; alerts/ = formulário do alerta; analytics/ = banner de cookies e eventos
   content/               textos editoriais (checklists por modelo, buscas populares, textos das páginas de modelo) e jurídicos (legal.ts, seller-terms.ts)
   lib/
     env/                 validação de env (schema.ts, public.ts, server.ts)
     taxonomy/            modelos, gerações, motores, versões (data.ts = fonte única)
-    search/              parseQuery, places (UF/cidades), filters (URL ⇄ filtros, chips)
+    search/              parseQuery, places (UF/cidades), filters (URL ⇄ filtros, chips), where (SQL da busca)
     listings/            queries (server-only), format (pt-BR)
     db/                  pool Postgres + asAnon()
     extraction/          pré-filtro, schema, prompt, extract (Claude), normalize, dedupe, pipeline
@@ -69,6 +69,7 @@ src/
     removals/            pedido de remoção sem login
     photos/              fotos do vendedor: processamento (sharp), armazenamento (Supabase ou local) e banco
     billing/             planos (só estrutura) e a interface BillingProvider
+    alerts/              alertas de busca: filtros, link assinado, e-mails (Resend), dados e job de envio
     seo/                 páginas por modelo/versão/UF (landing.ts, puro), contagens (queries.ts) e JSON-LD
     analytics/           consentimento (LGPD), Google tag (GA4/Ads) e itens dos eventos
     auth/                login por link no e-mail (Supabase) e retorno das sessões
@@ -228,6 +229,18 @@ RUNBOOK.md               colocar no ar, rotina e incidentes
 - **`purge-stale-queue`** (`lib/jobs/purge.ts`, diário às 06h17 de Brasília): **apaga de vez** os anúncios nunca publicados e sem autorização (`pending_review`, `rejected` ou `expired` com `authorized_at` nulo) cuja referência passou do limite: o post mais recente (repostagem renova), um convite mais novo ou, no anúncio colado no admin, o cadastro. Vai junto o que é deles (cascade: fontes, convite, texto colado, correções, visitas) e os posts; e também os posts antigos que não sustentam um anúncio mantido. **Nunca apaga:** autorizado ou publicado, `removed` (o bloqueio depende dele), anúncio com lead, foto, reivindicação ou pedido de remoção. O `audit_log` não é apagado; o `job_runs` guarda só contagens.
 - A limpeza é global: o teste (`tests/integration/purge.test.ts`) usa um relógio anterior às datas do seed para não apagar os dados fictícios compartilhados.
 
+## Alertas de busca (Fase 13a)
+
+- **O que é:** o comprador deixa o e-mail numa busca (também nas páginas de modelo e no anúncio vendido ou expirado, com o mesmo modelo e ±2 anos) e recebe os anúncios **novos** que combinam, logo que entram (`send-search-alerts`, toda hora). Dados em `lib/alerts/` com `sql` por parâmetro (como os jobs).
+- **Consentimento:** caixa de aceite + **double opt-in** (o link do e-mail confirma; sem confirmar em 48 h, o pedido é apagado). O alerta vale **6 meses**, renovável com um clique (e-mail 14 dias antes); vencido ou cancelado, é **apagado** (sem nenhum alerta, o e-mail some). O IP entra só em hash (limite diário por aparelho, `search_alerts_per_day`) e o hash é limpo em 24 h. Até 5 alertas por e-mail.
+- **Filtros:** guardados como os parâmetros explícitos da URL (`canonicalAlertParams`: o texto livre vira modelo/motor/UF etc.; `ordem` e `pagina` saem), únicos por e-mail. O envio roda **como `anon`** com o mesmo `searchWhere` da busca pública (`lib/search/where.ts`), então só aparecem anúncios autorizados e no ar.
+- **Janela:** `listings.published_at` (trigger: a primeira vez que o anúncio fica `active`). Cada alerta guarda `checked_until`; o job manda o que foi publicado depois disso e até 2 min atrás (até 10 por e-mail, com o total e o link da busca). E-mail que falha não avança a janela.
+- **Link do e-mail** (`/alertas/<id>.<assinatura>`, HMAC com `HASH_SALT`): confirma, renova e cancela; mostra o e-mail mascarado. A página não é indexada, não manda referrer e não carrega o Google tag (`isUntrackedPath`). Cancelar exige um botão (leitores de link não cancelam); o cabeçalho `List-Unsubscribe` aponta para `POST /api/alertas/<código>/cancelar` (um clique, RFC 8058).
+- **Pedir de novo** um alerta pendente reenvia o e-mail (no máximo a cada 10 min); um ativo recebe o e-mail "já está ativo". A tela responde igual nos dois casos (não revela se o e-mail já tinha alerta).
+- **E-mail:** Resend pela API HTTP (`RESEND_API_KEY` + `EMAIL_FROM`, com `Idempotency-Key`), HTML com estilos inline e cores hex (`lib/alerts/email.ts`). Sem as chaves, o formulário não aparece; em modo de prévia fora de produção, os e-mails vão para `.data/emails` (o e2e lê dali). Testes usam `memoryMailer()`.
+- **Admin** (`/admin/alertas`): só contagens (ativos, compradores, pendentes, por modelo e UF) e **Apagar a pedido** por e-mail (o `audit_log` guarda só a quantidade).
+- Política de Privacidade (rascunho), seção 3 "Alertas de busca" (`/privacidade#alertas`).
+
 ## Variáveis de ambiente
 
 - Segredos **só** em variáveis de ambiente. **Nunca** commite `.env*` (o `.gitignore` já bloqueia). Mantenha `.env.example` atualizado a cada variável nova.
@@ -248,7 +261,7 @@ RUNBOOK.md               colocar no ar, rotina e incidentes
 Também não faça:
 
 - Não invente dados de mercado (preço médio, FIPE) sem fonte; proponha a integração antes.
-- Não armazene dados pessoais do comprador fora da negociação (nada no clique; o CRM da Fase 8b guarda só o necessário, com a finalidade escrita).
+- Não armazene dados pessoais do comprador fora da negociação (nada no clique; o CRM da Fase 8b guarda só o necessário, com a finalidade escrita). A exceção é o e-mail do alerta de busca: só com consentimento e confirmação, só para os alertas, apagado ao cancelar ou vencer, e nunca enviado ao Google.
 - Não pule fases.
 
 ## Fatos da API da Meta (conferidos em nov/2026; detalhes em `docs/meta-setup.md`)

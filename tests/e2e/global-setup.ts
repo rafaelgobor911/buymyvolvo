@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { readdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 
 import postgres from "postgres";
@@ -9,6 +10,9 @@ import postgres from "postgres";
  * seed's own rows are touched (upserts by fixed ids).
  */
 const E2E_SELLER = "vendedor.teste@example.com";
+/** Addresses of the search alerts created in alerts.spec.ts. */
+const E2E_ALERT_DOMAIN = "alertas-e2e.example.com";
+const OUTBOX_DIR = path.join(process.cwd(), ".data", "emails");
 /** The seller who authorizes a demo listing in authorization.spec.ts. */
 const E2E_AUTHORIZING_PHONE = "+5548900000966";
 /** The seller who sends a listing through the public form in public-listing.spec.ts. */
@@ -37,7 +41,18 @@ const E2E_CLEANUP = `
   delete from public.removal_requests
     where listing_id::text like '00000000-0000-4000-8000-%'
       and id <> '00000000-0000-4000-c000-000000000001';
+  delete from public.search_alerts where email like '%@${E2E_ALERT_DOMAIN}';
 `;
+
+/** The local outbox (demo mode): e-mails to the e2e alert addresses are removed. */
+async function cleanOutbox() {
+  const files = await readdir(OUTBOX_DIR).catch(() => [] as string[]);
+  for (const file of files.filter((f) => f.endsWith(".json"))) {
+    const full = path.join(OUTBOX_DIR, file);
+    const to = (JSON.parse(await readFile(full, "utf8")) as { to?: string }).to ?? "";
+    if (to.endsWith(`@${E2E_ALERT_DOMAIN}`)) await rm(full);
+  }
+}
 
 export default async function globalSetup() {
   for (const file of [".env.local", ".env"]) {
@@ -47,6 +62,7 @@ export default async function globalSetup() {
       // file not present
     }
   }
+  await cleanOutbox();
   const url = process.env.DATABASE_URL;
   if (!url) return;
   const sql = postgres(url, { max: 1, onnotice: () => {}, prepare: false });

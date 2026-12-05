@@ -137,40 +137,42 @@ function EmptyState({
   alertForm: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-6 rounded-2xl border border-dashed border-border p-6 sm:p-8">
+    <div className="flex flex-col gap-6">
       {alertForm}
-      <p className="text-muted-foreground">
-        Nenhum anúncio ativo combina com todos esses critérios agora. Tente afrouxar a busca:
-      </p>
-      {chips.length > 0 && (
-        <ul className="flex flex-wrap gap-2">
-          {chips.map((chip) => (
-            <li key={chip.key}>
-              <Link
-                href={removeChipHref(params, chip)}
-                className="inline-flex h-11 items-center rounded-full border border-border px-4 text-sm hover:border-primary/40 hover:bg-accent sm:h-9"
-              >
-                {/* The text chip already carries its quotes. */}
-                Sem {chip.key === "text" ? chip.label : `“${chip.label}”`}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="flex flex-col gap-3">
-        <p className="text-sm text-muted-foreground">Ou experimente uma busca popular:</p>
-        <ul className="flex flex-wrap gap-2">
-          {POPULAR_SEARCHES.map((term) => (
-            <li key={term}>
-              <Link
-                href={{ pathname: "/busca", query: { q: term.toLowerCase() } }}
-                className="inline-flex h-11 items-center rounded-full border border-border px-4 text-sm hover:border-primary/40 hover:bg-accent sm:h-9"
-              >
-                {term}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <div className="flex flex-col gap-6 rounded-2xl border border-dashed border-border p-6 sm:p-8">
+        <p className="text-muted-foreground">
+          Nenhum anúncio ativo combina com todos esses critérios agora. Tente afrouxar a busca:
+        </p>
+        {chips.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
+            {chips.map((chip) => (
+              <li key={chip.key}>
+                <Link
+                  href={removeChipHref(params, chip)}
+                  className="inline-flex h-11 items-center rounded-full border border-border px-4 text-sm hover:border-primary/40 hover:bg-accent sm:h-9"
+                >
+                  {/* The text chip already carries its quotes. */}
+                  Sem {chip.key === "text" ? chip.label : `“${chip.label}”`}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">Ou experimente uma busca popular:</p>
+          <ul className="flex flex-wrap gap-2">
+            {POPULAR_SEARCHES.map((term) => (
+              <li key={term}>
+                <Link
+                  href={{ pathname: "/busca", query: { q: term.toLowerCase() } }}
+                  className="inline-flex h-11 items-center rounded-full border border-border px-4 text-sm hover:border-primary/40 hover:bg-accent sm:h-9"
+                >
+                  {term}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   );

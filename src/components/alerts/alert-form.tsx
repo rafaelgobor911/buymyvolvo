@@ -23,7 +23,7 @@ export function AlertForm({
   label,
   source,
   heading = "Avise-me quando entrar",
-  intro = "Receba por e-mail os anúncios novos que combinam com esta busca, logo que entrarem no site.",
+  intro = "Avisamos por e-mail logo que entrar um anúncio novo que combine com esta busca.",
   headingLevel = 2,
   className,
 }: {
