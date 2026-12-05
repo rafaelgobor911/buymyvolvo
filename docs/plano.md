@@ -473,7 +473,7 @@ Pedido do dono do produto (04/12/2026): não vale a pena levar ao site anúncio 
 
 Pedido do dono do produto (05/12/2026), com a comissão definida e os primeiros convites às lojas: avisar por e-mail quem procura um Volvo quando entrar um anúncio que combine (alcance além do algoritmo do Instagram), e guias dos modelos para a busca orgânica. Decisões dele: **Resend** para o e-mail, envio **logo que entrar** (de hora em hora), alerta **por 6 meses, renovável**; guias de **XC60, XC40 + EX40, XC90 e V40 + V40 Cross Country**. Ordem: 13a (alertas) e depois 13b (guias), cada uma com a sua aprovação.
 
-### 13a (em revisão)
+### 13a (aprovada e no ar em 05/12/2026; migration aplicada às 01:28 UTC)
 
 - **Assinatura:** formulário "Avise-me" na busca (no topo quando não há resultado, no fim quando há), nas páginas de modelo e no anúncio vendido ou expirado (mesmo modelo, ±2 anos). E-mail + caixa de aceite; **double opt-in** pelo link do e-mail (48 h).
 - **Envio:** job `send-search-alerts` de hora em hora, depois do `process-posts`. Usa a mesma consulta da busca pública, como `anon`, sobre os anúncios publicados desde o último aviso (`listings.published_at`, nova coluna preenchida por trigger e, para os já publicados, pela autorização). Até 10 anúncios por e-mail, com o total e o link da busca; e-mail que falha fica para a rodada seguinte.
@@ -481,3 +481,5 @@ Pedido do dono do produto (05/12/2026), com a comissão definida e os primeiros 
 - **LGPD:** e-mail só para os alertas; apagado ao cancelar, ao vencer (6 meses sem renovar) ou se não confirmado em 48 h. Hash do IP só por 24 h (limite por aparelho). Nada vai para o Google (as páginas do link não têm o Google tag). No admin, só contagens e a exclusão a pedido. Seção nova na Política de Privacidade (rascunho, para o advogado).
 - **Para as lojas:** `/admin/alertas` mostra a procura por modelo e estado, argumento para o convite.
 - **Para colocar no ar (dono do produto):** conta no Resend, domínio verificado no registro.br (DKIM/SPF), `RESEND_API_KEY` e `EMAIL_FROM` na Vercel (RUNBOOK 1.6). Sem isso o site não oferece alertas e nada quebra.
+
+**No ar em 05/12/2026:** migration aplicada pelo workflow e merge feito. Os alertas só aparecem no site depois que o Resend estiver configurado na Vercel (RUNBOOK 1.6); até lá o job `send-search-alerts` roda de hora em hora sem nada para enviar.
