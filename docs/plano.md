@@ -503,7 +503,7 @@ Pedido do dono do produto (05/12/2026), com a comissão definida e os primeiros 
 
 ### 13c Recalls nos guias (no ar em 06/12/2026; migration só do D5)
 
-**No ar em 06/12/2026:** merge feito e deploy da Vercel concluído. Em produção, os quatro guias têm a seção Recalls com o link para a página oficial da Volvo (nova aba); o XC90 mostra o D5 nos anos-modelo 2017 a 2020 e o 00011 em 2017, e o XC40 mostra o 00033 em 2022 a 2024. A migration `20261206120000_d5_xc90_from_2017.sql` ainda não foi aplicada em produção (espera o OK do dono do produto; a coluna não é lida pelo site).
+**No ar em 06/12/2026:** merge feito e deploy da Vercel concluído. Em produção, os quatro guias têm a seção Recalls com o link para a página oficial da Volvo (nova aba); o XC90 mostra o D5 nos anos-modelo 2017 a 2020 e o 00011 em 2017, e o XC40 mostra o 00033 em 2022 a 2024. A migration `20261206120000_d5_xc90_from_2017.sql` foi aplicada em produção no mesmo dia, com o OK do dono do produto (workflow "Banco: migrations"; nenhuma pendente depois).
 
 Pedido do dono do produto (05/12/2026): uma base de recalls por modelo. Os dados abertos do Senatran só têm totais anuais; ele escolheu os comunicados da Volvo Car Brasil e baixou os 35 PDFs à mão (34 campanhas, de 00001 a 00037; o 00001-2 repete o 00001; não há 00008 nem 00027 na página).
 
