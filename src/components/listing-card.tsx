@@ -31,15 +31,18 @@ export function ListingCard({
   return (
     <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/40">
       {listing.coverUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- already resized WebP from our storage
-        <img
-          src={listing.coverUrl}
-          alt=""
-          loading="lazy"
-          width={640}
-          height={400}
-          className="aspect-[16/10] w-full bg-muted object-cover"
-        />
+        // The photo zooms a touch inside its own frame on hover; the card itself stays flat.
+        <div className="overflow-hidden bg-muted">
+          {/* eslint-disable-next-line @next/next/no-img-element -- already resized WebP from our storage */}
+          <img
+            src={listing.coverUrl}
+            alt=""
+            loading="lazy"
+            width={640}
+            height={400}
+            className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
+          />
+        </div>
       ) : (
         <ModelPlate
           modelId={listing.modelId}

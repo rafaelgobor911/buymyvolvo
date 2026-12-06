@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -11,7 +12,7 @@ import { SearchBox } from "@/components/search/search-box";
 import { Skeleton } from "@/components/ui/skeleton";
 import { POPULAR_SEARCHES } from "@/content/popular";
 import { formatInteger } from "@/lib/listings/format";
-import { bodyTypeCounts, getRecentListings } from "@/lib/listings/queries";
+import { bodyTypeCounts, countActiveListings, getRecentListings } from "@/lib/listings/queries";
 import { websiteJsonLd } from "@/lib/seo/json-ld";
 import { LANDING_ROOT } from "@/lib/seo/landing";
 import { activeLandingCounts } from "@/lib/seo/queries";
@@ -46,33 +47,51 @@ export default function HomePage() {
         })}
       />
       <section className="border-b border-border/70">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-14 pb-12 sm:px-6 sm:pt-20 sm:pb-16">
-          <div className="flex max-w-3xl flex-col gap-4">
-            <h1 className="text-4xl font-semibold tracking-tight text-balance text-foreground sm:text-5xl">
-              Encontre seu próximo Volvo.
-            </h1>
-            <p className="max-w-xl text-lg text-pretty text-muted-foreground">
-              Anúncios de seminovos e usados de lojas e particulares do Brasil inteiro, reunidos em
-              um só lugar.
-            </p>
+        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-14 pb-12 sm:px-6 sm:pt-20 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:gap-12 xl:grid-cols-[minmax(0,1fr)_25rem]">
+          <div className="hero-enter flex min-w-0 flex-col gap-8">
+            <div className="flex max-w-3xl flex-col gap-4">
+              <h1 className="text-4xl font-semibold tracking-tight text-balance text-foreground sm:text-5xl">
+                Encontre seu próximo Volvo.
+              </h1>
+              <p className="max-w-xl text-lg text-pretty text-muted-foreground">
+                Anúncios de seminovos e usados de lojas e particulares do Brasil inteiro, reunidos
+                em um só lugar.
+              </p>
+              <Suspense fallback={<span aria-hidden className="block h-5" />}>
+                <ActiveCount />
+              </Suspense>
+            </div>
+
+            <SearchBox className="max-w-3xl" />
+
+            <div className="flex flex-col gap-3">
+              <p className="text-sm text-muted-foreground">Buscas populares</p>
+              <ul className="flex flex-wrap gap-2">
+                {POPULAR_SEARCHES.map((term) => (
+                  <li key={term}>
+                    <Link
+                      href={{ pathname: "/busca", query: { q: term.toLowerCase() } }}
+                      className="inline-flex h-11 items-center rounded-full border border-border px-4 text-sm text-foreground transition-colors outline-none hover:border-primary/40 hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px sm:h-9"
+                    >
+                      {term}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
-          <SearchBox className="max-w-3xl" />
-
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">Buscas populares</p>
-            <ul className="flex flex-wrap gap-2">
-              {POPULAR_SEARCHES.map((term) => (
-                <li key={term}>
-                  <Link
-                    href={{ pathname: "/busca", query: { q: term.toLowerCase() } }}
-                    className="inline-flex h-11 items-center rounded-full border border-border px-4 text-sm text-foreground transition-colors outline-none hover:border-primary/40 hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-9"
-                  >
-                    {term}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          {/* The site's own photograph, cropped clear of the grille badge and the plate
+              (brand rule 6). Decorative: never a listing, so no price, data or link. */}
+          <div className="hero-photo relative aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-muted sm:aspect-[2/1] lg:aspect-[4/5]">
+            <Image
+              src="/images/home/xc60-pista-molhada.webp"
+              alt=""
+              fill
+              preload
+              sizes="(min-width: 1280px) 25rem, (min-width: 1024px) 22rem, 100vw"
+              className="object-cover object-[50%_66%] lg:object-center"
+            />
           </div>
         </div>
       </section>
@@ -144,6 +163,20 @@ export default function HomePage() {
         </div>
       </section>
     </>
+  );
+}
+
+/** The hero's one hard fact: how many reviewed, seller-authorized Volvos are on the site now. */
+async function ActiveCount() {
+  await connection();
+  const count = await countActiveListings();
+  if (count === 0) return null;
+  return (
+    <p className="text-sm text-muted-foreground">
+      <span className="font-semibold text-foreground tabular-nums">{formatInteger(count)}</span>{" "}
+      {count === 1 ? "Volvo à venda agora" : "Volvos à venda agora"}, cada um revisado e autorizado
+      pelo vendedor.
+    </p>
   );
 }
 
