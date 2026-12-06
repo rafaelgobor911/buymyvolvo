@@ -211,6 +211,15 @@ export async function getRecentListings(limit = 8): Promise<ListingCard[]> {
   });
 }
 
+/** Active listings on the site (the home hero's fact). Read as anon: only authorized listings count. */
+export async function countActiveListings(): Promise<number> {
+  return asAnon(async (tx) => {
+    const [row] = await tx<Array<{ count: number }>>`
+      select count(*)::int as count from public.listings l where l.status = 'active'`;
+    return row?.count ?? 0;
+  });
+}
+
 /** Active listings per body type (home "Explore por tipo e modelo"); bodies with none are left out. */
 export async function bodyTypeCounts(): Promise<Array<{ bodyType: BodyType; count: number }>> {
   return asAnon(async (tx) => {
