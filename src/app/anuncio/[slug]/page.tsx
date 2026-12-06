@@ -12,6 +12,7 @@ import { JsonLd } from "@/components/json-ld";
 import { ListingAlerts } from "@/components/listing-alerts";
 import { ListingGrid, listingTitle, RepasseBadge } from "@/components/listing-card";
 import { ListingGallery } from "@/components/listing-gallery";
+import { ListingRecallsSection } from "@/components/listing-recalls";
 import { ModelPlate } from "@/components/model-plate";
 import { NameParts } from "@/components/name-parts";
 import { SafetyTips } from "@/components/safety-tips";
@@ -36,6 +37,7 @@ import {
   type ListingDetail,
 } from "@/lib/listings/queries";
 import { recordView } from "@/lib/listings/views";
+import { listingRecalls } from "@/lib/recalls/recalls";
 import { breadcrumbJsonLd, carJsonLd } from "@/lib/seo/json-ld";
 import { landingPath, LANDING_ROOT } from "@/lib/seo/landing";
 import { nameParts } from "@/lib/taxonomy/explain";
@@ -118,6 +120,8 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
   const baseModelName = getModel(baseModelId)?.name ?? listing.modelName;
   const isActive = listing.status === "active";
   const url = absoluteUrl(`/anuncio/${listing.slug}`);
+  // Recalls of the same model and model year: only while the car is for sale.
+  const recalls = isActive ? listingRecalls(listing) : null;
   // Sold or expired: offer an alert for the same model, two model years either side.
   const alert =
     !isActive && alertsAvailable()
@@ -259,6 +263,15 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
               .
             </p>
           </section>
+
+          {recalls && listing.yearModel !== null && (
+            <ListingRecallsSection
+              recalls={recalls}
+              modelId={listing.modelId}
+              modelName={listing.modelName}
+              yearModel={listing.yearModel}
+            />
+          )}
 
           <SafetyTips compact />
         </div>

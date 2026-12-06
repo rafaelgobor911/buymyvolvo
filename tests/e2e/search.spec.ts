@@ -46,6 +46,39 @@ test.describe("Busca e anúncio", () => {
     ).toBeVisible();
   });
 
+  test("recalls do modelo e ano no anúncio, com a consulta pelo chassi", async ({ page }) => {
+    await page.goto("/anuncio/volvo-xc90-t8-inscription-2020-sao-paulo-sp-d36");
+    const recalls = page.getByRole("region", { name: "Recalls do XC90 2020" });
+    await expect(recalls).toContainText("a Volvo convocou o XC90 ano-modelo 2020 em 6 campanhas");
+    await expect(recalls.getByRole("link", { name: "página de recalls da Volvo" })).toHaveAttribute(
+      "href",
+      "https://www.volvocars.com/br/l/proprietario/recalls/",
+    );
+    await expect(recalls.getByRole("link", { name: "guia do XC90" })).toHaveAttribute(
+      "href",
+      "/guia/xc90#recalls",
+    );
+    await expect(
+      recalls.getByText("Outra campanha atingiu um único carro (comunicado 00020)."),
+    ).toBeVisible();
+    // Each campaign opens to the defect and the repair.
+    const t8 = recalls.locator("details").filter({ hasText: "Comunicado nº 00032" });
+    await expect(t8.locator("summary")).toContainText("só híbridos plug-in (T8)");
+    await expect(t8.getByText("Reparo:", { exact: true })).toBeHidden();
+    await t8.locator("summary").click();
+    await expect(t8.getByText("Reparo:", { exact: true })).toBeVisible();
+
+    // Campaigns of the same year for another engine do not count for this car.
+    await page.goto("/anuncio/volvo-xc40-t5-ultimate-2023-belo-horizonte-mg-d25");
+    await expect(page.getByRole("region", { name: "Recalls do XC40 2023" })).toContainText(
+      "que incluem o XC40 2023 são de outras motorizações",
+    );
+    await page.goto("/anuncio/volvo-s60-t5-momentum-2019-sao-paulo-sp-d1");
+    await expect(page.getByRole("region", { name: "Recalls do S60 2019" })).toContainText(
+      "Nenhum comunicado de recall da Volvo desde 2016 inclui o S60 2019.",
+    );
+  });
+
   test("carroceria: suv vira filtro, o resto vai para o texto", async ({ page }) => {
     await page.goto("/busca?q=suv+teto+solar");
     await expect(page.getByRole("link", { name: "Remover filtro: SUV" })).toBeVisible();

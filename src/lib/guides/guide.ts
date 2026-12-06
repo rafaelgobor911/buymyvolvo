@@ -5,7 +5,8 @@
  */
 import { checklistFor } from "@/content/checklists";
 import { GUIDES, type GuideContent } from "@/content/guides";
-import { type RecallCampaign, RECALLS } from "@/content/recalls";
+import { RECALLS } from "@/content/recalls";
+import { fewUnitsText, recallStartText } from "@/lib/recalls/recalls";
 import { landingPath } from "@/lib/seo/landing";
 import {
   BODY_LABELS,
@@ -224,57 +225,6 @@ function generationEngines(guide: GuideContent, g: GuideGen): GenEngine[] {
       },
     ];
   });
-}
-
-const MONTHS = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
-const DAY = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" });
-
-/** "atendimento desde 02/08/2021", "atendimento desde março de 2019", "reparos previstos para …". */
-export function recallStartText(campaign: RecallCampaign): string | null {
-  const { start, planned } = campaign;
-  if (!start) return null;
-  const [year, month, day] = start.split("-").map(Number) as [number, number, number?];
-  const date = new Date(Date.UTC(year, month - 1, day ?? 1, 12));
-  const when = day ? DAY.format(date) : `${MONTHS.format(date)} de ${year}`;
-  return planned ? `reparos previstos para ${when}` : `atendimento desde ${when}`;
-}
-
-/** Small counts in words ("três carros", "duas campanhas"). */
-const countPt = (n: number, feminine = false) =>
-  n === 1
-    ? feminine
-      ? "uma"
-      : "um"
-    : n === 2
-      ? feminine
-        ? "duas"
-        : "dois"
-      : n === 3
-        ? "três"
-        : n === 4
-          ? "quatro"
-          : `${n}`;
-
-/** "Outras duas campanhas atingiram um único carro desta geração cada uma (comunicados …)." */
-export function fewUnitsText(few: { number: string; units: number }[], others: boolean): string {
-  const numbers = few.map((f) => f.number);
-  const refs = `${numbers.length === 1 ? "comunicado" : "comunicados"} ${joinPt(numbers)}`;
-  const max = Math.max(...few.map((f) => f.units));
-  const min = Math.min(...few.map((f) => f.units));
-  const cars =
-    max === 1
-      ? "um único carro"
-      : min === max
-        ? `só ${countPt(max)} carros`
-        : `de ${countPt(min)} a ${countPt(max)} carros`;
-  if (few.length === 1) {
-    return `${others ? "Outra" : "Uma"} campanha atingiu ${cars} desta geração (${refs}).`;
-  }
-  const count = countPt(few.length, true);
-  const subject = others
-    ? `Outras ${count} campanhas`
-    : `${count[0]!.toUpperCase()}${count.slice(1)} campanhas`;
-  return `${subject} atingiram ${cars} desta geração cada uma (${refs}).`;
 }
 
 /** The recall campaigns of each generation, newest first; tiny ones in a single line. */

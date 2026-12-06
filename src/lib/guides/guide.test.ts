@@ -4,12 +4,10 @@ import { GUIDES } from "@/content/guides";
 import { getModel, isSoldInBrazil } from "@/lib/taxonomy";
 
 import {
-  fewUnitsText,
   guideBySlug,
   guideFacts,
   guidePath,
   guideTitle,
-  recallStartText,
   reviewedGuideFor,
   taxonomyEnginesOf,
 } from "./guide";
@@ -201,32 +199,5 @@ describe("recalls in the guides", () => {
     expect(recallsOf("v40", "v40-2").fewUnits).toBe(
       "Outra campanha atingiu só dois carros desta geração (comunicado 00002).",
     );
-    expect(
-      fewUnitsText(
-        [
-          { number: "00002", units: 2 },
-          { number: "00013", units: 3 },
-        ],
-        false,
-      ),
-    ).toBe(
-      "Duas campanhas atingiram de dois a três carros desta geração cada uma (comunicados 00002 e 00013).",
-    );
-  });
-
-  it("date the repairs as the notice does", () => {
-    const campaign = (start: string | null, planned?: boolean) => ({
-      number: "00099",
-      start,
-      planned,
-      vehicles: [],
-      part: "",
-      problem: "",
-      repair: "",
-    });
-    expect(recallStartText(campaign("2021-08-02"))).toBe("atendimento desde 02/08/2021");
-    expect(recallStartText(campaign("2019-03"))).toBe("atendimento desde março de 2019");
-    expect(recallStartText(campaign("2026-12-23", true))).toBe("reparos previstos para 23/12/2026");
-    expect(recallStartText(campaign(null))).toBeNull();
   });
 });
