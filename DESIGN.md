@@ -269,7 +269,7 @@ Uma paleta fria e contida: neve, grafite e pedra, com o Azul Fiorde como única 
 
 ### Hierarchy
 
-- **Display** (600, 2.25rem → 3rem, 1.1, -0.025em): o título da home ("Encontre seu próximo Volvo."), com `text-balance`.
+- **Display** (600, 2.25rem → 3rem, 1.1, -0.025em): o título da home ("Encontre seu próximo Volvo."), com `text-balance`. Logo abaixo do subtítulo, o fato do hero em 0.875rem e Pedra, com o número em Grafite semibold e algarismos tabulares ("59 Volvos à venda agora, cada um revisado e autorizado pelo vendedor."); some quando não há anúncio no ar.
 - **Headline** (600, 1.5rem, 1.33, -0.025em): títulos de seção da home ("Anúncios recentes", "Como funciona") e o título do anúncio, que sobe para 1.875rem em telas maiores.
 - **Title** (600, 1.25rem, 1.4, -0.025em): seções da página do anúncio ("Sobre este carro", "Entenda o nome", "Ficha" e a lista do que conferir no modelo) e a contagem de resultados da busca ("5 anúncios"), um degrau acima dos títulos dos cards.
 - **Title Card** (500, 1rem, 1.375): o nome do carro no card ("Volvo XC60 T8 Inscription").
@@ -298,6 +298,7 @@ Uma paleta fria e contida: neve, grafite e pedra, com o Azul Fiorde como única 
 - **Larguras de leitura:** títulos e buscas em até 48rem, textos de apoio em até 36rem.
 - **Espaçamento:** escala de 4px; os passos mais usados são 8, 12 e 16px dentro de componentes e 24, 32 e 48px entre blocos.
 - **Carregamento:** esqueletos com pelo menos a altura da tela, para o rodapé não pular quando a página chega.
+- **Hero da home:** a partir de 1024px, duas colunas (título, busca e buscas populares à esquerda; a foto do site à direita, em 22rem e 25rem a partir de 1280px, retrato 4:5, centralizada na altura). Abaixo de 1024px, a foto vem depois das buscas populares, em 16:9 no celular e 2:1 a partir de 640px.
 
 ## Elevation & Depth
 
@@ -319,6 +320,8 @@ Retângulos de cantos suaves, aninhados do maior para o menor: cards, galerias, 
 ### Named Rules
 
 **The Nested Radius Rule.** O raio diminui de fora para dentro (18 → 14 → 10px); nada dentro de um card tem raio maior que o card.
+
+**The Site Photo Rule.** A home tem uma única foto do próprio site (`public/images/home/xc60-pista-molhada.webp`, de lado, na pista molhada), recortada sem emblema, grade, placa ou qualquer elemento da marca Volvo, em painel de 18px com Linha Fina. É decorativa (`alt=""`): nunca parece um anúncio, sem preço, ficha nem link. Fotos de anúncio continuam só com a licença do vendedor.
 
 ## Components
 
@@ -348,7 +351,7 @@ Firmes e diretos: um único botão principal por bloco, com texto que diz a aç�
 - **Corner Style:** 18px.
 - **Background:** Papel, sobre o fundo Neve.
 - **Shadow Strategy:** nenhuma (ver The Flat Snow Rule).
-- **Border:** Linha Fina; no hover, Azul Fiorde a 40%.
+- **Border:** Linha Fina; no hover, Azul Fiorde a 40%. A foto de capa (quando há) aproxima para 1.03 dentro da própria moldura em 500ms; a placa do modelo não se move.
 - **Internal Padding:** 16px, com 8px entre as linhas.
 - **Card de anúncio:** imagem 16:10 (ou a placa do modelo, 2:1 no celular), título do carro, "ano · km" em Pedra, selo de repasse quando houver, preço empurrado para baixo e a linha "cidade · tipo de vendedor · há N dias". O card inteiro é clicável por um link esticado no título; o selo de verificado fica à direita do título, em Azul Fiorde.
 
@@ -361,6 +364,12 @@ Firmes e diretos: um único botão principal por bloco, com texto que diz a aç�
 - **Busca:** 48px de altura (44px no cabeçalho da busca a partir de 640px), 14px de raio, ícone de lupa à esquerda e texto sempre em 1rem.
 - **Focus:** borda no Anel de Foco e anel de 3px a 50%.
 - **Error / Disabled:** erro com borda vermelha e anel vermelho a 20%; desabilitado a 50% com cursor de bloqueio.
+
+### Movimento
+
+- **Entrada do hero:** uma vez ao carregar. Os blocos do hero sobem 8px em ordem (520ms, 60ms entre eles) e a foto assenta de 1.02 para 1 (900ms), com `cubic-bezier(0.22, 1, 0.36, 1)`.
+- **Respostas ao ponteiro:** cor e borda em 150ms; botões e chips descem 1px ao pressionar; a foto do card aproxima no hover.
+- **Nunca:** nada aparece ou se move porque a página rolou, nada pisca, nada roda sozinho. Com `prefers-reduced-motion`, tudo fica parado e visível.
 
 ### Navigation
 
@@ -419,4 +428,6 @@ Na página do anúncio, entre "Sobre este carro" e a Ficha: o título do carro d
 - **Don't** separar superfícies com neutros a menos de 2% de luminosidade um do outro, nem com degradê entre tons quase iguais: se não se vê, não separa.
 - **Don't** pôr um rótulo pequeno acima de títulos (eyebrow); a hierarquia vem do próprio título.
 - **Don't** usar o vermelho fora de erros e ações destrutivas, nem o âmbar fora dos alertas ao comprador.
-- **Don't** mostrar fotos que não vieram com a licença do vendedor.
+- **Don't** mostrar fotos de anúncio que não vieram com a licença do vendedor.
+- **Don't** mostrar o emblema, a grade ou a placa de um carro na foto do site, nem usar essa foto como se fosse um anúncio.
+- **Don't** animar seções, cards ou textos ao rolar a página.

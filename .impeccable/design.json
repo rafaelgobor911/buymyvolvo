@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-13T02:15:07+00:00",
+  "generatedAt": "2026-12-06T15:42:02+00:00",
   "title": "Design System: Buy My Volvo",
   "extensions": {
     "colorMeta": {
@@ -436,6 +436,21 @@
         "name": "press",
         "value": "translateY(1px)",
         "purpose": "Botão pressionado desce 1px."
+      },
+      {
+        "name": "hero-enter",
+        "value": "520ms cubic-bezier(0.22, 1, 0.36, 1), translateY(8px) → 0, 60ms entre os blocos",
+        "purpose": "Entrada do hero da home, uma vez ao carregar; desligada com prefers-reduced-motion."
+      },
+      {
+        "name": "hero-photo-settle",
+        "value": "900ms cubic-bezier(0.22, 1, 0.36, 1), scale(1.02) → 1",
+        "purpose": "A foto do hero assenta ao carregar; desligada com prefers-reduced-motion."
+      },
+      {
+        "name": "photo-hover-zoom",
+        "value": "500ms ease-out, scale(1.03)",
+        "purpose": "A foto do card de anúncio aproxima dentro da própria moldura no hover; o card continua plano."
       }
     ],
     "breakpoints": [
@@ -599,6 +614,11 @@
         "name": "The Nested Radius Rule",
         "body": "O raio diminui de fora para dentro (18 → 14 → 10px); nada dentro de um card tem raio maior que o card.",
         "section": "shapes"
+      },
+      {
+        "name": "The Site Photo Rule",
+        "body": "A home tem uma única foto do próprio site, recortada sem emblema, grade, placa ou qualquer elemento da marca Volvo. É decorativa (alt vazio): nunca parece um anúncio, sem preço, ficha nem link. Fotos de anúncio continuam só com a licença do vendedor.",
+        "section": "shapes"
       }
     ],
     "dos": [
@@ -610,7 +630,8 @@
       "**Do** mostrar a placa do modelo (Gelo Azul, nome em Azul Fiorde a 70%, linha de ficha da taxonomia) quando não houver foto licenciada pelo vendedor.",
       "**Do** numerar sequências de verdade (passos) com o numeral grande em Azul Fiorde, à esquerda do título.",
       "**Do** explicar o código Volvo onde ele aparece (motor, versão, variante), com palavras geradas da taxonomia; o mesmo termo usa sempre as mesmas palavras.",
-      "**Do** usar o âmbar suave (fundo, borda a 60%, tinta) para os alertas de repasse e ágio."
+      "**Do** usar o âmbar suave (fundo, borda a 60%, tinta) para os alertas de repasse e ágio.",
+      "**Do** limitar o movimento à entrada do hero (uma vez ao carregar) e às respostas ao ponteiro; nada se move porque a página rolou, e com movimento reduzido tudo fica parado e visível."
     ],
     "donts": [
       "**Don't** usar o logotipo da Volvo, o \"iron mark\" ou qualquer elemento visual oficial da marca.",
@@ -621,7 +642,8 @@
       "**Don't** separar superfícies com neutros a menos de 2% de luminosidade um do outro, nem com degradê entre tons quase iguais: se não se vê, não separa.",
       "**Don't** pôr um rótulo pequeno acima de títulos (eyebrow); a hierarquia vem do próprio título.",
       "**Don't** usar o vermelho fora de erros e ações destrutivas, nem o âmbar fora dos alertas ao comprador.",
-      "**Don't** mostrar fotos que não vieram com a licença do vendedor."
+      "**Don't** mostrar fotos que não vieram com a licença do vendedor.",
+      "**Don't** mostrar o emblema, a grade ou a placa de um carro na foto do site, nem usar essa foto como se fosse um anúncio."
     ]
   }
 }
