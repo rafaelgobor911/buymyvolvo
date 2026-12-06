@@ -1,6 +1,6 @@
 {
-  "date": "2026-11-08T16:52:45.057Z",
-  "promptVersion": "2026-11-09.1",
+  "date": "2026-12-06T12:59:24.853Z",
+  "promptVersion": "2026-12-06.1",
   "report": {
     "model": "claude-haiku-5-5",
     "cases": 35,
@@ -80,15 +80,15 @@
     "mismatches": [],
     "usage": {
       "inputTokens": 12481,
-      "outputTokens": 7826,
+      "outputTokens": 7786,
       "cacheWriteTokens": 0,
       "cacheReadTokens": 130372
     },
     "extractedCalls": 22,
-    "costUsd": 0.0064648200000000005,
-    "costPer1000PostsUsd": 0.18470914285714285,
-    "costPer1000ExtractionsUsd": 0.2938554545454546,
-    "avgLatencyMs": 1732.1374906818187
+    "costUsd": 0.00644482,
+    "costPer1000PostsUsd": 0.1841377142857143,
+    "costPer1000ExtractionsUsd": 0.29294636363636367,
+    "avgLatencyMs": 2136.7945173636363
   },
   "results": [
     {
@@ -97,7 +97,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 451,
-        "outputTokens": 359,
+        "outputTokens": 371,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -117,7 +117,7 @@
         "transmission": "automatico",
         "fuel": null,
         "options": [
-          "teto solar translúcido",
+          "teto solar translúcido não funcional",
           "bancos em couro",
           "sensor de chuva",
           "controle automático de velocidade",
@@ -130,13 +130,13 @@
         "sellerType": "loja",
         "contactPhone": null,
         "contactIgUsername": "autolandbrasil",
-        "summary": "SUV XC40 de 2021 com 38 mil km, blindado no nível III-A com vidros AGP, e laudo cautelar aprovado. Traz bancos de couro, teto solar translúcido não funcional e diversos itens de conforto e segurança.",
+        "summary": "SUV de 2021 com cerca de 38 mil km, versão R-Design, já blindada no nível III-A com vidros especiais. O laudo cautelar foi aprovado e o carro traz bancos de couro, controle de cruzeiro e demais itens de conforto e segurança.",
         "redFlags": [],
-        "confidence": 0.85,
+        "confidence": 0.9,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1746.033493
+      "latencyMs": 2224.3200070000003
     },
     {
       "id": "r02",
@@ -144,7 +144,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 422,
-        "outputTokens": 338,
+        "outputTokens": 321,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -170,19 +170,18 @@
           "controle automático de velocidade",
           "controle de tração",
           "sensor de estacionamento",
-          "computador de bordo",
           "rodas de liga leve"
         ],
         "sellerType": "loja",
         "contactPhone": null,
         "contactIgUsername": "autolandbrasil",
-        "summary": "SUV híbrido plug-in de 2019 com cerca de 95 mil km e laudo cautelar aprovado. Traz bancos em couro, teto solar, sensores de chuva e estacionamento e controle de tração.",
+        "summary": "SUV híbrido plug-in de 2019 com cerca de 95 mil km e laudo cautelar aprovado. Traz teto solar, bancos de couro, sensores e controles de condução.",
         "redFlags": [],
-        "confidence": 0.9,
+        "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1607.086624
+      "latencyMs": 1967.9347469999998
     },
     {
       "id": "r03",
@@ -190,7 +189,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 434,
-        "outputTokens": 344,
+        "outputTokens": 337,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -199,8 +198,8 @@
         "modelId": "xc60",
         "engineId": "t8",
         "trimId": "ultimate-dark",
-        "versionText": "2.0 T8 Recharge Ultimate Dark AWD",
-        "yearFab": 2023,
+        "versionText": "T8 Recharge Ultimate Dark AWD",
+        "yearFab": null,
         "yearModel": 2023,
         "km": 59000,
         "priceCents": 25490000,
@@ -220,13 +219,13 @@
         "sellerType": "loja",
         "contactPhone": null,
         "contactIgUsername": "autolandbrasil",
-        "summary": "SUV híbrido plug-in de 2023 com pouco mais de 59 mil km, sem retoque de pintura e laudo cautelar aprovado. Traz teto solar, bancos em couro e sistemas de assistência ao motorista.",
+        "summary": "SUV híbrido plug-in de 2023 com cerca de 59 mil quilômetros e pintura original. Acabamento Ultimate Dark com teto solar, bancos de couro e laudo cautelar aprovado.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1624.9909669999997
+      "latencyMs": 2044.9407779999997
     },
     {
       "id": "r04",
@@ -234,7 +233,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 409,
-        "outputTokens": 328,
+        "outputTokens": 309,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -258,21 +257,19 @@
           "bancos em couro",
           "sensor de chuva",
           "controle automático de velocidade",
-          "controle de tração",
           "sensor de estacionamento",
-          "computador de bordo",
           "rodas de liga leve"
         ],
         "sellerType": "loja",
         "contactPhone": null,
         "contactIgUsername": "autolandbrasil",
-        "summary": "SUV elétrico de 2024 com cerca de 25 mil km e laudo cautelar aprovado. Traz teto solar, bancos em couro e diversos itens de assistência à condução e conforto.",
+        "summary": "SUV elétrico de 2024 com baixa quilometragem e laudo cautelar aprovado. Traz teto solar, bancos de couro e pacote completo de assistências à condução.",
         "redFlags": [],
         "confidence": 0.9,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1768.569962
+      "latencyMs": 2001.6492360000002
     },
     {
       "id": "r05",
@@ -280,7 +277,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 468,
-        "outputTokens": 335,
+        "outputTokens": 388,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -289,7 +286,7 @@
         "modelId": "xc60",
         "engineId": "t8",
         "trimId": "ultra",
-        "versionText": "T8 Recharge Ultra AWD",
+        "versionText": "2.0 T8 RECHARGE ULTRA AWD",
         "yearFab": null,
         "yearModel": 2025,
         "km": 19000,
@@ -302,21 +299,26 @@
         "options": [
           "teto solar",
           "bancos em couro",
+          "bancos com regulagem de altura",
           "sensor de chuva",
-          "sensor de estacionamento",
+          "vidros elétricos",
+          "travas elétricas",
           "controle automático de velocidade",
+          "controle de tração",
+          "sensor de estacionamento",
+          "computador de bordo",
           "rodas de liga leve"
         ],
         "sellerType": "loja",
         "contactPhone": null,
         "contactIgUsername": "autolandbrasil",
-        "summary": "SUV híbrido plug-in de 2025 com baixa quilometragem, revisões feitas em concessionária e laudo cautelar aprovado. Traz garantia de fábrica ainda válida e equipamentos como teto solar e bancos de couro.",
+        "summary": "SUV híbrido plug-in de 2025 com cerca de 19 mil km rodados, revisões feitas na concessionária e pintura original. Possui laudo cautelar aprovado e garantia de fábrica válida até fevereiro de 2027.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1846.21268
+      "latencyMs": 2321.170294
     },
     {
       "id": "r06",
@@ -324,7 +326,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 455,
-        "outputTokens": 348,
+        "outputTokens": 345,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -333,7 +335,7 @@
         "modelId": "xc90",
         "engineId": "t8",
         "trimId": "inscription",
-        "versionText": "2.0 T8 HYBRID INSCRIPTION EXPRESSION AWD",
+        "versionText": "T8 Inscription Expression AWD",
         "yearFab": null,
         "yearModel": 2022,
         "km": 39000,
@@ -346,21 +348,22 @@
         "options": [
           "teto solar",
           "bancos em couro",
-          "sensor de chuva",
           "controle automático de velocidade",
+          "controle de tração",
           "sensor de estacionamento",
+          "sensor de chuva",
           "rodas de liga leve"
         ],
         "sellerType": "loja",
         "contactPhone": null,
         "contactIgUsername": "autolandbrasil",
-        "summary": "SUV híbrido plug-in de 2022 com sete lugares, pouco rodado e bem conservado, com laudo cautelar aprovado. Traz teto solar, bancos de couro e diversos recursos de assistência à condução.",
+        "summary": "SUV híbrido plug-in de 2022 com sete lugares e baixa quilometragem, apresentado como bem cuidado e com laudo cautelar aprovado. Traz teto solar, bancos em couro e diversos recursos de assistência à condução.",
         "redFlags": [],
         "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1697.2808020000002
+      "latencyMs": 1785.0105620000004
     },
     {
       "id": "r07",
@@ -368,7 +371,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 971,
-        "outputTokens": 432,
+        "outputTokens": 456,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -377,7 +380,7 @@
         "modelId": "s60",
         "engineId": "t8",
         "trimId": "r-design",
-        "versionText": "T8 Recharge R-Design AWD",
+        "versionText": "T8 R-Design AWD",
         "yearFab": null,
         "yearModel": 2021,
         "km": 55600,
@@ -390,25 +393,26 @@
         "options": [
           "teto solar panorâmico",
           "central multimídia de 9 polegadas com Apple CarPlay e Android Auto",
-          "bancos esportivos em couro e alcântara",
+          "bancos em couro e alcântara",
           "sensores de estacionamento com câmera de ré",
           "painel digital de 12,3 polegadas",
           "chave presencial",
           "sistema de som Harman Kardon",
           "faróis Full LED",
           "piloto automático adaptativo",
-          "rodas de liga leve aro 19"
+          "rodas de liga leve aro 19",
+          "ar-condicionado digital Dual Zone"
         ],
         "sellerType": "loja",
         "contactPhone": "+5519900000101",
         "contactIgUsername": "bslmotors",
-        "summary": "Sedã híbrido plug-in de 2021 com tração integral, versão esportiva R-Design e manutenções feitas em concessionária. Traz pneus novos e conta com equipamentos de conforto, segurança e tecnologia.",
+        "summary": "Sedã híbrido plug-in de 2021 com tração integral e acabamento esportivo R-Design, com 55.600 km rodados e todas as revisões feitas em concessionária. Traz última revisão recente, pneus novos e um bom pacote de conforto e tecnologia.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1916.0306550000005
+      "latencyMs": 3325.407069
     },
     {
       "id": "r08",
@@ -416,7 +420,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 564,
-        "outputTokens": 358,
+        "outputTokens": 346,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -436,21 +440,21 @@
         "transmission": "automatico",
         "fuel": "hibrido_plugin",
         "options": [
-          "Google Built-in",
+          "Google built-in",
           "atualizações OTA",
-          "volante bicolor",
+          "interior Blond com volante bicolor",
           "acabamento em madeira Grey Ash"
         ],
         "sellerType": "loja",
         "contactPhone": "+5516900000102",
         "contactIgUsername": "matellimotors",
-        "summary": "SUV híbrido plug-in de 2024 com 462 cv combinados e autonomia elétrica de cerca de 65 km, praticamente sem uso. Interior em tom claro com volante bicolor e acabamento em madeira, além de sistema Google integrado e revisões feitas na rede autorizada.",
+        "summary": "SUV híbrido plug-in de 2024 com cerca de 56 mil km e revisões feitas na rede autorizada. Pintura azul metálica, interior Blond com acabamento em madeira clara e sistema Google integrado com atualizações over the air.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1768.233867
+      "latencyMs": 2110.1116760000004
     },
     {
       "id": "r09",
@@ -487,7 +491,7 @@
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 967.3843959999995
+      "latencyMs": 1451.0397429999994
     },
     {
       "id": "r10",
@@ -524,7 +528,7 @@
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 991.4049489999998
+      "latencyMs": 1391.3361699999996
     },
     {
       "id": "r11",
@@ -532,7 +536,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 368,
-        "outputTokens": 373,
+        "outputTokens": 394,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -558,21 +562,21 @@
           "bancos dianteiros elétricos",
           "Apple CarPlay",
           "GPS",
-          "ar-condicionado quadri zone",
+          "ar-condicionado quadri zona",
           "porta-malas elétrico",
           "pneus Michelin",
-          "suspensão a ar"
+          "insufilm e película antivandalismo"
         ],
         "sellerType": "loja",
         "contactPhone": null,
         "contactIgUsername": "nattamotors",
-        "summary": "SUV híbrido plug-in de 2026 com tração integral e suspensão a ar, de único dono e com histórico de revisões na concessionária. Traz itens de conforto e tecnologia como teto panorâmico, som premium e câmera 360°.",
+        "summary": "SUV híbrido plug-in de 2026 com apenas 8.802 km rodados e único dono, com revisões feitas na rede autorizada. Conta com suspensão a ar, tração integral e um pacote de conforto e tecnologia, incluindo teto panorâmico e câmera 360°.",
         "redFlags": [],
         "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1741.6511959999998
+      "latencyMs": 2399.1544650000005
     },
     {
       "id": "r12",
@@ -580,7 +584,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 323,
-        "outputTokens": 322,
+        "outputTokens": 343,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -600,8 +604,7 @@
         "transmission": null,
         "fuel": "eletrico",
         "options": [
-          "blindagem",
-          "vidros Vertico",
+          "blindagem Carbon com vidros Vertico",
           "som Harman Kardon",
           "Apple CarPlay",
           "GPS",
@@ -611,13 +614,13 @@
         "sellerType": "loja",
         "contactPhone": null,
         "contactIgUsername": "nattamotors",
-        "summary": "SUV elétrico compacto de 2024, de único dono, com cerca de 34 mil km e revisões feitas na concessionária. Traz blindagem com vidros especiais, sistema de som premium, conectividade e porta-malas elétrico.",
+        "summary": "SUV elétrico compacto de 2024 com 272 cv, único dono e baixa quilometragem, com todas as revisões feitas em concessionária. Traz blindagem com vidros Vertico e conta com equipamentos como som premium, Apple CarPlay e porta-malas elétrico.",
         "redFlags": [],
         "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1566.1509850000002
+      "latencyMs": 1990.6844090000004
     },
     {
       "id": "r13",
@@ -625,7 +628,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 730,
-        "outputTokens": 446,
+        "outputTokens": 425,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -648,9 +651,9 @@
           "teto panorâmico",
           "câmera 360°",
           "assistente semiautônomo de estacionamento",
-          "bancos dianteiros com ajustes elétricos e aquecimento do motorista",
+          "bancos dianteiros com ajuste elétrico e aquecimento",
           "som Harman Kardon",
-          "central multimídia de 12,3 polegadas com Google integrado",
+          "central multimídia de 12,3 polegadas com Google",
           "Apple CarPlay",
           "controle de cruzeiro adaptativo",
           "frenagem autônoma de emergência",
@@ -661,13 +664,13 @@
         "sellerType": "loja",
         "contactPhone": "+5575900000105",
         "contactIgUsername": "safetycarmotors",
-        "summary": "SUV elétrico de 2024 com apenas 18 mil quilômetros rodados, com garantia de fábrica e da bateria ainda vigentes. Traz pacote completo de equipamentos de conforto, multimídia e assistências de direção.",
+        "summary": "SUV elétrico de 2024 com tração traseira, baixa quilometragem e garantia de fábrica ainda vigente. Traz pacote completo de conforto, tecnologia e assistências à condução.",
         "redFlags": [],
         "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1992.4625910000004
+      "latencyMs": 2402.4992509999993
     },
     {
       "id": "r14",
@@ -675,7 +678,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 736,
-        "outputTokens": 390,
+        "outputTokens": 380,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -684,7 +687,7 @@
         "modelId": "xc60",
         "engineId": "t8",
         "trimId": "ultimate-dark",
-        "versionText": "T8 Ultimate Dark",
+        "versionText": "T8 ULTIMATE DARK",
         "yearFab": 2023,
         "yearModel": 2024,
         "km": 26000,
@@ -702,18 +705,18 @@
           "câmera de ré 360°",
           "faróis de LED",
           "bancos elétricos",
-          "central multimídia"
+          "câmbio de cristal"
         ],
         "sellerType": "loja",
         "contactPhone": "+5575900000106",
         "contactIgUsername": "safetycarmotors",
-        "summary": "SUV híbrido plug-in de 2024 com baixa quilometragem, potência combinada de 462 cv e aceleração de 0 a 100 km/h em 4,8 segundos. Traz teto solar panorâmico, sistema de som Harman/Kardon, rodas de 21 polegadas e câmera de ré 360°.",
+        "summary": "SUV híbrido plug-in de 2024 com baixa quilometragem, motor de 462 cv e câmbio automático de 8 marchas. Traz teto panorâmico, sistema de som premium, rodas de 21 polegadas e acabamento interno com detalhes amadeirados.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1880.8380980000002
+      "latencyMs": 2254.668423
     },
     {
       "id": "r15",
@@ -721,7 +724,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 641,
-        "outputTokens": 353,
+        "outputTokens": 378,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -743,23 +746,24 @@
         "options": [
           "tração integral",
           "teto solar panorâmico",
-          "bancos em couro",
+          "bancos de couro Nappa",
           "painel digital TFT",
-          "faróis full LED",
-          "rodas de liga leve 20\"",
+          "faróis Full LED",
           "piloto automático adaptativo",
-          "câmera de ré"
+          "câmera de ré",
+          "monitor de ponto cego",
+          "Apple CarPlay e Android Auto"
         ],
         "sellerType": "loja",
         "contactPhone": "+5511900000107",
         "contactIgUsername": "webcarsbrasil",
-        "summary": "SUV de 2019 com tração integral, motor turbo de 254 cv e pouco mais de 84 mil quilômetros rodados. Traz bancos de couro, teto panorâmico, painel digital e um amplo pacote de assistências à condução.",
+        "summary": "SUV de 2019 com motor 2.0 turbo gasolina de 254 cv, câmbio automático de 8 marchas e tração integral. Traz bancos de couro Nappa, teto panorâmico, painel digital e um amplo pacote de assistências de segurança.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1834.1160840000002
+      "latencyMs": 2276.37341
     },
     {
       "id": "r16",
@@ -767,7 +771,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 575,
-        "outputTokens": 416,
+        "outputTokens": 403,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -791,25 +795,25 @@
           "tração integral",
           "7 lugares",
           "head-up display",
-          "visão 360°",
           "cockpit digital de 12,3\"",
+          "painel multimídia touch de 9\"",
           "controle de cruzeiro adaptativo",
-          "sistema de áudio de alta performance",
-          "aquecimento nos bancos traseiros",
-          "ar condicionado digital de 4 zonas",
+          "visão 360°",
+          "bancos com ajuste elétrico",
           "porta-malas elétrico",
-          "faróis full LED"
+          "rodas de 19\"",
+          "faróis Full LED"
         ],
         "sellerType": "loja",
         "contactPhone": "+5511900000108",
         "contactIgUsername": "webcarsbrasil",
-        "summary": "SUV de 2018 com cerca de 90 mil quilômetros, recém-revisado e sem retoques na pintura. Traz tração integral, sete lugares e um pacote completo de conforto e tecnologia, incluindo painel digital e assistências de condução.",
+        "summary": "SUV de sete lugares de 2018 com tração integral e motor turbo de 320 cv, recém revisado e sem retoques na pintura. Traz uma ampla lista de equipamentos, incluindo cockpit digital, visão 360° e faróis Full LED.",
         "redFlags": [],
         "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1967.773988
+      "latencyMs": 2043.594858999999
     },
     {
       "id": "r17",
@@ -817,7 +821,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 836,
-        "outputTokens": 440,
+        "outputTokens": 413,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -840,26 +844,24 @@
           "rodas de 22 polegadas",
           "câmbio de cristal Orrefors",
           "teto duplo panorâmico",
-          "som Harman Kardon",
-          "interior em couro Soft",
+          "interior em couro",
+          "sistema de som Harman Kardon",
           "câmera 360 graus",
           "head-up display",
-          "tração integral 4x4",
+          "tração integral",
           "controle de cruzeiro adaptativo",
-          "alerta de ponto cego",
-          "suspensão esportiva Öhlins",
-          "garantia estendida Volvo até 12/2027"
+          "suspensão esportiva Öhlins"
         ],
         "sellerType": "loja",
         "contactPhone": "+5511900000109",
         "contactIgUsername": "webcarsbrasil",
-        "summary": "SUV híbrido plug-in de 2024 com cerca de 18 mil quilômetros rodados, pintura prata e versão Polestar. Traz tração integral, suspensão esportiva Öhlins, bancos ventilados e um amplo pacote de assistências de segurança e conectividade.",
+        "summary": "SUV híbrido plug-in de 2024 com cerca de 18 mil quilômetros rodados e garantia de fábrica estendida. Traz equipamentos de destaque como rodas de 22 polegadas, câmbio de cristal, tração integral e um amplo pacote de assistências de segurança.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 2083.2711120000013
+      "latencyMs": 2423.988507
     },
     {
       "id": "r18",
@@ -867,7 +869,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 812,
-        "outputTokens": 398,
+        "outputTokens": 371,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -888,26 +890,25 @@
         "fuel": "hibrido_plugin",
         "options": [
           "tração integral",
-          "farol full LED",
+          "Apple CarPlay",
           "alerta de ponto cego",
-          "teto solar panorâmico",
-          "sistema de som Harman Kardon",
           "câmera de ré",
+          "teto solar panorâmico",
+          "som Harman Kardon",
           "controle de cruzeiro adaptativo",
-          "frenagem automática de emergência",
           "bancos elétricos com memória",
-          "revisões feitas em concessionária"
+          "rodas 19\""
         ],
         "sellerType": "loja",
         "contactPhone": "+5511900000110",
         "contactIgUsername": "webcarsbrasil",
-        "summary": "Sedã híbrido plug-in de 2020 com cerca de 53 mil quilômetros rodados e todas as revisões feitas na rede autorizada. Traz tração integral, teto panorâmico, sistema de som premium e um amplo pacote de assistências à condução.",
+        "summary": "Sedã híbrido plug-in de 2020 com cerca de 53 mil km e revisões feitas na rede autorizada. Traz tração integral, sistema de som premium, teto panorâmico e um amplo pacote de assistências à condução.",
         "redFlags": [],
         "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 2033.2829720000009
+      "latencyMs": 2243.779173000001
     },
     {
       "id": "r19",
@@ -926,7 +927,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 942,
-        "outputTokens": 347,
+        "outputTokens": 370,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -951,6 +952,8 @@
           "chave presencial",
           "central multimídia Sensus Connect",
           "piloto automático",
+          "paddle shifts",
+          "6 airbags",
           "City Safety com frenagem automática",
           "sensores de estacionamento traseiros",
           "faróis de xenônio"
@@ -958,13 +961,13 @@
         "sellerType": "loja",
         "contactPhone": null,
         "contactIgUsername": null,
-        "summary": "Perua premium de 2015 com único dono, baixa quilometragem e revisões feitas na concessionária. Veículo com envelopamento cinza fosco, motor de 245 cv e equipamentos de conforto e segurança.",
+        "summary": "Perua premium de 2015 com 69 mil km e único dono, com todas as revisões feitas em concessionária. Traz pintura envelopada em cinza fosco e motor 2.0 turbo de 245 cv com câmbio automático de oito marchas.",
         "redFlags": ["sem_contato"],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1656.560034
+      "latencyMs": 1962.9476859999995
     },
     {
       "id": "r21",
@@ -972,7 +975,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 395,
-        "outputTokens": 299,
+        "outputTokens": 289,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -995,13 +998,13 @@
         "sellerType": "loja",
         "contactPhone": null,
         "contactIgUsername": null,
-        "summary": "SUV híbrido plug-in de 2024 com baixa quilometragem e potência combinada de 462 cv. Traz tração integral e câmbio automático de oito marchas, com foco em desempenho aliado ao conforto.",
+        "summary": "SUV híbrido plug-in de 2024 com pouca quilometragem, potência combinada de 462 cv e tração integral. Oferece conforto, tecnologia e segurança características da marca.",
         "redFlags": ["sem_contato"],
         "confidence": 0.9,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1499.3915369999995
+      "latencyMs": 1762.899668
     },
     {
       "id": "r22",
@@ -1031,7 +1034,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 898,
-        "outputTokens": 492,
+        "outputTokens": 429,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -1052,28 +1055,28 @@
         "fuel": "gasolina",
         "options": [
           "tração integral AWD",
-          "bancos revestidos em couro",
-          "banco do motorista com ajustes elétricos e memória",
-          "suporte lombar elétrico",
-          "ar-condicionado digital de duas zonas",
+          "bancos de couro",
           "painel digital de 12,3 polegadas",
-          "central multimídia Sensus de 9 polegadas",
-          "Apple CarPlay e Android Auto",
+          "central multimídia de 9 polegadas com Apple CarPlay e Android Auto",
           "carregador por indução",
-          "som High Performance com 8 alto-falantes",
+          "som de 8 alto-falantes",
           "partida sem chave",
-          "piloto automático"
+          "piloto automático",
+          "câmera de ré",
+          "faróis Full LED",
+          "rodas de 19 polegadas",
+          "frenagem automática de emergência"
         ],
         "sellerType": "loja",
         "contactPhone": "+5551900000111",
         "contactIgUsername": null,
-        "summary": "SUV premium de 2019 com motor turbo e tração integral, equipado com câmbio automático de 8 marchas e interior em couro. Traz pacote completo de conforto, tecnologia e itens de segurança ativa.",
+        "summary": "SUV premium de 2019 com motor turbo a gasolina e tração integral, equipado com câmbio automático de 8 marchas. Traz bancos de couro, painel digital, multimídia com conexão para celular e um amplo pacote de assistências de segurança.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 2180.149593
+      "latencyMs": 2448.018704
     },
     {
       "id": "r25",
@@ -1114,7 +1117,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 642,
-        "outputTokens": 374,
+        "outputTokens": 384,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -1141,20 +1144,20 @@
           "painel digital",
           "adaptive cruise control",
           "câmera 360°",
-          "Apple CarPlay",
-          "keyless",
-          "rodas 20 polegadas"
+          "acionamento remoto do motor",
+          "rodas 20”",
+          "porta-malas elétrico"
         ],
         "sellerType": "desconhecido",
         "contactPhone": "+5543900000113",
         "contactIgUsername": null,
-        "summary": "SUV híbrido plug-in de 2024 com baixíssima quilometragem, único dono e revisões em dia na rede Volvo. Conta com ampla lista de equipamentos de conforto, tecnologia e assistências à condução.",
+        "summary": "SUV híbrido plug-in de 2024 com pouco mais de 21 mil km rodados, único dono e revisões feitas na rede Volvo. Conta com garantia de bateria, pintura original e amplo pacote de conforto e tecnologia.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1738.1482099999994
+      "latencyMs": 2177.9505449999997
     },
     {
       "id": "r29",

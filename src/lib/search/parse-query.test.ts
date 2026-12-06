@@ -328,7 +328,7 @@ describe("parseQuery: Brazilian market (owner review 2026-11-07)", () => {
 
   it("explains where a restricted engine was offered", () => {
     expect(parse("xc40 d5").warnings).toContain(
-      "No Brasil, o D5 foi oferecido em: XC60 (2015–2020); XC90 (2018–2020).",
+      "No Brasil, o D5 foi oferecido em: XC60 (2015–2020); XC90 (2017–2020).",
     );
     expect(parse("v40 t3 2016").warnings.join(" ")).not.toMatch(/No Brasil/);
     expect(parse("xc60 d5 2018").warnings.join(" ")).not.toMatch(/No Brasil/);

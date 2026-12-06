@@ -1,8 +1,8 @@
 # Avaliação da extração
 
-- Data: 2026-11-08T16:52:32.379Z
+- Data: 2026-12-06T12:59:08.938Z
 - Modelo: claude-haiku-5-5
-- Versão do prompt: 2026-11-09.1
+- Versão do prompt: 2026-12-06.1
 - Casos: 40 (conjunto em `evals/extraction/dataset.ts`)
 
 ## Resumo
@@ -14,12 +14,12 @@
 | Campos corretos (geral)                     | 100.0%         |
 | Sinais de alerta encontrados                | 100.0% (6/6)   |
 | Resumos que copiam a legenda                | 0              |
-| Resumos que falam do vendedor ou do negócio | 1 (c20)        |
+| Resumos que falam do vendedor ou do negócio | 2 (c05, c08)   |
 | Erros de extração                           | 0              |
 | Custo desta rodada                          | US$ 0.0071     |
 | Custo por 1.000 posts (com pré-filtro)      | US$ 0.1778     |
 | Custo por 1.000 extrações                   | US$ 0.2155     |
-| Latência média por extração                 | 1404 ms        |
+| Latência média por extração                 | 1835 ms        |
 
 ## Acurácia por campo
 
@@ -41,7 +41,7 @@
 
 ## Tokens
 
-Entrada 3199 · saída 8308 · gravação em cache 5926 · leitura de cache 189632. Custos de cache estimados com os multiplicadores padrão (ver `src/lib/extraction/cost.ts`).
+Entrada 3199 · saída 8311 · gravação em cache 5926 · leitura de cache 189632. Custos de cache estimados com os multiplicadores padrão (ver `src/lib/extraction/cost.ts`).
 
 ## Pré-filtro
 

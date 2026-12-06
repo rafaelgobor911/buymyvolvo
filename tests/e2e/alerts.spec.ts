@@ -115,7 +115,9 @@ test.describe("Alertas de busca", () => {
     await page.goto(managePath);
     await expect(page.getByText(/^Ativo até/)).toBeVisible();
 
-    const bad = await request.post(`/api/alertas/${code.slice(0, -1)}A/cancelar`, {
+    // Change the last character of the signature (to one it is not already).
+    const badCode = code.slice(0, -1) + (code.endsWith("A") ? "B" : "A");
+    const bad = await request.post(`/api/alertas/${badCode}/cancelar`, {
       form: { "List-Unsubscribe": "One-Click" },
     });
     expect(bad.status()).toBe(404);

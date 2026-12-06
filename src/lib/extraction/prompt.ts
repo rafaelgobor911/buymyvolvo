@@ -5,7 +5,7 @@
  */
 import { describeBrazilOffers, ENGINES, MODELS, TRIMS } from "@/lib/taxonomy";
 
-export const EXTRACTION_PROMPT_VERSION = "2026-11-09.1";
+export const EXTRACTION_PROMPT_VERSION = "2026-12-06.1";
 
 const years = (start: number, end: number | null) => (end ? `${start}-${end}` : `${start}+`);
 

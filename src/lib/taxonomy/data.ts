@@ -445,7 +445,8 @@ export const ENGINES: EngineDef[] = [
     aliases: [],
     brazil: [
       { modelIds: ["xc60"], yearStart: 2015, yearEnd: 2020 },
-      { modelIds: ["xc90"], yearStart: 2018, yearEnd: 2020 },
+      // Owner, 06/12/2026: the XC90 D5 came in model year 2017 (built in 2016).
+      { modelIds: ["xc90"], yearStart: 2017, yearEnd: 2020 },
     ],
   },
   {

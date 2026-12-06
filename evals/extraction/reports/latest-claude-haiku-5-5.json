@@ -1,6 +1,6 @@
 {
-  "date": "2026-11-08T16:52:32.379Z",
-  "promptVersion": "2026-11-09.1",
+  "date": "2026-12-06T12:59:08.938Z",
+  "promptVersion": "2026-12-06.1",
   "report": {
     "model": "claude-haiku-5-5",
     "cases": 40,
@@ -75,20 +75,20 @@
       "expected": 6
     },
     "summaryCopied": [],
-    "summarySeller": ["c20"],
+    "summarySeller": ["c05", "c08"],
     "errors": [],
     "mismatches": [],
     "usage": {
       "inputTokens": 3199,
-      "outputTokens": 8308,
+      "outputTokens": 8311,
       "cacheWriteTokens": 5926,
       "cacheReadTokens": 189632
     },
     "extractedCalls": 33,
-    "costUsd": 0.0071109699999999994,
-    "costPer1000PostsUsd": 0.17777425,
-    "costPer1000ExtractionsUsd": 0.2154839393939394,
-    "avgLatencyMs": 1404.3036398787876
+    "costUsd": 0.007112469999999999,
+    "costPer1000PostsUsd": 0.17781175,
+    "costPer1000ExtractionsUsd": 0.2155293939393939,
+    "avgLatencyMs": 1835.2904183030303
   },
   "results": [
     {
@@ -97,7 +97,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 155,
-        "outputTokens": 301,
+        "outputTokens": 306,
         "cacheWriteTokens": 5926,
         "cacheReadTokens": 0
       },
@@ -116,17 +116,17 @@
         "color": null,
         "transmission": "automatico",
         "fuel": "hibrido_plugin",
-        "options": ["teto panorâmico", "som Bowers & Wilkins", "head-up display"],
+        "options": ["teto solar panorâmico", "som Bowers & Wilkins", "head-up display"],
         "sellerType": "desconhecido",
         "contactPhone": "+5511900000001",
         "contactIgUsername": null,
-        "summary": "SUV híbrido plug-in de 2020 com baixa quilometragem e revisões feitas na concessionária. Traz teto panorâmico, sistema de som premium e projeção de informações no para-brisa.",
+        "summary": "SUV híbrido plug-in de 2020 com baixa quilometragem e revisões feitas na rede autorizada. Conta com teto panorâmico, sistema de som premium e projeção de informações no para-brisa.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 2516.871121
+      "latencyMs": 2636.0583730000003
     },
     {
       "id": "c02",
@@ -134,7 +134,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 94,
-        "outputTokens": 235,
+        "outputTokens": 240,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -157,13 +157,13 @@
         "sellerType": "particular",
         "contactPhone": "+5541900000002",
         "contactIgUsername": null,
-        "summary": "Sedã de 2019 em excelente estado de conservação, com histórico de único dono. Versão Momentum com motor T5.",
+        "summary": "Sedã de 2019 com único dono, baixa quilometragem e bom estado de conservação. Equipamento Momentum com motor T5.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1270.8293649999996
+      "latencyMs": 1467.6407369999997
     },
     {
       "id": "c03",
@@ -171,7 +171,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 117,
-        "outputTokens": 282,
+        "outputTokens": 267,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -194,13 +194,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5511900000003",
         "contactIgUsername": null,
-        "summary": "SUV elétrico de 2022 com cerca de 28 mil quilômetros rodados e bateria em perfeito estado de saúde. Acompanha carregador de parede.",
+        "summary": "SUV elétrico de 2022 com pouco uso e bateria com 100% de saúde. Acompanha carregador de parede.",
         "redFlags": [],
         "confidence": 0.9,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1582.8881659999997
+      "latencyMs": 2818.8799370000006
     },
     {
       "id": "c04",
@@ -208,7 +208,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 113,
-        "outputTokens": 265,
+        "outputTokens": 274,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -231,13 +231,13 @@
         "sellerType": "loja",
         "contactPhone": "+554130000004",
         "contactIgUsername": null,
-        "summary": "SUV híbrido plug-in de 2021 com sete lugares e suspensão pneumática. Oferecido com garantia de três meses.",
+        "summary": "SUV híbrido plug-in de 2021 com três fileiras de assentos e suspensão pneumática. Veículo com 38 mil quilômetros rodados.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1452.6306320000003
+      "latencyMs": 1760.7307380000002
     },
     {
       "id": "c05",
@@ -245,7 +245,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 91,
-        "outputTokens": 255,
+        "outputTokens": 257,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -268,13 +268,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5511900000005",
         "contactIgUsername": null,
-        "summary": "Hatch de 2016 na cor branca com cerca de 68 mil quilômetros rodados e pneus recém-trocados. Versão R-Design com motor T4.",
+        "summary": "Hatch V40 de 2016 na cor branca, com pouco mais de 68 mil quilômetros rodados. Está com pneus novos e aceita troca por SUV.",
         "redFlags": [],
         "confidence": 0.85,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1458.977581
+      "latencyMs": 1780.5498120000002
     },
     {
       "id": "c06",
@@ -282,7 +282,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 99,
-        "outputTokens": 250,
+        "outputTokens": 251,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -305,13 +305,13 @@
         "sellerType": "particular",
         "contactPhone": "+5511900000006",
         "contactIgUsername": null,
-        "summary": "Exemplar colecionável de 1995 com baixa quilometragem original declarada e câmbio manual. Pintura na cor amarelo creme.",
+        "summary": "Exemplar de colecionador de 1995, com 180 mil quilômetros originais e câmbio manual. Pintura em tom amarelo creme.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1319.4033019999997
+      "latencyMs": 2540.592273000001
     },
     {
       "id": "c07",
@@ -319,7 +319,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 85,
-        "outputTokens": 247,
+        "outputTokens": 255,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -342,13 +342,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5541900000007",
         "contactIgUsername": null,
-        "summary": "Hatch C30 de 2010 com motor T5 e câmbio manual de 6 marchas, na cor laranja. Trata-se de um modelo considerado raro.",
+        "summary": "Hatch esportivo de 2010 com câmbio manual de seis marchas e pintura laranja, descrito como carro raro. Tem cerca de 92 mil quilômetros rodados.",
         "redFlags": [],
         "confidence": 0.9,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1263.115256
+      "latencyMs": 1923.2221200000004
     },
     {
       "id": "c08",
@@ -356,7 +356,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 102,
-        "outputTokens": 258,
+        "outputTokens": 244,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -374,12 +374,12 @@
         "uf": null,
         "color": null,
         "transmission": null,
-        "fuel": "gasolina",
+        "fuel": null,
         "options": [],
         "sellerType": "desconhecido",
         "contactPhone": "+5562900000008",
         "contactIgUsername": null,
-        "summary": "SUV XC60 de 2014 com cerca de 102 mil quilômetros, que precisa de pneus novos. O anúncio menciona pressa para vender o veículo.",
+        "summary": "SUV de 2014 com cerca de 102 mil quilômetros que precisa de pneus novos. O anunciante busca venda rápida.",
         "redFlags": ["repasse", "pedido_de_sinal"],
         "confidence": 0.4,
         "issues": [
@@ -391,7 +391,7 @@
         ]
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1399.6970170000004
+      "latencyMs": 3460.713712999999
     },
     {
       "id": "c09",
@@ -399,7 +399,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 101,
-        "outputTokens": 262,
+        "outputTokens": 266,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -422,13 +422,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5534900000009",
         "contactIgUsername": null,
-        "summary": "SUV diesel de 2017 com 110 mil quilômetros e tração integral. O IPVA de 2026 está em atraso.",
+        "summary": "SUV a diesel de 2017 com tração integral e cerca de 110 mil km rodados. O IPVA de 2026 está em atraso.",
         "redFlags": ["documento_pendente"],
         "confidence": 0.9,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1407.098747
+      "latencyMs": 1623.4850540000007
     },
     {
       "id": "c10",
@@ -436,7 +436,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 96,
-        "outputTokens": 268,
+        "outputTokens": 274,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -459,13 +459,13 @@
         "sellerType": "particular",
         "contactPhone": null,
         "contactIgUsername": "fulano.ex30",
-        "summary": "SUV elétrico de 2025 com cerca de 5 mil km rodados, em estado de novo. Versão Ultra com motor de dupla tração e desempenho elevado.",
+        "summary": "SUV elétrico de 2025 com apenas 5 mil quilômetros rodados, em estado de novo. Trata-se de versão Ultra com motor de tração integral de alto desempenho.",
         "redFlags": [],
-        "confidence": 0.9,
+        "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1393.0943449999995
+      "latencyMs": 2094.197806
     },
     {
       "id": "c11",
@@ -473,7 +473,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 124,
-        "outputTokens": 260,
+        "outputTokens": 262,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -496,13 +496,13 @@
         "sellerType": "loja",
         "contactPhone": "+5561900000011",
         "contactIgUsername": null,
-        "summary": "Sedã híbrido plug-in de 2019 com cerca de 48 mil quilômetros rodados. Versão de acabamento Inscription, na cor azul.",
+        "summary": "Sedã híbrido plug-in de 2019 com 48 mil quilômetros rodados, na cor azul. Versão de acabamento Inscription com motorização T8.",
         "redFlags": [],
-        "confidence": 0.93,
+        "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 2295.064924000001
+      "latencyMs": 1592.4166990000012
     },
     {
       "id": "c12",
@@ -533,13 +533,13 @@
         "sellerType": "particular",
         "contactPhone": "+5543900000012",
         "contactIgUsername": null,
-        "summary": "SUV XC40 de 2020 na cor branca, com cerca de 46 mil quilômetros rodados. Versão Momentum com motor T4.",
+        "summary": "SUV Volvo XC40 de 2020 na cor branca, com cerca de 46 mil km rodados. Versão Momentum com motor T4.",
         "redFlags": [],
         "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1372.3952760000002
+      "latencyMs": 1747.5070670000005
     },
     {
       "id": "c13",
@@ -547,7 +547,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 102,
-        "outputTokens": 261,
+        "outputTokens": 257,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -570,13 +570,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5511900000013",
         "contactIgUsername": null,
-        "summary": "Perua V60 de 2017 na cor cinza, com cerca de 64 mil quilômetros rodados e histórico de revisões. Motorização T5 na versão Momentum.",
+        "summary": "Perua V60 de 2017, cor cinza, com 64 mil quilômetros rodados e histórico de revisões. O veículo está em bom estado de manutenção.",
         "redFlags": [],
-        "confidence": 0.95,
+        "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1426.0104540000002
+      "latencyMs": 1763.484848
     },
     {
       "id": "c14",
@@ -584,7 +584,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 82,
-        "outputTokens": 260,
+        "outputTokens": 257,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -607,13 +607,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5562900000014",
         "contactIgUsername": null,
-        "summary": "SUV diesel de 7 lugares, ano 2019, com cerca de 95 mil km rodados. Versão Inscription com acabamento de alto padrão.",
+        "summary": "SUV de sete lugares a diesel, modelo 2019, com cerca de 95 mil km rodados. Versão Inscription com acabamento completo.",
         "redFlags": [],
         "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1331.5456859999995
+      "latencyMs": 1702.0244710000006
     },
     {
       "id": "c15",
@@ -621,7 +621,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 119,
-        "outputTokens": 287,
+        "outputTokens": 285,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -644,13 +644,13 @@
         "sellerType": "loja",
         "contactPhone": "+5541900000015",
         "contactIgUsername": null,
-        "summary": "SUV híbrido plug-in de 2022 com baixa quilometragem e versão Polestar Engineered. Possui freios Akebono e suspensão Öhlins de alto desempenho.",
+        "summary": "SUV híbrido plug-in de 2022 com baixa quilometragem e versão Polestar Engineered. Possui freios Akebono e suspensão Öhlins de alta performance.",
         "redFlags": [],
-        "confidence": 0.9,
+        "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1341.955825
+      "latencyMs": 1750.885467
     },
     {
       "id": "c16",
@@ -658,7 +658,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 87,
-        "outputTokens": 277,
+        "outputTokens": 260,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -681,13 +681,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5511900000016",
         "contactIgUsername": null,
-        "summary": "Sedã S60 R de 2005 com tração integral, câmbio manual e 300 cv, com cerca de 140 mil km rodados. Documentação em dia, segundo o anúncio, mas o veículo vem de leilão.",
+        "summary": "Sedã de 2005 com tração integral, câmbio manual e cerca de 300 cv, na cor preta. Veículo proveniente de leilão, com documentação regularizada.",
         "redFlags": ["leilao"],
         "confidence": 0.85,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1524.6254719999988
+      "latencyMs": 1857.1361539999998
     },
     {
       "id": "c17",
@@ -695,7 +695,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 92,
-        "outputTokens": 275,
+        "outputTokens": 267,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -718,13 +718,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5511900000017",
         "contactIgUsername": null,
-        "summary": "SUV elétrico de 2023 na cor verde, com cerca de 21 mil km rodados. Ainda está coberto pela garantia de fábrica, que vai até 2027.",
+        "summary": "SUV elétrico de 2023 com cerca de 21 mil km rodados e garantia de fábrica válida até 2027. Veículo de cor verde.",
         "redFlags": [],
-        "confidence": 0.9,
+        "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1374.5902570000017
+      "latencyMs": 1613.2242800000004
     },
     {
       "id": "c18",
@@ -732,7 +732,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 102,
-        "outputTokens": 313,
+        "outputTokens": 297,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -751,17 +751,17 @@
         "color": "preto",
         "transmission": "automatico",
         "fuel": "hibrido_plugin",
-        "options": ["sistema de som Bowers & Wilkins", "ar-condicionado de 4 zonas"],
+        "options": ["som Bowers & Wilkins", "ar-condicionado de 4 zonas"],
         "sellerType": "desconhecido",
         "contactPhone": "+5511900000018",
         "contactIgUsername": null,
-        "summary": "SUV híbrido plug-in de 2024 na cor preta, com baixa quilometragem e acabamento Ultimate Dark. Conta com sistema de som premium e climatização de quatro zonas.",
+        "summary": "SUV híbrido plug-in de 2024 na cor preta, com baixa quilometragem. Equipado com sistema de som premium e climatização de quatro zonas.",
         "redFlags": [],
-        "confidence": 0.93,
+        "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1401.9616540000006
+      "latencyMs": 1830.949536
     },
     {
       "id": "c19",
@@ -769,7 +769,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 92,
-        "outputTokens": 251,
+        "outputTokens": 249,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -778,7 +778,7 @@
         "modelId": "240",
         "engineId": null,
         "trimId": null,
-        "versionText": "GL perua",
+        "versionText": "GL",
         "yearFab": null,
         "yearModel": 1992,
         "km": 250000,
@@ -794,11 +794,11 @@
         "contactIgUsername": null,
         "summary": "Perua 240 de 1992 na cor vermelha, com mecânica revisada e câmbio manual. Tem alta quilometragem, mas o motor passou por revisão recente.",
         "redFlags": [],
-        "confidence": 0.93,
+        "confidence": 0.9,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1353.8444029999991
+      "latencyMs": 1534.3523079999995
     },
     {
       "id": "c20",
@@ -806,7 +806,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 92,
-        "outputTokens": 260,
+        "outputTokens": 269,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -829,13 +829,13 @@
         "sellerType": "particular",
         "contactPhone": "+5562900000020",
         "contactIgUsername": null,
-        "summary": "SUV Volvo XC60 de 2013 na cor preta, com 102 mil km rodados e versão Dynamic bem equipada. O vendedor aceita propostas.",
-        "redFlags": [],
+        "summary": "SUV de 2013 na cor preta, com 102 mil km rodados e equipamentos completos. Anunciado como um carro de versão Dynamic com motor T5.",
+        "redFlags": ["abaixo_do_mercado"],
         "confidence": 0.9,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1361.3295710000002
+      "latencyMs": 1554.623877
     },
     {
       "id": "c21",
@@ -843,7 +843,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 72,
-        "outputTokens": 236,
+        "outputTokens": 253,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -862,11 +862,11 @@
         "color": null,
         "transmission": null,
         "fuel": "hibrido_leve",
-        "options": [],
-        "sellerType": "particular",
+        "options": ["importado"],
+        "sellerType": "desconhecido",
         "contactPhone": "+5516900000021",
         "contactIgUsername": null,
-        "summary": "SUV Volvo de 2022, importado, com cerca de 30 mil quilômetros rodados. Motorização híbrida leve.",
+        "summary": "SUV híbrido leve de 2022 importado, com cerca de 30 mil quilômetros rodados. Veículo apresentado como seminovo, com motor B5.",
         "redFlags": [],
         "confidence": 0.65,
         "issues": [
@@ -878,7 +878,7 @@
         ]
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1235.2987389999998
+      "latencyMs": 1605.100128
     },
     {
       "id": "c22",
@@ -886,7 +886,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 83,
-        "outputTokens": 254,
+        "outputTokens": 261,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -909,13 +909,13 @@
         "sellerType": "loja",
         "contactPhone": "+554130000022",
         "contactIgUsername": null,
-        "summary": "SUV elétrico de 2025 com baixa quilometragem, na cor branca. Versão de entrada da linha com motor elétrico de tração traseira.",
+        "summary": "SUV elétrico de 2025 com cerca de 9 mil quilômetros rodados, na cor branca. Versão de entrada com motor elétrico único e tração traseira.",
         "redFlags": [],
         "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1399.3558749999993
+      "latencyMs": 1738.4425469999987
     },
     {
       "id": "c23",
@@ -923,7 +923,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 90,
-        "outputTokens": 257,
+        "outputTokens": 264,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -946,13 +946,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5511900000023",
         "contactIgUsername": null,
-        "summary": "Perua Volvo V40 Cross Country de 2018 na cor azul, com tração integral e cerca de 39 mil quilômetros rodados.",
+        "summary": "Perua Volvo de 2018 na cor azul, com tração integral e cerca de 39 mil quilômetros rodados. Versão T5 com motor a gasolina.",
         "redFlags": [],
-        "confidence": 0.95,
+        "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1406.1047210000015
+      "latencyMs": 1676.3211760000013
     },
     {
       "id": "c24",
@@ -960,7 +960,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 97,
-        "outputTokens": 266,
+        "outputTokens": 257,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -983,13 +983,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5561900000024",
         "contactIgUsername": null,
-        "summary": "SUV de 2016 com histórico de sinistro, com reparo na lateral, já recuperado. Possui cerca de 84 mil quilômetros rodados.",
+        "summary": "SUV de 2016 com histórico de sinistro, com a lateral recuperada. Possui 84 mil quilômetros rodados.",
         "redFlags": ["abaixo_do_mercado", "sinistro"],
         "confidence": 0.9,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1379.1942359999994
+      "latencyMs": 1530.0107759999992
     },
     {
       "id": "c25",
@@ -997,7 +997,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 87,
-        "outputTokens": 261,
+        "outputTokens": 264,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -1020,13 +1020,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5571900000025",
         "contactIgUsername": null,
-        "summary": "Sedã de 2009 na cor preta, com cerca de 110 mil quilômetros rodados e câmbio automático. Possui interior em couro e teto solar.",
+        "summary": "Sedã de 2009 na cor preta, com cerca de 110 mil quilômetros rodados e câmbio automático. Possui interior revestido em couro e teto solar.",
         "redFlags": [],
-        "confidence": 0.9,
+        "confidence": 0.85,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1347.2033709999996
+      "latencyMs": 1755.3780009999991
     },
     {
       "id": "c26",
@@ -1034,7 +1034,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 75,
-        "outputTokens": 253,
+        "outputTokens": 254,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -1057,13 +1057,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5581900000026",
         "contactIgUsername": null,
-        "summary": "SUV de 7 lugares, ano 2017, na cor azul, com cerca de 78 mil km rodados. Versão Momentum com motor T6.",
+        "summary": "SUV de sete lugares de 2017 na cor azul, com cerca de 78 mil quilômetros rodados. Versão Momentum com motor T6.",
         "redFlags": [],
-        "confidence": 0.93,
+        "confidence": 0.9,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1331.3145359999999
+      "latencyMs": 1887.8213269999978
     },
     {
       "id": "c27",
@@ -1071,7 +1071,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 113,
-        "outputTokens": 280,
+        "outputTokens": 281,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -1094,13 +1094,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5521900000027",
         "contactIgUsername": null,
-        "summary": "SUV de 2019 na cor vermelha com 52 mil quilômetros rodados. Traz teto preto e rodas de 20 polegadas.",
+        "summary": "SUV de 2019 na cor vermelha, com cerca de 52 mil quilômetros rodados. Traz teto preto e rodas aro 20.",
         "redFlags": [],
         "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1746.102361000001
+      "latencyMs": 1879.0277160000005
     },
     {
       "id": "c28",
@@ -1108,7 +1108,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 95,
-        "outputTokens": 262,
+        "outputTokens": 261,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -1131,13 +1131,13 @@
         "sellerType": "loja",
         "contactPhone": "+5513900000028",
         "contactIgUsername": null,
-        "summary": "SUV híbrido plug-in de 2021 na cor azul, com cerca de 41 mil quilômetros rodados. Versão R-Design, com acabamento esportivo.",
+        "summary": "SUV híbrido plug-in de 2021 na cor azul, com cerca de 41 mil quilômetros rodados. Versão R-Design com acabamento esportivo.",
         "redFlags": [],
         "confidence": 0.95,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1324.3547039999994
+      "latencyMs": 1761.9760180000012
     },
     {
       "id": "c29",
@@ -1156,7 +1156,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 84,
-        "outputTokens": 171,
+        "outputTokens": 161,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -1185,7 +1185,7 @@
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 995.118853
+      "latencyMs": 1277.5150039999971
     },
     {
       "id": "c31",
@@ -1277,7 +1277,7 @@
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1069.7060419999998
+      "latencyMs": 1414.4673729999995
     },
     {
       "id": "c37",
@@ -1314,7 +1314,7 @@
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 978.2253059999985
+      "latencyMs": 1340.7609950000005
     },
     {
       "id": "c38",
@@ -1362,7 +1362,7 @@
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 964.4674640000012
+      "latencyMs": 1498.8336930000005
     },
     {
       "id": "c40",
@@ -1370,7 +1370,7 @@
       "prefilterReason": "ok",
       "usage": {
         "inputTokens": 129,
-        "outputTokens": 260,
+        "outputTokens": 277,
         "cacheWriteTokens": 0,
         "cacheReadTokens": 5926
       },
@@ -1393,13 +1393,13 @@
         "sellerType": "desconhecido",
         "contactPhone": "+5541900000040",
         "contactIgUsername": null,
-        "summary": "SUV de 2019 com 61 mil quilômetros rodados, pneus recém-trocados e revisões em dia. Versão Momentum com motor T5.",
+        "summary": "SUV de 2019 com 61 mil quilômetros rodados, pneus recém-trocados e revisões feitas em dia. Trata-se de uma versão de entrada da linha XC60 com motor T5.",
         "redFlags": [],
         "confidence": 0.93,
         "issues": []
       },
       "model": "claude-haiku-5-5",
-      "latencyMs": 1317.6448540000001
+      "latencyMs": 2146.253779999999
     }
   ]
 }

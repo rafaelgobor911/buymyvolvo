@@ -108,7 +108,7 @@ values
   ('t8', 'T8', array['hibrido_plugin'], array['SPA'], null, array['t8 recharge', 't8 twin engine'], 2015, null, true, null, null),
   ('d3', 'D3', array['diesel'], array['P1', 'P3', 'SPA', 'CMA'], null, '{}'::text[], 2010, 2021, false, null, null),
   ('d4', 'D4', array['diesel'], array['P1', 'P3', 'SPA', 'CMA'], null, '{}'::text[], 2012, 2021, false, null, null),
-  ('d5', 'D5', array['diesel'], array['P2', 'P3', 'SPA'], null, '{}'::text[], 2001, 2021, true, '[{"modelIds":["xc60"],"yearStart":2015,"yearEnd":2020},{"modelIds":["xc90"],"yearStart":2018,"yearEnd":2020}]'::jsonb, null),
+  ('d5', 'D5', array['diesel'], array['P2', 'P3', 'SPA'], null, '{}'::text[], 2001, 2021, true, '[{"modelIds":["xc60"],"yearStart":2015,"yearEnd":2020},{"modelIds":["xc90"],"yearStart":2017,"yearEnd":2020}]'::jsonb, null),
   ('b4', 'B4', array['hibrido_leve'], array['CMA', 'SPA'], null, '{}'::text[], 2020, null, false, null, null),
   ('b5', 'B5', array['hibrido_leve'], array['CMA', 'SPA'], null, '{}'::text[], 2020, null, false, null, null),
   ('b6', 'B6', array['hibrido_leve'], array['SPA'], null, '{}'::text[], 2020, null, false, null, null),

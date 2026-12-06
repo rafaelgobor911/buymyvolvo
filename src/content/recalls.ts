@@ -166,12 +166,13 @@ export const RECALLS: RecallCampaign[] = [
     start: "2019-10-28",
     vehicles: [
       {
+        // The notice says model years 2016 to 2017; the owner confirmed the XC90 D5 only from
+        // model year 2017 (built in 2016), so the diesel cars it calls are 2017.
         modelId: "xc90",
-        yearStart: 2016,
+        yearStart: 2017,
         yearEnd: 2017,
-        // The notice says diesel; the taxonomy has the XC90 D5 in Brazil only from 2018 (asked
-        // the owner), so no engine id here.
-        only: "diesel",
+        only: "diesel (D5)",
+        engineIds: ["d5"],
         fuels: ["diesel"],
       },
     ],
@@ -421,7 +422,9 @@ export const RECALLS: RecallCampaign[] = [
     vehicles: [
       { modelId: "c40", yearStart: 2022, yearEnd: 2024 },
       { modelId: "ec40", yearStart: 2024, yearEnd: 2026 },
-      { modelId: "xc40", yearStart: 2021, yearEnd: 2024, ...ELECTRIC },
+      // The electric XC40 started in model year 2022 (owner, 06/12/2026): built from 2021, so the
+      // notice's chassis range starts in 2021.
+      { modelId: "xc40", yearStart: 2022, yearEnd: 2024, ...ELECTRIC },
       { modelId: "ex40", yearStart: 2024, yearEnd: 2026 },
       { modelId: "xc60", yearStart: 2020, yearEnd: 2026, ...PLUGIN_T8 },
       { modelId: "xc90", yearStart: 2020, yearEnd: 2026, ...PLUGIN_T8 },
