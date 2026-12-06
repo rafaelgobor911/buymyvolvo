@@ -26,7 +26,7 @@ Buscador de anúncios de Volvo à venda no Brasil ([buymyvolvo.com.br](https://b
 | 12   | Limpeza da fila com mais de 20 dias         | ✅ no ar em 04/12/2026 |
 | 13a  | Alertas de busca por e-mail                 | ✅ no ar em 05/12/2026 |
 | 13b  | Guias dos modelos (revisados)               | ✅ no ar em 05/12/2026 |
-| 13c  | Recalls da Volvo nos guias                  | 🔍 em revisão          |
+| 13c  | Recalls da Volvo nos guias                  | ✅ no ar em 06/12/2026 |
 
 ## Stack
 
