@@ -39,6 +39,8 @@ describe("recalls of a listed car", () => {
     const plugin = car("xc40", 2023, "t5", "hibrido_plugin")!;
     expect(plugin.items).toEqual([]);
     expect(plugin.otherEngines).toBeGreaterThan(0);
+    // The EX40 2024 is the XC40 2024 the notice 00026 names (owner, 06/12/2026).
+    expect(numbers(car("ex40", 2024, "single-motor", "eletrico"))).toEqual(["00033", "00026"]);
   });
 
   it("always show limits the taxonomy cannot check", () => {

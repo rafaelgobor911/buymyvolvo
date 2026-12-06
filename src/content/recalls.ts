@@ -349,7 +349,11 @@ export const RECALLS: RecallCampaign[] = [
   {
     number: "00026",
     start: null,
-    vehicles: [{ modelId: "xc40", yearStart: 2024, yearEnd: 2024 }],
+    vehicles: [
+      { modelId: "xc40", yearStart: 2024, yearEnd: 2024 },
+      // The notice says XC40 2024; the owner confirmed the EX40 2024 is the same car (06/12/2026).
+      { modelId: "ex40", yearStart: 2024, yearEnd: 2024 },
+    ],
     part: "Pisca traseiro esquerdo",
     problem:
       "Uma falha no software que controla o pisca da lanterna traseira esquerda pode, às vezes, impedir que ele acenda. O painel avisa quando acontece.",
