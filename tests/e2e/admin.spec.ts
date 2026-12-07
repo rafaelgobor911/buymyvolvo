@@ -30,6 +30,40 @@ test.describe("Admin", () => {
     await expect(page.getByRole("link", { name: /^Autorizados \(\d+\)$/ })).toBeVisible();
   });
 
+  test("a fila filtra por modelo e a navegação do anúncio continua no filtro", async ({ page }) => {
+    await signIn(page);
+    await page.goto("/admin/moderacao");
+    const form = page.getByRole("form", { name: "Filtrar a fila" });
+    await form.getByLabel("Modelo").selectOption("xc60");
+    await form.getByRole("button", { name: "Filtrar" }).click();
+    await expect(page).toHaveURL(/\/admin\/moderacao\?modelo=xc60$/);
+    await expect(form.getByLabel("Modelo")).toHaveValue("xc60");
+    // Other tests write to the queue at the same time: check the shape, not the counts.
+    const items = page.getByRole("main").locator("ol > li");
+    await expect(items.first()).toBeVisible();
+    for (const text of await items.allInnerTexts()) expect(text).toMatch(/^Volvo XC60/);
+    await expect(page.getByRole("link", { name: /^A contatar \(\d+\)$/ })).toHaveAttribute(
+      "href",
+      "/admin/moderacao?etapa=contatar&modelo=xc60",
+    );
+
+    // The listing page keeps the filter in previous/next and in the way back to the queue.
+    await page.goto(`/admin/moderacao/${XC60_POLESTAR}?modelo=xc60`);
+    const back = page.getByRole("link", { name: /^Fila \(XC60: \d+\)$/ });
+    await expect(back).toHaveAttribute("href", /^\/admin\/moderacao\?modelo=xc60/);
+    const nav = page.getByRole("navigation", { name: "Navegar na fila" });
+    await expect(nav.getByText(/^\d+ de \d+$/)).toBeVisible();
+    for (const href of await nav
+      .getByRole("link")
+      .evaluateAll((links) => links.map((a) => a.getAttribute("href")))) {
+      expect(href).toMatch(/\?modelo=xc60$/);
+    }
+
+    // A listing outside the filter says so.
+    await page.goto(`/admin/moderacao/${XC60_POLESTAR}?modelo=xc40`);
+    await expect(page.getByText(/não está no filtro da fila \(XC40\)/)).toBeVisible();
+  });
+
   test("moderação mostra o post e o motivo; rejeitar pede o motivo", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "Writes run once, on desktop.");
     await signIn(page);
@@ -54,11 +88,12 @@ test.describe("Admin", () => {
   }, info) => {
     test.skip(info.project.name !== "desktop", "Writes run once, on desktop.");
     await signIn(page);
-    await page.goto(`/admin/moderacao/${XC40_TWIN}`, { waitUntil: "networkidle" });
+    // Opened from the queue filtered by model: the next listing stays in the filter.
+    await page.goto(`/admin/moderacao/${XC40_TWIN}?modelo=xc40`, { waitUntil: "networkidle" });
     const price = page.getByLabel("Preço (R$)");
     await price.fill("172.000");
     await price.press("Control+Enter");
-    await expect(page).toHaveURL(/ok=aprovado/);
+    await expect(page).toHaveURL(/\?modelo=xc40&ok=aprovado$/);
 
     const short = await page.request.get("/a/d64", { maxRedirects: 0 });
     const location = short.headers()["location"]!;

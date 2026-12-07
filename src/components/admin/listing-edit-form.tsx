@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { IDLE } from "@/lib/admin/form-state";
 import type { ListingPatch } from "@/lib/admin/listing-form";
+import type { QueueContext } from "@/lib/admin/queue";
 
-import { Field, FormMessage, type Option, textareaClass } from "./form-bits";
+import { Field, FormMessage, type Option, QueueFields, textareaClass } from "./form-bits";
 
 export interface ListingFormOptions {
   models: Option[];
@@ -33,12 +34,15 @@ export function ListingEditForm({
   values,
   options,
   from,
+  queue,
   canApprove,
   approveHint,
 }: {
   values: ListingPatch & { id: string };
   options: ListingFormOptions;
   from: "moderacao" | "anuncios";
+  /** In the moderation queue: the filter and the next listing (opened after approving). */
+  queue?: QueueContext;
   canApprove: boolean;
   /** Why the listing cannot be approved yet (shown instead of the button). */
   approveHint?: string;
@@ -81,6 +85,7 @@ export function ListingEditForm({
     <form onSubmit={onSubmit} className="flex flex-col gap-5" aria-busy={pending}>
       <input type="hidden" name="id" value={values.id} />
       <input type="hidden" name="from" value={from} />
+      <QueueFields queue={queue} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Field

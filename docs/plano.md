@@ -514,3 +514,11 @@ Pedido do dono do produto (05/12/2026): uma base de recalls por modelo. Os dados
 - **Datas suspeitas nos PDFs:** o 00023 tem fabricação depois do início do atendimento e o 00030 repete a data de fabricação do XC90 do 00025; nos dois, valem os anos-modelo do título e do chassi.
 - **Aviso de recall na página do anúncio (pedido do dono do produto, no ar em 06/12/2026):** seção "Recalls do <modelo> <ano>" nos anúncios no ar, com as campanhas do mesmo modelo e ano-modelo (motor e combustível tiram as que não são deste carro), cada uma abrindo com defeito, reparo e o que fazer até lá; o pedido do chassi na conversa e a consulta na página da Volvo; e o link para o guia. Sem migration.
 - **Resolvido pelo dono do produto (06/12/2026):** o 00026 (pisca traseiro esquerdo) convoca o "XC40 2024" sem citar o EX40; o EX40 2024 é o mesmo carro, então entrou na campanha (guia e anúncio).
+
+### Fila da moderação com páginas e filtro por modelo (pedido do dono do produto, 07/12/2026)
+
+A tela de Moderação mostrava só os 100 primeiros da fila (havia 295 esperando), e o anterior/próximo da página do anúncio parava no 100º.
+
+- **Páginas:** 50 por página, com links numerados (Anterior, 1 2 3…, Próxima) e "51–100 de 295 anúncios".
+- **Filtro por modelo:** lista com os modelos que estão na fila e quantos anúncios cada um tem; combina com as abas das etapas (A contatar, Convite enviado, Autorizados), que passam a contar dentro do modelo escolhido. O título continua com o total da fila.
+- **Página do anúncio:** anterior/próximo (e os atalhos J/K), "3 de 15" e a volta à fila respeitam o filtro; depois de aprovar, rejeitar ou registrar a recusa, abre o próximo do mesmo filtro, na ordem que o moderador via. Sem migration.

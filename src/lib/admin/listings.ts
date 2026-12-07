@@ -13,6 +13,7 @@ import { getEngine, getModel, getTrim } from "@/lib/taxonomy";
 
 import { blockListingContacts } from "./blocklist";
 import { type ListingPatch, publishable } from "./listing-form";
+import { QUEUE_PAGE_SIZE, type QueueFilter } from "./queue";
 import type { ManualChannel } from "./manual-channels";
 
 type Sql = postgres.Sql;
@@ -299,28 +300,63 @@ const ROW_SELECT = (sql: Sql | Tx) => sql`
   left join public.vehicle_trims t on t.id = l.trim_id`;
 
 /**
- * Listings waiting for a moderator, oldest first; optionally only one step of
- * the conversation with the seller. Authorized ones (ready to publish) first.
+ * The moderation queue in its order, with the filter: pending listings, the ones the seller
+ * already authorized (ready to publish) first, then oldest first. `pos` is the 1-based place.
  */
+const QUEUE = (sql: Sql, filter: QueueFilter) => sql`
+  select l.id, l.model_id, coalesce(o.status, 'to_contact') as outreach,
+    row_number() over (
+      order by (coalesce(o.status, 'to_contact') = 'authorized') desc, l.created_at, l.id
+    ) as pos
+  from public.listings l
+  left join public.listing_outreach o on o.listing_id = l.id
+  where l.status = 'pending_review'
+    ${filter.outreach ? sql`and coalesce(o.status, 'to_contact') = ${filter.outreach}` : sql``}
+    ${filter.modelId ? sql`and l.model_id = ${filter.modelId}` : sql``}`;
+
+/** Listings waiting for a moderator, in the queue's order (a slice of it). */
 export async function moderationQueue(
   sql: Sql,
-  options: { limit?: number; outreach?: OutreachStatus | null } = {},
+  options: {
+    limit?: number;
+    offset?: number;
+    outreach?: OutreachStatus | null;
+    modelId?: string | null;
+  } = {},
 ): Promise<AdminListingRow[]> {
+  const filter = { outreach: options.outreach ?? null, modelId: options.modelId ?? null };
   const rows = await sql<RowWithNames[]>`
-    select * from (${ROW_SELECT(sql)} where l.status = 'pending_review') q
-    ${options.outreach ? sql`where q.outreach = ${options.outreach}` : sql``}
-    order by (q.outreach = 'authorized') desc, q.created_at, q.id
-    limit ${options.limit ?? 100}`;
+    with q as (${QUEUE(sql, filter)})
+    ${ROW_SELECT(sql)} join q on q.id = l.id
+    order by q.pos
+    limit ${options.limit ?? QUEUE_PAGE_SIZE} offset ${options.offset ?? 0}`;
   return rows.map(toRow);
 }
 
+/** One page of the queue, with the total and the number of pages (page clamped to them). */
+export async function moderationPage(
+  sql: Sql,
+  filter: QueueFilter,
+  page: number,
+): Promise<{ items: AdminListingRow[]; total: number; page: number; pages: number }> {
+  const [{ total }] = await sql<{ total: number }[]>`
+    select count(*)::int as total from (${QUEUE(sql, filter)}) q`;
+  const pages = Math.max(1, Math.ceil(total / QUEUE_PAGE_SIZE));
+  const current = Math.min(Math.max(1, page), pages);
+  const items = total
+    ? await moderationQueue(sql, { ...filter, offset: (current - 1) * QUEUE_PAGE_SIZE })
+    : [];
+  return { items, total, page: current, pages };
+}
+
 /** How many listings in moderation are at each step of the seller authorization. */
-export async function moderationCounts(sql: Sql): Promise<Record<OutreachStatus, number>> {
+export async function moderationCounts(
+  sql: Sql,
+  filter: Pick<QueueFilter, "modelId"> = { modelId: null },
+): Promise<Record<OutreachStatus, number>> {
   const rows = await sql<{ outreach: OutreachStatus; n: number }[]>`
-    select coalesce(o.status, 'to_contact') as outreach, count(*)::int as n
-    from public.listings l
-    left join public.listing_outreach o on o.listing_id = l.id
-    where l.status = 'pending_review'
+    select q.outreach, count(*)::int as n
+    from (${QUEUE(sql, { outreach: null, modelId: filter.modelId })}) q
     group by 1`;
   const counts: Record<OutreachStatus, number> = {
     to_contact: 0,
@@ -332,13 +368,64 @@ export async function moderationCounts(sql: Sql): Promise<Record<OutreachStatus,
   return counts;
 }
 
-/** The next listing in the queue after a decision (oldest first, skipping `exceptId`). */
-export async function nextInQueue(sql: Sql, exceptId: string): Promise<string | null> {
+/** The models in the queue (at one step, or all), with how many listings each, by name. */
+export async function moderationModels(
+  sql: Sql,
+  filter: Pick<QueueFilter, "outreach"> = { outreach: null },
+): Promise<{ id: string; name: string; count: number }[]> {
+  const rows = await sql<{ id: string; name: string; count: number }[]>`
+    select m.id, m.name, count(*)::int as count
+    from (${QUEUE(sql, { outreach: filter.outreach, modelId: null })}) q
+    join public.vehicle_models m on m.id = q.model_id
+    group by m.id, m.name`;
+  return rows.sort((a, b) => a.name.localeCompare(b.name, "pt-BR", { numeric: true }));
+}
+
+/**
+ * Where a listing sits in the (filtered) queue: its place, the total and its neighbors. Out of
+ * the queue (decided, or outside the filter), no place and "next" is the first one.
+ */
+export async function queueNeighbors(
+  sql: Sql,
+  id: string,
+  filter: QueueFilter,
+): Promise<{
+  total: number;
+  position: number | null;
+  prevId: string | null;
+  nextId: string | null;
+}> {
+  const [row] = await sql<
+    { total: number; position: string | null; prev_id: string | null; next_id: string | null }[]
+  >`
+    with q as (${QUEUE(sql, filter)}),
+      me as (select pos from q where id::text = ${id})
+    select (select count(*)::int from q) as total,
+      (select pos from me) as position,
+      (select id from q where pos = (select pos from me) - 1) as prev_id,
+      (select id from q where pos = coalesce((select pos from me) + 1, 1)) as next_id`;
+  return {
+    total: row?.total ?? 0,
+    position: row?.position == null ? null : Number(row.position),
+    prevId: row?.prev_id ?? null,
+    nextId: row?.next_id ?? null,
+  };
+}
+
+/**
+ * The listing to open after a decision: `preferId` (the one after it on the page the moderator
+ * was on) while it is still in the filtered queue, else the first one; never `exceptId`.
+ */
+export async function nextInQueue(
+  sql: Sql,
+  exceptId: string,
+  filter: QueueFilter = { outreach: null, modelId: null },
+  preferId: string | null = null,
+): Promise<string | null> {
   const [row] = await sql<{ id: string }[]>`
-    select l.id from public.listings l
-    left join public.listing_outreach o on o.listing_id = l.id
-    where l.status = 'pending_review' and l.id <> ${exceptId}
-    order by (o.status = 'authorized') desc nulls last, l.created_at, l.id limit 1`;
+    with q as (${QUEUE(sql, filter)})
+    select id from q where id::text <> ${exceptId}
+    order by (id::text = ${preferId ?? ""}) desc, pos limit 1`;
   return row?.id ?? null;
 }
 

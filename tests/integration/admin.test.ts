@@ -7,13 +7,17 @@ import {
   getAdminListing,
   listingHistory,
   moderationCounts,
+  moderationModels,
+  moderationPage,
   moderationQueue,
   NEEDS_AUTHORIZATION,
   nextInQueue,
+  queueNeighbors,
   saveListing,
   searchAdminListings,
   setListingStatus,
 } from "@/lib/admin/listings";
+import { NO_FILTER, QUEUE_PAGE_SIZE, type QueueFilter } from "@/lib/admin/queue";
 import { readSettings, saveSettings } from "@/lib/admin/settings";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -24,6 +28,7 @@ describe.skipIf(!url)("admin (database)", () => {
   let sourceId: string;
   let pendingId: string;
   let otherPendingId: string;
+  let thirdPendingId: string;
   let activeId: string;
 
   beforeAll(async () => {
@@ -44,6 +49,7 @@ describe.skipIf(!url)("admin (database)", () => {
     // Older than anything in the seed, so they lead the queue.
     pendingId = await listing("adm001", "pending_review", "400 days");
     otherPendingId = await listing("adm002", "pending_review", "399 days");
+    thirdPendingId = await listing("adm004", "pending_review", "398 days");
     activeId = await listing("adm003", "active", "1 day");
     const [{ id: postId }] = await sql<{ id: string }[]>`
       insert into raw_posts (ig_media_id, source_id, permalink, caption, processing_status, extraction_json)
@@ -55,7 +61,7 @@ describe.skipIf(!url)("admin (database)", () => {
   });
 
   afterAll(async () => {
-    const ids = [pendingId, otherPendingId, activeId];
+    const ids = [pendingId, otherPendingId, thirdPendingId, activeId];
     await sql`delete from listings where id = any(${ids})`;
     await sql`delete from raw_posts where source_id = ${sourceId}`;
     await sql`delete from sources where id = ${sourceId}`;
@@ -85,6 +91,62 @@ describe.skipIf(!url)("admin (database)", () => {
       issues: [{ code: "year_invalid", message: "Ano incoerente." }],
     });
     expect(await getAdminListing(sql, "not-a-uuid")).toBeNull();
+  });
+
+  it("pages the queue, filters it by model and keeps previous/next within the filter", async () => {
+    const filter: QueueFilter = { outreach: "to_contact", modelId: "xc40" };
+    const [second] = await moderationQueue(sql, { ...filter, limit: 1, offset: 1 });
+    expect(second?.id).toBe(otherPendingId);
+
+    const first = await moderationPage(sql, filter, 1);
+    expect(first.items.slice(0, 3).map((q) => q.id)).toEqual([
+      pendingId,
+      otherPendingId,
+      thirdPendingId,
+    ]);
+    expect(first.items.every((q) => q.title.startsWith("XC40"))).toBe(true);
+    expect(first.items.length).toBe(Math.min(first.total, QUEUE_PAGE_SIZE));
+    const counts = await moderationCounts(sql, { modelId: "xc40" });
+    expect(first.total).toBe(counts.to_contact);
+    // A page past the end shows the last one.
+    const past = await moderationPage(sql, filter, 999);
+    expect(past.page).toBe(past.pages);
+
+    // The models in the queue, by name, with the count at the step.
+    const models = await moderationModels(sql, { outreach: "to_contact" });
+    expect(models.find((m) => m.id === "xc40")?.count).toBe(counts.to_contact);
+    const names = models.map((m) => m.name);
+    expect(names).toEqual(
+      [...names].sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true })),
+    );
+    const all = await moderationModels(sql);
+    expect(all.reduce((n, m) => n + m.count, 0)).toBe(
+      Object.values(await moderationCounts(sql)).reduce((a, b) => a + b, 0),
+    );
+
+    // Previous/next stay in the filter; outside it, no place and "next" is its first listing.
+    expect(await queueNeighbors(sql, otherPendingId, filter)).toEqual({
+      total: first.total,
+      position: 2,
+      prevId: pendingId,
+      nextId: thirdPendingId,
+    });
+    expect(await queueNeighbors(sql, pendingId, filter)).toMatchObject({
+      position: 1,
+      prevId: null,
+    });
+    const xc90: QueueFilter = { outreach: null, modelId: "xc90" };
+    const outside = await queueNeighbors(sql, pendingId, xc90);
+    expect(outside.position).toBeNull();
+    expect(outside.nextId).toBe(await nextInQueue(sql, "", xc90));
+    expect(await queueNeighbors(sql, activeId, NO_FILTER)).toMatchObject({ position: null });
+
+    // After a decision: the listing after it on the moderator's page, else the filter's first.
+    expect(await nextInQueue(sql, pendingId, filter, thirdPendingId)).toBe(thirdPendingId);
+    expect(await nextInQueue(sql, pendingId, filter, activeId)).toBe(otherPendingId);
+    expect(await nextInQueue(sql, pendingId, { outreach: "authorized", modelId: "xc40" })).not.toBe(
+      pendingId,
+    );
   });
 
   it("approving saves the fixes, rebuilds the slug, publishes and records everything", async () => {

@@ -13,7 +13,14 @@ import { ListingPhotosPanel } from "@/components/admin/listing-photos-panel";
 import { moderationReasons, PostPanel } from "@/components/admin/post-panel";
 import { requireAdmin } from "@/lib/admin/auth";
 import { formValues, listingFormOptions } from "@/lib/admin/form-options";
-import { getAdminListing, moderationQueue, REJECT_REASONS } from "@/lib/admin/listings";
+import { getAdminListing, queueNeighbors, REJECT_REASONS } from "@/lib/admin/listings";
+import {
+  parseQueueFilter,
+  QUEUE_PAGE_SIZE,
+  queueFilterLabel,
+  queueQuery,
+  withQuery,
+} from "@/lib/admin/queue";
 import { readSettings } from "@/lib/admin/settings";
 import { db } from "@/lib/db/client";
 import { getModel } from "@/lib/taxonomy";
@@ -46,49 +53,64 @@ async function ItemView({
 }) {
   await connection();
   await requireAdmin();
-  const [{ id }, { ok }] = await Promise.all([params, searchParams]);
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const { ok } = query;
+  const filter = parseQueueFilter(query);
+  const filterLabel = queueFilterLabel(filter);
   const sql = db();
   const listing = await getAdminListing(sql, id);
   if (!listing) notFound();
-  const [queue, settings] = await Promise.all([moderationQueue(sql), readSettings(sql)]);
-  const index = queue.findIndex((q) => q.id === id);
-  const prev = index > 0 ? queue[index - 1]! : null;
-  const next = index >= 0 ? (queue[index + 1] ?? null) : (queue[0] ?? null);
+  const [queue, settings] = await Promise.all([
+    queueNeighbors(sql, listing.id, filter),
+    readSettings(sql),
+  ]);
+  // Previous/next, the shortcuts and the next listing after a decision stay in the filter.
+  const filterQuery = queueQuery(filter);
+  const itemHref = (itemId: string) => withQuery(`/admin/moderacao/${itemId}`, filterQuery);
+  const prevHref = queue.prevId ? itemHref(queue.prevId) : null;
+  const nextHref = queue.nextId ? itemHref(queue.nextId) : null;
+  const queueHref = withQuery(
+    "/admin/moderacao",
+    queueQuery(filter, {
+      pagina:
+        queue.position && queue.position > QUEUE_PAGE_SIZE
+          ? String(Math.ceil(queue.position / QUEUE_PAGE_SIZE))
+          : "",
+    }),
+  );
+  const context = { query: filterQuery, nextId: queue.nextId };
   const inQueue = listing.status === "pending_review";
   const reasons = moderationReasons(listing, Number(settings.publish_confidence_threshold));
   const title = `Volvo ${getModel(listing.modelId)?.name ?? listing.modelId} ${listing.yearModel ?? ""}`;
 
   return (
     <div className="flex flex-col gap-5">
-      <ModerationShortcuts
-        prevHref={prev ? `/admin/moderacao/${prev.id}` : null}
-        nextHref={next ? `/admin/moderacao/${next.id}` : null}
-      />
+      <ModerationShortcuts prevHref={prevHref} nextHref={nextHref} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/admin/moderacao"
+          href={queueHref}
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="size-4" aria-hidden />
-          Fila ({queue.length})
+          Fila ({filterLabel ? `${filterLabel}: ${queue.total}` : queue.total})
         </Link>
         <nav aria-label="Navegar na fila" className="flex items-center gap-1 text-sm">
-          {prev ? (
+          {prevHref ? (
             <Link
-              href={`/admin/moderacao/${prev.id}`}
+              href={prevHref}
               className="inline-flex items-center rounded-lg px-2 py-1 hover:bg-muted"
             >
               <ChevronLeft className="size-4" aria-hidden /> Anterior (K)
             </Link>
           ) : null}
-          {index >= 0 && (
+          {queue.position !== null && (
             <span className="px-2 text-muted-foreground">
-              {index + 1} de {queue.length}
+              {queue.position} de {queue.total}
             </span>
           )}
-          {next ? (
+          {nextHref ? (
             <Link
-              href={`/admin/moderacao/${next.id}`}
+              href={nextHref}
               className="inline-flex items-center rounded-lg px-2 py-1 hover:bg-muted"
             >
               Próximo (J) <ChevronRight className="size-4" aria-hidden />
@@ -124,10 +146,22 @@ async function ItemView({
           </Link>
         </p>
       )}
+      {inQueue && filterLabel && queue.position === null && (
+        <p className="rounded-lg bg-secondary px-3 py-2 text-sm">
+          Este anúncio não está no filtro da fila ({filterLabel}). Próximo abre o primeiro do
+          filtro.{" "}
+          <Link
+            href={`/admin/moderacao/${listing.id}`}
+            className="font-medium text-primary hover:underline"
+          >
+            Ver na fila inteira
+          </Link>
+        </p>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col gap-4">
-          <AuthorizationSection listing={listing} from="moderacao" />
+          <AuthorizationSection listing={listing} from="moderacao" queue={context} />
           {reasons.length > 0 && (
             <section
               aria-labelledby="motivos"
@@ -160,7 +194,12 @@ async function ItemView({
               <p className="text-sm text-muted-foreground">
                 Some do site. Se o carro for postado de novo, volta para a fila.
               </p>
-              <RejectForm id={listing.id} from="moderacao" reasons={REJECT_REASONS} />
+              <RejectForm
+                id={listing.id}
+                from="moderacao"
+                queue={context}
+                reasons={REJECT_REASONS}
+              />
             </section>
           )}
         </div>
@@ -174,6 +213,7 @@ async function ItemView({
             values={formValues(listing)}
             options={listingFormOptions(listing)}
             from="moderacao"
+            queue={context}
             canApprove={inQueue && !!listing.authorizedAt}
             approveHint={
               inQueue && !listing.authorizedAt

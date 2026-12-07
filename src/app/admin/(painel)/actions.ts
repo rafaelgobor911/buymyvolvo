@@ -19,6 +19,7 @@ import {
   saveListing,
   setListingStatus,
 } from "@/lib/admin/listings";
+import { parseQueueFilter, queueQuery, withQuery } from "@/lib/admin/queue";
 import { parseSettingsForm, readSettings, saveSettings, SETTINGS } from "@/lib/admin/settings";
 import { createInvite, recordDecline } from "@/lib/authorization/data";
 import { db } from "@/lib/db/client";
@@ -30,10 +31,16 @@ const str = (form: FormData, key: string) => {
   return typeof value === "string" ? value : "";
 };
 
-/** After a decision in the moderation queue, open the next listing. */
-async function goToNext(id: string, ok: string): Promise<never> {
-  const next = await nextInQueue(db(), id);
-  redirect(next ? `/admin/moderacao/${next}?ok=${ok}` : `/admin/moderacao?ok=${ok}`);
+/**
+ * After a decision in the moderation queue, open the next listing: the one after it on the page
+ * the moderator was on (`queue_next`) while still in the queue, else the first one, always
+ * within the queue's filter (`queue`, the query string of the listing page).
+ */
+async function goToNext(id: string, ok: string, form: FormData): Promise<never> {
+  const filter = parseQueueFilter(new URLSearchParams(str(form, "queue")));
+  const next = await nextInQueue(db(), id, filter, str(form, "queue_next") || null);
+  const query = queueQuery(filter, { ok });
+  redirect(withQuery(next ? `/admin/moderacao/${next}` : "/admin/moderacao", query));
 }
 
 export async function saveListingAction(_prev: FormState, form: FormData): Promise<FormState> {
@@ -56,7 +63,7 @@ export async function saveListingAction(_prev: FormState, form: FormData): Promi
     approve,
   });
   if (!result.ok) return { status: "error", message: result.error, warnings: parsed.warnings };
-  if (approve && str(form, "from") === "moderacao") await goToNext(id, "aprovado");
+  if (approve && str(form, "from") === "moderacao") await goToNext(id, "aprovado", form);
   refresh();
   return {
     status: "saved",
@@ -76,7 +83,7 @@ export async function rejectListingAction(_prev: FormState, form: FormData): Pro
     note,
   });
   if (!result.ok) return { status: "error", message: result.error };
-  if (str(form, "from") === "moderacao") await goToNext(id, "rejeitado");
+  if (str(form, "from") === "moderacao") await goToNext(id, "rejeitado", form);
   refresh();
   return { status: "saved", message: "Anúncio rejeitado." };
 }
@@ -141,7 +148,7 @@ export async function recordDeclineAction(_prev: FormState, form: FormData): Pro
     now: new Date(),
   });
   if (!result.ok) return { status: "error", message: result.error };
-  if (str(form, "from") === "moderacao") await goToNext(id, "recusado");
+  if (str(form, "from") === "moderacao") await goToNext(id, "recusado", form);
   refresh();
   return { status: "saved", message: "Recusa registrada. O anúncio foi rejeitado." };
 }

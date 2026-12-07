@@ -2,6 +2,7 @@ import "server-only";
 
 import { formatDateTime } from "@/components/admin/bits";
 import type { AdminListing } from "@/lib/admin/listings";
+import type { QueueContext } from "@/lib/admin/queue";
 import { readSettings } from "@/lib/admin/settings";
 import { commissionCents, getOutreach, invitePath } from "@/lib/authorization/data";
 import { inviteExpired, inviteExpiresAt } from "@/lib/authorization/invite";
@@ -23,9 +24,11 @@ import { AuthorizationPanel } from "./authorization-panel";
 export async function AuthorizationSection({
   listing,
   from,
+  queue,
 }: {
   listing: AdminListing;
   from: "moderacao" | "anuncios";
+  queue?: QueueContext;
 }) {
   const sql = db();
   const [outreach, settings, commission] = await Promise.all([
@@ -75,6 +78,7 @@ export async function AuthorizationSection({
     <AuthorizationPanel
       listingId={listing.id}
       from={from}
+      queue={queue}
       status={outreach.status}
       inModeration={listing.status === "pending_review"}
       commission={formatCommission(commission)}

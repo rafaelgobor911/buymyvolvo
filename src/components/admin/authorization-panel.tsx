@@ -7,13 +7,16 @@ import { createInviteAction, recordDeclineAction } from "@/app/admin/(painel)/ac
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { IDLE } from "@/lib/admin/form-state";
+import type { QueueContext } from "@/lib/admin/queue";
 import type { OutreachStatus } from "@/lib/authorization/data";
 
-import { Field, FormMessage } from "./form-bits";
+import { Field, FormMessage, QueueFields } from "./form-bits";
 
 export interface AuthorizationPanelProps {
   listingId: string;
   from: "moderacao" | "anuncios";
+  /** In the moderation queue: the filter and the next listing (opened after a decline). */
+  queue?: QueueContext;
   status: OutreachStatus;
   /** Listing still in moderation: invites and declines are possible. */
   inModeration: boolean;
@@ -95,7 +98,15 @@ function InviteForm({ listingId, renew }: { listingId: string; renew: boolean })
   );
 }
 
-function DeclineForm({ listingId, from }: { listingId: string; from: string }) {
+function DeclineForm({
+  listingId,
+  from,
+  queue,
+}: {
+  listingId: string;
+  from: string;
+  queue?: QueueContext;
+}) {
   const [state, formAction, pending] = useActionState(recordDeclineAction, IDLE);
   const [open, setOpen] = useState(false);
   if (!open) {
@@ -114,6 +125,7 @@ function DeclineForm({ listingId, from }: { listingId: string; from: string }) {
     <form onSubmit={submitInTransition(formAction)} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={listingId} />
       <input type="hidden" name="from" value={from} />
+      <QueueFields queue={queue} />
       <Field id="a-motivo" label="O que o vendedor disse (opcional)">
         <Input id="a-motivo" name="motivo" maxLength={300} />
       </Field>
@@ -281,7 +293,7 @@ export function AuthorizationPanel(props: AuthorizationPanelProps) {
       )}
 
       {props.inModeration && status !== "authorized" && status !== "declined" && (
-        <DeclineForm listingId={props.listingId} from={props.from} />
+        <DeclineForm listingId={props.listingId} from={props.from} queue={props.queue} />
       )}
     </section>
   );

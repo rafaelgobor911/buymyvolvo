@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { IDLE } from "@/lib/admin/form-state";
+import type { QueueContext } from "@/lib/admin/queue";
 
-import { Field, FormMessage, type Option } from "./form-bits";
+import { Field, FormMessage, type Option, QueueFields } from "./form-bits";
 
 const submitInTransition =
   (action: (data: FormData) => void) => (event: React.FormEvent<HTMLFormElement>) => {
@@ -21,10 +22,12 @@ const submitInTransition =
 export function RejectForm({
   id,
   from,
+  queue,
   reasons,
 }: {
   id: string;
   from: "moderacao" | "anuncios";
+  queue?: QueueContext;
   reasons: readonly string[];
 }) {
   const [state, formAction, pending] = useActionState(rejectListingAction, IDLE);
@@ -32,6 +35,7 @@ export function RejectForm({
     <form onSubmit={submitInTransition(formAction)} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="from" value={from} />
+      <QueueFields queue={queue} />
       <Field id="r-motivo" label="Motivo da rejeição">
         <NativeSelect
           id="r-motivo"

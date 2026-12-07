@@ -2,6 +2,7 @@ import { CircleAlert, CircleCheck, TriangleAlert } from "lucide-react";
 import { cloneElement, isValidElement } from "react";
 
 import type { FormState } from "@/lib/admin/form-state";
+import type { QueueContext } from "@/lib/admin/queue";
 import { cn } from "@/lib/utils";
 
 export interface Option {
@@ -91,3 +92,14 @@ export function FormMessage({ state }: { state: FormState }) {
 
 export const textareaClass =
   "w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm dark:bg-input/30";
+
+/** Hidden fields with the moderation queue's filter and the next listing (see `goToNext`). */
+export function QueueFields({ queue }: { queue?: QueueContext }) {
+  if (!queue) return null;
+  return (
+    <>
+      <input type="hidden" name="queue" value={queue.query} />
+      <input type="hidden" name="queue_next" value={queue.nextId ?? ""} />
+    </>
+  );
+}
