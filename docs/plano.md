@@ -545,7 +545,7 @@ Pedido do dono do produto (11/12/2026): voltar ao modelo de agregador ("vamos co
 
 - Exemplos dos anúncios de fora do Brasil que passaram (códigos), para conferir a nova checagem.
 - Revisão jurídica: divulgação de anúncio de terceiro com incorporação do Instagram (sem cópia) e o crédito à loja.
-- A incorporação depende do Instagram: post apagado ou conta privada mostra o quadro do Instagram; o card da busca continua com a placa.
+- A incorporação depende do Instagram: post apagado ou conta privada mostra o quadro do Instagram. (Desde a 14b.1, a busca também mostra os posts.)
 
 ### 14a.1 Home com os posts do Instagram (pedido do dono do produto, 12/12/2026)
 
@@ -566,8 +566,13 @@ Pedido do dono do produto (11/12/2026): voltar ao modelo de agregador ("vamos co
 - **Números:** perguntados, responderam, venderam pelo site, para outra pessoa, à venda e sem resposta (90 dias, por anúncio); no Início do admin, "Para perguntar se vendeu", "Vendas pelo site em 30 dias" e o alerta.
 - **Monograma BMV** (pedido junto): ícone do site em branco sobre preto, letras condensadas desenhadas à mão (`src/app/icon.svg`); `npm run icons` gera o `favicon.ico` (16, 32 e 48 px) e o `apple-icon.png` (180 px). Substitui o ícone padrão do Next.
 
+### 14b.1 Busca com os posts (pedido do dono do produto, 12/12/2026)
+
+"Quando eu pesquiso por um modelo, na página que me traz os resultados de busca ainda não estamos mostrando os posts em miniatura do instagram." Os cards de `/busca`, das páginas de modelo, dos guias e do "veja também" mostram o post inteiro reduzido, como na home. A partir de 640px, quando algum card da grade tem post, todos usam a moldura 4:5; no celular (uma coluna), foto e placa continuam baixas e só o post fica alto. Cada post carrega quando chega perto da tela. A Política de Privacidade (rascunho) diz que essas páginas também mostram os posts.
+
+**No ar em 12/12/2026:** migration `20261212120000_lead_followups.sql` aplicada em produção com o OK do dono do produto (workflow "Banco: migrations"; nenhuma pendente depois), merge feito (main em `daee543`) e deploy da Vercel concluído. Conferido no ar: busca, página de modelo e guia com os posts nos cards (no computador e no celular, sem erros), o monograma no `favicon.ico` e no `icon.svg`, e o dono do produto abriu o Acompanhamento no admin.
+
 **Pendências e perguntas da 14b:**
 
-- Aplicar a migration em produção (workflow "Banco: migrations") antes do merge.
 - Corrigir uma resposta já salva ainda não tem botão: muda-se o status do anúncio em Anúncios.
 - O WhatsApp abre no aparelho de quem está no admin (o número pessoal ou o da empresa, o que estiver ali); não há envio automático.
