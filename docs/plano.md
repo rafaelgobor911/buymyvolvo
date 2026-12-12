@@ -527,7 +527,10 @@ A tela de Moderação mostrava só os 100 primeiros da fila (havia 295 esperando
 
 Pedido do dono do produto (11/12/2026): voltar ao modelo de agregador ("vamos começar simples mas vamos começar"). Os anúncios entram no site sem esperar a autorização do vendedor; o comprador fala direto com o vendedor, com uma mensagem dizendo que viu o carro no Buy My Volvo; o Buy My Volvo acompanha os contatos com as lojas para saber se a venda saiu; a cobrança (por anúncio ou por venda) vem depois. Decisões dele: anúncios entram sozinhos, conferindo se são do Brasil ("notei que passaram alguns que não são do Brasil no filtro anterior"); fotos do post no site, deixando claro que é anúncio de terceiro (escolheu a **incorporação oficial do Instagram**); publicar a fila de 295; acompanhamento 3 dias depois do contato; manter o formulário "Anuncie", gratuito e com CPF, para medir a procura. Duas etapas: 14a (contato direto) e 14b (acompanhamento).
 
-### 14a (em revisão)
+### 14a (aprovada e no ar em 12/12/2026)
+
+**No ar em 12/12/2026:** migration `20261211120000_direct_contact.sql` aplicada pelo workflow "Banco: migrations" (antes do merge: o código anterior convive com ela), merge na `main` e deploy da Vercel. O `publish-queue` rodou com o OK do dono do produto, primeiro em ensaio e depois de verdade: 307 na fila, **266 publicados**, 41 na moderação (26 sem os campos mínimos, 10 com resumo que repete a legenda, 7 que podem não ser do Brasil: `mrlu0g`, `sqc1kq`, `opcfx7`, `w50c2h`, `7tyi9b`, `ehb5jo`, `jippoc`, e 2 repasses com sinal; um anúncio pode ter mais de um motivo). O sitemap passou a ter os 266 e a página do anúncio mostra a incorporação do post, o crédito e o aviso de terceiro.
+
 
 - **Banco** (`20261211120000_direct_contact.sql`): sai a exigência de `authorized_at` para `active`; a política pública volta a `status in ('active','sold','expired')`; a checagem da comissão em `listing_outreach` vira "autorizado tem termos"; a mensagem padrão do comprador volta a "Olá! Vi seu Volvo…" (só se ainda for a padrão da 8a). Nenhum anúncio muda de status na migration.
 - **Pipeline:** publica sozinho com `canPublish` (confiança, campos mínimos, nenhum problema que bloqueia) e `brazilMarket` (`extraction/market.ts`: sinais fortes e fracos de Brasil e de fora, com nota para a moderação). O pré-filtro das hashtags usa a mesma checagem.
