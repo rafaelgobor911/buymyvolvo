@@ -8,6 +8,7 @@ const valid = {
   whatsapp_message_template: DEFAULT_MESSAGE_TEMPLATE,
   publish_confidence_threshold: "0,85",
   lead_dedupe_hours: "24",
+  lead_followup_after_days: "3",
   hashtag_stale_after_days: "14",
   hashtag_expire_after_days: "30",
   queue_max_age_days: "20",
@@ -43,6 +44,7 @@ describe("parseSettingsForm", () => {
       publish_confidence_threshold: "1.5",
       hashtag_budget_max: "31",
       lead_dedupe_hours: "2.5",
+      lead_followup_after_days: "0",
       hashtag_stale_after_days: "20",
       hashtag_expire_after_days: "10",
     });
@@ -53,6 +55,7 @@ describe("parseSettingsForm", () => {
         "hashtag_budget_max",
         "hashtag_expire_after_days",
         "lead_dedupe_hours",
+        "lead_followup_after_days",
         "publish_confidence_threshold",
       ].sort(),
     );

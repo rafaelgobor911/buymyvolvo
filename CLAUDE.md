@@ -44,6 +44,7 @@ A especificação completa está em `docs/PROMPT.md`. O plano revisado e as deci
 | `npm run job -- <job\|all>` | Jobs de coleta e manutenção (`--dry-run`, `--fixtures`, `--force`, `--only=@loja`, `--limit=N`)            |
 | `npm run sources -- <cmd>`  | Contas e hashtags monitoradas: `list`, `add @loja`, `add-hashtag tag`, `pause`, `resume`, `add-fixtures`   |
 | `npm run leads`             | Leads recentes (`--days=7`, `--limit=50`) até o admin da Fase 5                                            |
+| `npm run icons`             | Gera `favicon.ico` e `apple-icon.png` a partir do monograma em `src/app/icon.svg`                          |
 
 ## Estrutura
 
@@ -211,6 +212,15 @@ RUNBOOK.md               colocar no ar, rotina e incidentes
 - **Limpeza da fila:** `purge-stale-queue` nunca apaga anúncio que já foi publicado (`published_at`), mesmo sem autorização.
 - Termos do Anunciante v3 (`content/seller-terms.ts`, `2026-12-11-rascunho`), Termos de Uso e Privacidade (`2026-12-11-rascunho`) descrevem o contato direto, a incorporação do Instagram e o acompanhamento com os vendedores. Rascunhos para o advogado.
 - **Identidade do vendedor:** quem cadastra pelo formulário (ou autorizou um convite da 8a) informa o **CPF**, obrigatório (de loja, o do responsável), e o **CNPJ**, opcional para loja. Os dois são conferidos pelos dígitos verificadores (`lib/identity/document.ts`, com o CNPJ alfanumérico de 2026), no navegador ao sair do campo e de novo no servidor. Ficam em `sellers.cpf`/`sellers.cnpj` (privados; um vendedor por CPF), aparecem só no painel do admin e nunca no site. O vendedor é encontrado primeiro pelo CPF, depois pelo WhatsApp.
+
+## Acompanhamento dos contatos (Fase 14b)
+
+- **O que é:** `/admin/acompanhamento` lista os contatos (leads) de `lead_followup_after_days` (3, em Configurações) a 30 dias atrás, agrupados por vendedor: o WhatsApp do anúncio, senão o @ (do anúncio ou do post), senão o próprio anúncio. Ficam de fora os contatos com `leads.outcome` já informado (painel do vendedor), os da intermediação da 8a (`routed_to`) e os de anúncio fora do ar (só `active`, `sold`, `expired`). Dados em `lib/admin/followups.ts` (`sql` por parâmetro); mensagem e rótulos em `lib/leads/followup.ts` (puro).
+- **Pergunta:** a mensagem pronta (editável) diz quem somos, os anúncios com os códigos `VX-…` que a mensagem do comprador trazia, pergunta se vendeu e oferece tirar o anúncio do site. "Abrir o WhatsApp" (`wa.me` com o texto) ou, sem telefone, "Copiar a mensagem" + "Abrir o Direct" (`ig.me/m/<@>`, mandado pelo @buymyvolvo). Abrir o link (ou "Já perguntei") grava a pergunta (`lead_followups.asked_at`); o formulário da resposta aparece na hora.
+- **Resposta, por anúncio:** "Vendeu para quem veio do site" (com o código do comprador quando há mais de um contato), "Vendeu para outra pessoa", "Ainda está à venda" ou "Não respondeu"; "Dispensar sem perguntar" para clique de teste ou vendedor que não quer contato. Venda: o lead do comprador vira `sold_via_site`, os outros do anúncio `not_sold`, e o anúncio passa a `sold` (com `sold_via_site`). À venda e sem resposta deixam o `outcome` como está. Resultado já informado pelo vendedor no painel não é sobrescrito.
+- **Tabela `lead_followups`** (uma linha por lead, só o admin escreve; RLS sem acesso público; cascade só importa nos bancos de teste). Tudo vai para o `audit_log` do anúncio (`lead.followup_ask`, `lead.followup_answer`, `lead.followup_dismiss`, com os códigos, sem dado do comprador), e o histórico do anúncio no admin mostra.
+- **Números:** a tela mostra, nos últimos 90 dias e por anúncio, perguntados, responderam, venderam pelo site, para outra pessoa, à venda e sem resposta; o Início do admin mostra "Para perguntar se vendeu", "Vendas pelo site em 30 dias" e o alerta "N vendedor(es) para perguntar se a venda saiu".
+- A Política de Privacidade já descreve a pergunta ao vendedor ("podemos falar com o vendedor … para perguntar se deu negócio"). O e2e cria dois contatos antigos no anúncio fictício d63 (`EE-FUP001/002`, em `global-setup.ts`).
 
 ## Fontes legítimas (Fase 9)
 

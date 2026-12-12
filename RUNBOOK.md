@@ -173,6 +173,8 @@ O anúncio de terceiro vai ao ar sozinho quando os dados estão bons e o post é
 3. **Anúncio que chegou por fora** (WhatsApp, OLX, Webmotors, Marketplace): **Anúncios → Novo anúncio a partir de texto**; ele entra na moderação.
 4. **Pedido de remoção ou reivindicação:** como antes (Remoções e Reivindicações). Loja que pedir para sair: confirme a remoção, que bloqueia telefone, @ e posts.
 
+5. **Acompanhamento** (desde a Fase 14b, de preferência pelo celular): em `/admin/acompanhamento`, para cada vendedor da aba **Para perguntar**, confira a mensagem, toque em **Abrir o WhatsApp** (ou copie e abra o Direct do @buymyvolvo) e registre a resposta quando ela chegar (a aba **Esperando resposta** guarda os que já foram perguntados). Vendido, o anúncio passa a aparecer como vendido. Vendedor que pedir para sair: registre a resposta e remova o anúncio em Anúncios (com bloqueio).
+
 **Uma vez, na volta ao contato direto:** o job **`publish-queue`** publica a fila que esperava autorização. Rode primeiro o ensaio (`/admin/jobs` → "Ensaio", ou **Jobs agendados** com o job `publish-queue` e "Ensaio" marcado) e confira os números (`published`, `held_*`); o alerta lista os códigos que podem não ser do Brasil. Depois rode de verdade. Rodar de novo é inofensivo: só publica o que ainda estiver na fila e passar nas checagens.
 
 ---

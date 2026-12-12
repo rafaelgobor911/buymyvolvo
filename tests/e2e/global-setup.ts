@@ -44,6 +44,24 @@ const E2E_CLEANUP = `
   delete from public.search_alerts where email like '%@${E2E_ALERT_DOMAIN}';
 `;
 
+/**
+ * Two contacts from days ago on an expired demo listing (d63, not used by the
+ * other specs), for the follow-up screen in admin-followup.spec.ts. Recreated
+ * each run (their answers go with them); the seed puts d63 back to expired.
+ */
+const E2E_FOLLOWUP = `
+  begin;
+  set local buymyvolvo.allow_lead_delete = 'on';
+  delete from public.leads where ref_code in ('EE-FUP001', 'EE-FUP002');
+  commit;
+  update public.app_settings set value = '3' where key = 'lead_followup_after_days';
+  insert into public.leads (listing_id, ref_code, channel, created_at, last_clicked_at) values
+    ('00000000-0000-4000-8000-000000000063', 'EE-FUP001', 'whatsapp',
+      now() - interval '5 days', now() - interval '5 days'),
+    ('00000000-0000-4000-8000-000000000063', 'EE-FUP002', 'whatsapp',
+      now() - interval '6 days', now() - interval '6 days');
+`;
+
 /** The local outbox (demo mode): e-mails to the e2e alert addresses are removed. */
 async function cleanOutbox() {
   const files = await readdir(OUTBOX_DIR).catch(() => [] as string[]);
@@ -71,6 +89,7 @@ export default async function globalSetup() {
     // claims, removal requests); then the seed puts the listings back.
     await sql.unsafe(E2E_CLEANUP);
     await sql.unsafe(readFileSync(path.join(process.cwd(), "supabase/seed.sql"), "utf8"));
+    await sql.unsafe(E2E_FOLLOWUP);
   } finally {
     await sql.end();
   }

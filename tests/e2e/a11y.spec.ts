@@ -73,6 +73,8 @@ test.describe("Acessibilidade: banner e áreas logadas", () => {
       "/admin/moderacao",
       "/admin/anuncios",
       "/admin/leads",
+      "/admin/acompanhamento",
+      "/admin/acompanhamento?aba=respondidos",
       "/admin/fontes",
       "/admin/configuracoes",
       "/admin/anuncios/novo",

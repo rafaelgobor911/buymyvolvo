@@ -464,6 +464,7 @@ export interface AuditEntry {
   at: Date;
   actor: string;
   action: string;
+  /** `{ field: { from, to } }`; follow-up entries (lead.followup_*) keep plain values. */
   changes: Record<string, { from: unknown; to: unknown }>;
   note: string | null;
 }

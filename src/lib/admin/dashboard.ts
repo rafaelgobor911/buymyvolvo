@@ -4,6 +4,8 @@
  */
 import type postgres from "postgres";
 
+import { followupCounts } from "./followups";
+
 type Sql = postgres.Sql;
 
 export interface DashboardAlert {
@@ -18,12 +20,23 @@ export interface Dashboard {
   newToday: number;
   leads7d: number;
   clicks7d: number;
+  /** Sellers to ask whether the car was sold (Acompanhamento). */
+  followupDue: number;
+  /** Sales to buyers who came through the site, reported in the last 30 days. */
+  soldViaSite30d: number;
   alerts: DashboardAlert[];
 }
 
 export async function loadDashboard(sql: Sql): Promise<Dashboard> {
   const [counts] = await sql<
-    { pending: number; active: number; new_today: number; leads: number; clicks: number }[]
+    {
+      pending: number;
+      active: number;
+      new_today: number;
+      leads: number;
+      clicks: number;
+      sold_via_site: number;
+    }[]
   >`
     select
       (select count(*)::int from public.listings where status = 'pending_review') as pending,
@@ -31,7 +44,10 @@ export async function loadDashboard(sql: Sql): Promise<Dashboard> {
       (select count(*)::int from public.listings where created_at > now() - interval '24 hours') as new_today,
       (select count(*)::int from public.leads where created_at > now() - interval '7 days') as leads,
       (select coalesce(sum(click_count), 0)::int from public.leads
-        where created_at > now() - interval '7 days') as clicks`;
+        where created_at > now() - interval '7 days') as clicks,
+      (select count(*)::int from public.leads where outcome = 'sold_via_site'
+        and outcome_reported_at > now() - interval '30 days') as sold_via_site`;
+  const followups = await followupCounts(sql);
 
   const alerts: DashboardAlert[] = [];
 
@@ -45,6 +61,13 @@ export async function loadDashboard(sql: Sql): Promise<Dashboard> {
       tone: "warning",
       text: `${steps.authorized} anúncio(s) cadastrado(s) ou autorizado(s) pelo vendedor esperando a sua aprovação.`,
       href: "/admin/moderacao?etapa=autorizados",
+    });
+  }
+  if (followups.due > 0) {
+    alerts.push({
+      tone: "warning",
+      text: `${followups.due} vendedor(es) para perguntar se a venda saiu.`,
+      href: "/admin/acompanhamento",
     });
   }
   if (counts!.pending > 0) {
@@ -132,6 +155,8 @@ export async function loadDashboard(sql: Sql): Promise<Dashboard> {
     newToday: counts!.new_today,
     leads7d: counts!.leads,
     clicks7d: counts!.clicks,
+    followupDue: followups.due,
+    soldViaSite30d: counts!.sold_via_site,
     alerts,
   };
 }

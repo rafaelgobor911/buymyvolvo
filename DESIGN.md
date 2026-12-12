@@ -1,6 +1,6 @@
 ---
 name: Buy My Volvo
-description: Buscador e intermediador de Volvo seminovos e usados no Brasil.
+description: Buscador de Volvo seminovos e usados no Brasil, com contato direto com o vendedor.
 colors:
   fjord-blue: "oklch(0.45 0.075 245)"
   fjord-deep: "oklch(0.32 0.06 245)"
@@ -377,6 +377,7 @@ Firmes e diretos: um único botão principal por bloco, com texto que diz a aç�
 ### Navigation
 
 - **Cabeçalho:** fixo no topo, 56px, Neve a 80% com desfoque e Linha Fina a 70% embaixo. À esquerda, o nome "Buy My Volvo" como texto (papel Wordmark: 0.95rem, semibold, espaçamento apertado), sem logotipo; à direita, o link "Anuncie seu Volvo" (Label, hover em Névoa) e o botão de tema, ambos com 44px de altura no celular. O rótulo do botão de tema só diz a ação ("Ativar tema escuro" ou "claro") depois que a página carrega.
+- **Ícone do site (favicon):** monograma BMV, letras condensadas desenhadas à mão (não é fonte), em branco sobre quadrado preto de cantos arredondados (`src/app/icon.svg`, a fonte da verdade; `npm run icons` gera o `favicon.ico` e o `apple-icon.png`). Nada redondo: o monograma não pode lembrar a marca da BMW nem o emblema da Volvo. É o único lugar com preto puro; o cabeçalho continua com o nome em texto, sem logotipo.
 - **Rodapé:** Linha Fina a 70% em cima, texto de 0.875rem em Pedra, links com sublinhado no hover (44px de altura no celular), a frase sobre o site ("reúne anúncios… não recebe pagamento pelos carros") e "Não afiliado à Volvo Car Corporation."
 - **Alvos de toque:** no celular, tudo o que se toca tem pelo menos 44px de altura: chips, ordenação, paginação, botões e links soltos (estes ganham área de toque sem mudar o espaço que ocupam). Links dentro de frases ficam como texto.
 - **Trilha de navegação:** 0.875rem em Pedra, com hover em Grafite.

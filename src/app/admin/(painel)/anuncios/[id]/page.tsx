@@ -22,6 +22,7 @@ import {
   STATUS_LABELS,
 } from "@/lib/admin/listings";
 import { db } from "@/lib/db/client";
+import { type FollowupResult, RESULT_LABELS } from "@/lib/leads/followup";
 import { formatKm, formatPrice } from "@/lib/listings/format";
 import { getModel } from "@/lib/taxonomy";
 
@@ -41,7 +42,27 @@ const ACTIONS: Record<string, string> = {
   "listing.status": "Mudou o status",
   "listing.reject": "Rejeitou",
   "listing.reopen": "Voltou para a moderação",
+  "lead.followup_ask": "Perguntou ao vendedor se vendeu",
+  "lead.followup_answer": "Registrou a resposta do vendedor",
+  "lead.followup_dismiss": "Dispensou o acompanhamento",
 };
+
+/** Plain values of the follow-up entries (not "from → to"). */
+const FOLLOWUP_FIELDS: Record<string, string> = {
+  leads: "Contatos",
+  channel: "Canal",
+  result: "Resposta",
+  sold_lead: "Comprador",
+};
+
+const followupValue = (field: string, value: unknown) =>
+  field === "result" && typeof value === "string" && value in RESULT_LABELS
+    ? RESULT_LABELS[value as FollowupResult]
+    : field === "channel"
+      ? value === "instagram"
+        ? "Instagram"
+        : "WhatsApp"
+      : show(value);
 
 const show = (value: unknown) =>
   value === null || value === undefined || value === ""
@@ -52,6 +73,9 @@ const show = (value: unknown) =>
 
 function changeLines(entry: AuditEntry) {
   return Object.entries(entry.changes).map(([field, c]) => {
+    if (field in FOLLOWUP_FIELDS && entry.action.startsWith("lead.followup_")) {
+      return `${FOLLOWUP_FIELDS[field]}: ${followupValue(field, c)}`;
+    }
     const label =
       FIELD_LABELS[field as keyof ListingPatch] ??
       (field === "status" ? "Status" : field === "slug" ? "Endereço" : field);

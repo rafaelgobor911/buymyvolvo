@@ -26,12 +26,23 @@ async function HomeView() {
     { label: "Em moderação", value: d.pending, href: "/admin/moderacao" },
     { label: "Anúncios no ar", value: d.active, href: "/admin/anuncios?status=active" },
     { label: "Novos em 24h", value: d.newToday, href: "/admin/anuncios" },
-    { label: "Contatos em 7 dias", value: d.leads7d, detail: `${d.clicks7d} cliques` },
+    {
+      label: "Contatos em 7 dias",
+      value: d.leads7d,
+      detail: `${d.clicks7d} cliques`,
+      href: "/admin/leads",
+    },
+    { label: "Para perguntar se vendeu", value: d.followupDue, href: "/admin/acompanhamento" },
+    {
+      label: "Vendas pelo site em 30 dias",
+      value: d.soldViaSite30d,
+      href: "/admin/acompanhamento?aba=respondidos",
+    },
   ];
   return (
     <div className="flex flex-col gap-6">
       <PageTitle title="Início" />
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         {tiles.map((t) => {
           const body = (
             <>

@@ -4,6 +4,7 @@
  */
 import type postgres from "postgres";
 
+import { DEFAULT_FOLLOWUP_AFTER_DAYS } from "@/lib/leads/followup";
 import { DEFAULT_MESSAGE_TEMPLATE, unknownPlaceholders } from "@/lib/leads/message";
 
 type Sql = postgres.Sql;
@@ -64,6 +65,17 @@ export const SETTINGS: SettingDef[] = [
     max: 168,
     integer: true,
     fallback: 24,
+  },
+  {
+    key: "lead_followup_after_days",
+    group: "contact",
+    label: "Perguntar ao vendedor se vendeu depois de (dias)",
+    help: "Os contatos entram no Acompanhamento depois desse prazo (e saem depois de 30 dias sem pergunta).",
+    kind: "number",
+    min: 1,
+    max: 29,
+    integer: true,
+    fallback: DEFAULT_FOLLOWUP_AFTER_DAYS,
   },
   {
     key: "hashtag_stale_after_days",

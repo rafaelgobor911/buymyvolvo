@@ -557,6 +557,17 @@ Pedido do dono do produto (11/12/2026): voltar ao modelo de agregador ("vamos co
 - **Correção junto:** o quadro do Instagram era criado no HTML do servidor e avisava a altura antes de a página escutar; agora é criado no navegador (também na página do anúncio).
 - **Testes:** seed com 6 anúncios ativos com post de exemplo (placa no modo de prévia, nada chama o Instagram); e2e do carrossel; o post reduzido foi conferido com uma página que imita a incorporação.
 
-### 14b (planejada)
+### 14b Acompanhamento dos contatos (pedido do dono do produto, 12/12/2026)
 
-- Configuração `lead_followup_after_days` (3); tela **Acompanhamento** no admin com os contatos de 3 dias atrás por loja, a mensagem pronta para perguntar se a venda saiu e o registro do resultado (`leads.outcome`); números no início do admin.
+- **Migration** `20261212120000_lead_followups.sql`: tabela `lead_followups` (uma linha por contato: quando e por onde o admin perguntou, a resposta, quem respondeu e a observação; RLS sem acesso público) e a configuração `lead_followup_after_days` (3, editável em Configurações). Só acrescenta; o código anterior convive com ela.
+- **Tela Acompanhamento** (`/admin/acompanhamento`): contatos de 3 a 30 dias atrás, por vendedor (WhatsApp do anúncio, senão o @, senão o anúncio), em três abas: Para perguntar, Esperando resposta e Respondidos (60 dias). Ficam de fora os contatos que o vendedor já informou no painel, os da intermediação da 8a e os de anúncios fora do ar.
+- **Mensagem pronta** (editável), com os anúncios e os códigos dos contatos, a pergunta se vendeu e a oferta de tirar o anúncio do site. "Abrir o WhatsApp" já leva o texto; sem telefone, "Copiar a mensagem" e "Abrir o Direct" do @buymyvolvo. Abrir (ou "Já perguntei") registra a pergunta e mostra o formulário da resposta.
+- **Respostas por anúncio:** vendeu para quem veio do site (com o código do comprador), para outra pessoa, ainda à venda ou não respondeu; ou "Dispensar sem perguntar". Venda marca o anúncio como vendido e o resultado dos contatos (`leads.outcome`); tudo no `audit_log` do anúncio, que aparece no histórico.
+- **Números:** perguntados, responderam, venderam pelo site, para outra pessoa, à venda e sem resposta (90 dias, por anúncio); no Início do admin, "Para perguntar se vendeu", "Vendas pelo site em 30 dias" e o alerta.
+- **Monograma BMV** (pedido junto): ícone do site em branco sobre preto, letras condensadas desenhadas à mão (`src/app/icon.svg`); `npm run icons` gera o `favicon.ico` (16, 32 e 48 px) e o `apple-icon.png` (180 px). Substitui o ícone padrão do Next.
+
+**Pendências e perguntas da 14b:**
+
+- Aplicar a migration em produção (workflow "Banco: migrations") antes do merge.
+- Corrigir uma resposta já salva ainda não tem botão: muda-se o status do anúncio em Anúncios.
+- O WhatsApp abre no aparelho de quem está no admin (o número pessoal ou o da empresa, o que estiver ali); não há envio automático.

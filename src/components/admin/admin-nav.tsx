@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/admin/anuncios", label: "Anúncios" },
   { href: "/admin/fontes", label: "Fontes" },
   { href: "/admin/leads", label: "Leads" },
+  { href: "/admin/acompanhamento", label: "Acompanhamento" },
   { href: "/admin/alertas", label: "Alertas" },
   { href: "/admin/jobs", label: "Jobs" },
   { href: "/admin/reivindicacoes", label: "Reivindicações" },

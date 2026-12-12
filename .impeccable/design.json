@@ -624,6 +624,11 @@
         "name": "The Whole Post Rule",
         "body": "Post do Instagram aparece sempre inteiro, pela incorporação oficial: nunca cortado, coberto ou com a legenda. No carrossel do hero e no card da home, é montado a 400px e reduzido até caber na moldura, centrado sobre Geada, sem responder a clique ou teclado; o clique vai para a página do anúncio. Nos recentes da home, foto e placa usam a mesma moldura 4:5.",
         "section": "shapes"
+      },
+      {
+        "name": "The Monogram Rule",
+        "body": "O ícone do site é o monograma BMV: letras condensadas desenhadas à mão, brancas sobre quadrado preto de cantos arredondados (src/app/icon.svg; npm run icons gera favicon.ico e apple-icon.png). Nada redondo, para não lembrar a BMW nem o emblema da Volvo. É o único lugar com preto puro; o cabeçalho continua só com o nome em texto.",
+        "section": "shapes"
       }
     ],
     "dos": [
