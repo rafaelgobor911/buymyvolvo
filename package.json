@@ -24,7 +24,8 @@
     "extract:eval": "tsx scripts/extract-eval.ts",
     "job": "tsx scripts/job.ts",
     "sources": "tsx scripts/sources.ts",
-    "leads": "tsx scripts/leads.ts"
+    "leads": "tsx scripts/leads.ts",
+    "icons": "tsx scripts/icons.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",
