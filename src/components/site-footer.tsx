@@ -47,8 +47,8 @@ export function SiteFooter() {
         </nav>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            {site.name} intermedeia a venda de Volvo seminovos de lojas e particulares. Não recebe
-            pagamento pelos carros.
+            {site.name} reúne anúncios de Volvo seminovos e usados de lojas e particulares. Quem
+            vende é o vendedor: o {site.name} não recebe pagamento pelos carros.
           </p>
           <p>{site.brandDisclaimer}</p>
         </div>

@@ -159,7 +159,7 @@ export function matchesEmail(input: {
 <p style="margin:0 0 16px;color:${C.stone}">Alerta: <strong style="color:${C.graphite}">${esc(label)}</strong></p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${items}</table>
 ${button(input.searchUrl, more > 0 ? `Ver todos os ${total}` : "Ver a busca no site")}
-<p style="margin:0;color:${C.stone};font-size:14px">O contato é feito pelo WhatsApp do ${esc(site.name)}, que intermedeia o anúncio. Antes de fechar negócio, veja as dicas de segurança na página do anúncio.</p>`;
+<p style="margin:0;color:${C.stone};font-size:14px">O contato é direto com o vendedor, pelo WhatsApp ou pelo Instagram dele. Antes de fechar negócio, veja as dicas de segurança na página do anúncio.</p>`;
   const textItems = listings
     .map((l) => `- ${l.title} ${l.years}: ${l.price} · ${l.km} · ${l.place}\n  ${l.url}`)
     .join("\n");
