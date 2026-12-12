@@ -41,8 +41,9 @@ export function ListingCard({
   headingLevel?: 2 | 3;
   /**
    * Show the listing's Instagram post, whole and smaller, when there is no
-   * photo of the seller's (`cardPostEmbed`). The photo and the plate then
-   * take the same 4:5 frame as the post, so a row of cards lines up.
+   * photo of the seller's (`cardPostEmbed`). From 640px, the photo and the
+   * plate then take the same 4:5 frame as the post, so a row of cards lines
+   * up; on a phone (one column) they stay low.
    */
   withPost?: boolean;
 }) {
@@ -63,7 +64,7 @@ export function ListingCard({
             height={400}
             className={cn(
               "w-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]",
-              withPost ? "aspect-[4/5]" : "aspect-[16/10]",
+              withPost ? "aspect-[16/10] sm:aspect-[4/5]" : "aspect-[16/10]",
             )}
           />
         </div>
@@ -76,7 +77,7 @@ export function ListingCard({
           modelId={listing.modelId}
           modelName={listing.modelName}
           yearModel={listing.yearModel}
-          className={withPost ? "aspect-[4/5]" : "aspect-[2/1] sm:aspect-[16/10]"}
+          className={withPost ? "aspect-[2/1] sm:aspect-[4/5]" : "aspect-[2/1] sm:aspect-[16/10]"}
         />
       )}
       <div className="flex flex-1 flex-col gap-2 p-4">

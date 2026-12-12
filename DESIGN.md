@@ -323,7 +323,7 @@ Retângulos de cantos suaves, aninhados do maior para o menor: cards, galerias, 
 
 **The Site Photo Rule.** A foto do próprio site (`public/images/home/xc60-pista-molhada.webp`, de lado, na pista molhada) fica no hero só quando não há post do Instagram para o carrossel. É recortada sem emblema, grade, placa ou qualquer elemento da marca Volvo, em painel de 18px com Linha Fina, e é decorativa (`alt=""`): nunca parece um anúncio, sem preço, ficha nem link. Fotos guardadas por nós continuam só com a licença do vendedor.
 
-**The Whole Post Rule.** Post do Instagram aparece sempre inteiro, pela incorporação oficial: nunca cortado, coberto ou com a legenda. Para caber no carrossel do hero ou num card (home, busca, páginas de modelo, guias, "veja também"), o post é montado a 400px e reduzido (escala) até caber na moldura, centrado sobre Geada; não responde a clique nem a teclado (`inert`), e o clique vai para a página do anúncio. Numa grade com algum post, foto e placa usam a mesma moldura 4:5 do post, para a fileira alinhar; sem nenhum post, os cards voltam à imagem 16:10 e à placa 2:1.
+**The Whole Post Rule.** Post do Instagram aparece sempre inteiro, pela incorporação oficial: nunca cortado, coberto ou com a legenda. Para caber no carrossel do hero ou num card (home, busca, páginas de modelo, guias, "veja também"), o post é montado a 400px e reduzido (escala) até caber na moldura, centrado sobre Geada; não responde a clique nem a teclado (`inert`), e o clique vai para a página do anúncio. Numa grade com algum post, a partir de 640px foto e placa usam a mesma moldura 4:5 do post, para a fileira alinhar (no celular, uma coluna, continuam baixas); sem nenhum post, os cards voltam à imagem 16:10 e à placa 2:1.
 
 ## Components
 
@@ -355,7 +355,7 @@ Firmes e diretos: um único botão principal por bloco, com texto que diz a aç�
 - **Shadow Strategy:** nenhuma (ver The Flat Snow Rule).
 - **Border:** Linha Fina; no hover, Azul Fiorde a 40%. A foto de capa (quando há) aproxima para 1.03 dentro da própria moldura em 500ms; a placa do modelo não se move.
 - **Internal Padding:** 16px, com 8px entre as linhas.
-- **Card de anúncio:** post do Instagram reduzido na moldura 4:5 (foto e placa na mesma moldura quando a grade tem algum post), senão imagem 16:10 (ou a placa do modelo, 2:1 no celular), título do carro, "ano · km" em Pedra, selo de repasse quando houver, preço empurrado para baixo e a linha "cidade · tipo de vendedor · há N dias". O card inteiro é clicável por um link esticado no título; o selo de verificado fica à direita do título, em Azul Fiorde.
+- **Card de anúncio:** post do Instagram reduzido na moldura 4:5 (a partir de 640px, foto e placa na mesma moldura quando a grade tem algum post), senão imagem 16:10 (ou a placa do modelo, 2:1 no celular), título do carro, "ano · km" em Pedra, selo de repasse quando houver, preço empurrado para baixo e a linha "cidade · tipo de vendedor · há N dias". O card inteiro é clicável por um link esticado no título; o selo de verificado fica à direita do título, em Azul Fiorde.
 
 ### Inputs / Fields
 
