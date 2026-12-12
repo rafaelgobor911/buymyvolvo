@@ -576,3 +576,26 @@ Pedido do dono do produto (11/12/2026): voltar ao modelo de agregador ("vamos co
 
 - Corrigir uma resposta já salva ainda não tem botão: muda-se o status do anúncio em Anúncios.
 - O WhatsApp abre no aparelho de quem está no admin (o número pessoal ou o da empresa, o que estiver ali); não há envio automático.
+
+## Fase 15: SEO e busca por IA
+
+Pedido do dono do produto (12/12/2026): "Precisamos melhorar o que der no SEO e AIEO do site, pra que ele apareça bem nas buscas do Google e Microsoft... termos como volvo usado, volvo (modelo) usado". O estudo mostrou que o site já estava bem montado (Lighthouse no celular: 91 a 98 de desempenho, CLS 0, acessibilidade 100), mas os títulos não tinham as palavras que as pessoas buscam ("usado", "seminovo"), as páginas não tinham imagem de compartilhamento e os robôs de IA recebiam o título e a descrição só no fim do HTML. O dono do produto aprovou a 15a como proposta ("Pode seguir como propôs").
+
+### 15a (em revisão)
+
+1. **Títulos e H1** com "usados e seminovos à venda"; título do anúncio com anos, "usado"/"seminovo" e lugar.
+2. **Robôs de IA** (ChatGPT, Perplexity, Claude, DuckDuckGo, Meta, Amazon) recebem os metadados no primeiro `<head>`, como o Googlebot; o robô do Bing, que alimenta o Copilot, já recebia.
+3. **Imagem de compartilhamento** gerada para páginas de modelo, guias e anúncios sem foto (`/og/...`), com a placa do modelo.
+4. **Dados estruturados:** `Organization` com logo e Instagram, `CollectionPage` + `ItemList` nas páginas de modelo e em `/volvo`, imagem nos guias.
+5. **Preço ou km fora do comum vão para a moderação** (preço acima de 2× o normal do modelo; menos de 1.000 km em carro com mais de um ano), também quando a legenda é editada. O job de uma vez `hold-unusual-values` devolve à moderação os anúncios do Instagram já no ar nessa situação; o do XC60 D4 de R$ 1.750.000 (`p8du80`, que esticava a faixa de preços do XC60) foi aprovado pelo dono do produto para sair.
+6. **Sitemap** com a data do anúncio mais novo em cada página de modelo; **IndexNow** (`ping-indexnow`, toda hora) para o Bing saber logo dos anúncios novos, vendidos e removidos.
+7. **Links do anúncio** para as páginas do modelo, do motor, da versão e do estado (só as indexáveis).
+
+Sem migration. Depois do merge: o ensaio do `hold-unusual-values` em produção (o alerta lista os códigos; o que não for o `p8du80` vai para o dono do produto antes de rodar de verdade), o cadastro no Bing Webmaster Tools (importando do Search Console) e a conferência do primeiro `ping-indexnow`.
+
+### 15b e 15c (propostas, aguardam o dono do produto)
+
+- Exportação do Search Console (consultas e páginas) para escolher as próximas páginas pelas buscas reais.
+- Página "Sobre" (quem está por trás do site, como os anúncios chegam, contato): pede os dados que o dono do produto quiser mostrar.
+- Página por loja (os anúncios de uma conta do Instagram), se fizer sentido para as lojas.
+- Depois: páginas por ano e por cidade (só com anúncios suficientes, para não virarem páginas quase iguais), uma `/volvo` mais rica, perguntas frequentes com os nossos dados, novos guias, um relatório mensal dos preços pedidos e links de fora (Made by Sweden, imprensa, fóruns).

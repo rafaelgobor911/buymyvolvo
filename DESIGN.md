@@ -386,6 +386,10 @@ Firmes e diretos: um único botão principal por bloco, com texto que diz a aç�
 
 O lugar da foto quando o anúncio não tem foto licenciada, e o rosto da maioria dos anúncios. Superfície lisa em Gelo Azul; o nome do modelo-base enorme (papel tipográfico Placa) em Azul Fiorde a 70% (60% no escuro, para manter pelo menos 3:1 sobre o Gelo Azul); logo abaixo, a linha de ficha em Fiorde Profundo (0.875rem, 500), gerada só da taxonomia: variante, carroceria e geração do ano-modelo ("SUV · 2ª geração", "Cross Country · Hatch", "2ª geração (hatch)"); "sem foto" em Pedra (0.75rem) no canto superior direito. A placa é decorativa (`aria-hidden`): o título do card já diz o modelo. É o detalhe de entusiasta que faz um anúncio sem foto parecer intencional.
 
+### Imagem de compartilhamento
+
+A imagem que aparece quando alguém manda o link no WhatsApp, no Instagram ou nas redes (Fase 15a; `lib/seo/share-image.tsx`, 1200×630). Duas partes, sem foto e sem nada da marca Volvo: à esquerda, a Placa do modelo (Gelo Azul #e0edf8, o nome do modelo-base em Fiorde a 70% sobre o gelo, #6385a1, do tamanho que couber, e a linha de ficha em Fiorde Profundo); à direita, sobre Neve #f4f7fa, o nome do site em Azul Fiorde, o título em Grafite, até duas linhas de apoio em Pedra e o preço pedido (ou "Vendido") grande em Grafite; embaixo, separado por uma Linha Fina, o domínio e "Não afiliado à Volvo Car Corporation.". O gerador de imagens só tem o peso regular da fonte, então a hierarquia vem do tamanho e da cor, não do negrito. Anúncio com foto licenciada usa a capa no lugar dela.
+
 ### Passos numerados
 
 A forma de "Como funciona": lista ordenada de três passos, cada um aberto por uma Linha Fina. À esquerda, o numeral (papel Numeral, Azul Fiorde) alinhado pela linha de base ao título (1.125rem, 500); embaixo, o texto em Pedra. Sem ícones e sem rótulo acima do título: a ordem é a informação, e o numeral a carrega.

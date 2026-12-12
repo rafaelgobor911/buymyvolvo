@@ -83,7 +83,11 @@ Depois rode **Actions** → **Jobs agendados** → **Run workflow** com "Ensaio"
 2. **Search Console:**
    1. Verifique o domínio por DNS no registro.br.
    2. Envie `https://buymyvolvo.com.br/sitemap.xml`.
-3. **Google Ads** (quando houver campanha):
+   3. Se o Search Console oferecer a opção de mostrar o site nos recursos de IA do Google, deixe ligada.
+3. **Bing Webmaster Tools** (desde a Fase 15a; o Copilot responde pelo índice do Bing):
+   1. Entre em bing.com/webmasters com uma conta Microsoft e escolha **Importar do Google Search Console**: o site e o sitemap vêm verificados, sem DNS novo.
+   2. O site já avisa o Bing pelo **IndexNow** (job `ping-indexnow`, chave em `https://buymyvolvo.com.br/indexnow-key.txt`). Na seção IndexNow do Bing Webmaster, confira se as URLs enviadas aparecem.
+4. **Google Ads** (quando houver campanha):
    1. Crie a conversão "Contato" e copie o ID (`AW-…`) e o rótulo para as duas variáveis.
    2. Ligar o Ads muda a versão do consentimento: todos veem o banner de novo, agora com a opção "Publicidade".
    3. Vincule o GA4 ao Ads para importar o `generate_lead`.
@@ -125,6 +129,7 @@ Todo dia, a cada hora, aos 17 minutos (UTC):
 | `token-health`               | 1 vez por dia (06h17 em Brasília)             |
 | `expire-listings`            | 1 vez por dia (06h17 em Brasília)             |
 | `send-search-alerts`         | toda hora, depois do `process-posts`          |
+| `ping-indexnow`              | toda hora, depois do `send-search-alerts`     |
 | `purge-stale-queue`          | 1 vez por dia (06h17 em Brasília)             |
 
 - O GitHub pode atrasar execuções agendadas em alguns minutos. Isso não é problema: os jobs têm trava e são idempotentes.
@@ -174,6 +179,8 @@ O anúncio de terceiro vai ao ar sozinho quando os dados estão bons e o post é
 4. **Pedido de remoção ou reivindicação:** como antes (Remoções e Reivindicações). Loja que pedir para sair: confirme a remoção, que bloqueia telefone, @ e posts.
 
 5. **Acompanhamento** (desde a Fase 14b, de preferência pelo celular): em `/admin/acompanhamento`, para cada vendedor da aba **Para perguntar**, confira a mensagem, toque em **Abrir o WhatsApp** (ou copie e abra o Direct do @buymyvolvo) e registre a resposta quando ela chegar (a aba **Esperando resposta** guarda os que já foram perguntados). Vendido, o anúncio passa a aparecer como vendido. Vendedor que pedir para sair: registre a resposta e remova o anúncio em Anúncios (com bloqueio).
+
+**Preço ou km fora do comum** (desde a Fase 15a): o anúncio novo com preço acima do dobro do normal do modelo, ou com menos de 1.000 km num carro com mais de um ano, chega na moderação com o motivo na primeira linha ("Preço fora do comum para o XC60: …"). Quase sempre é número lido errado: corrija preço ou km e aprove, ou rejeite. **Uma vez, depois do merge da 15a:** o job **`hold-unusual-values`** faz o mesmo com os anúncios do Instagram que já estavam no ar (só os que ninguém aprovou nem editou no admin). Rode o ensaio (**Jobs agendados** com o job `hold-unusual-values` e "Ensaio" marcado): o alerta lista os códigos e os motivos. Confira antes de rodar de verdade.
 
 **Uma vez, na volta ao contato direto:** o job **`publish-queue`** publica a fila que esperava autorização. Rode primeiro o ensaio (`/admin/jobs` → "Ensaio", ou **Jobs agendados** com o job `publish-queue` e "Ensaio" marcado) e confira os números (`published`, `held_*`); o alerta lista os códigos que podem não ser do Brasil. Depois rode de verdade. Rodar de novo é inofensivo: só publica o que ainda estiver na fila e passar nas checagens.
 
