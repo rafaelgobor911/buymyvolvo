@@ -31,7 +31,7 @@ function usage(): never {
       "Uso: npm run job -- <job...|all> [--dry-run] [--fixtures] [--force] [--only=a,b] [--limit=N] [--max-seconds=N] [--retry-errors]",
       "",
       ...JOB_NAMES.map((name) => `  ${name.padEnd(28)} ${JOBS[name].description}`),
-      `  ${"all".padEnd(28)} coleta (contas e hashtags), processa e faz a manutenção, nessa ordem (sem o publish-queue)`,
+      `  ${"all".padEnd(28)} coleta (contas e hashtags), processa e faz a manutenção, nessa ordem (sem os jobs de uma vez só: publish-queue e hold-unusual-values)`,
     ].join("\n"),
   );
   process.exit(2);

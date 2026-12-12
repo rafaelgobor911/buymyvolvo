@@ -4,8 +4,10 @@ test.describe("Home", () => {
   test("renders the search, safety tips and mandatory disclaimers", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page).toHaveTitle(/Volvo seminovos e usados/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Encontre seu próximo Volvo.");
+    await expect(page).toHaveTitle("Volvo usados e seminovos à venda | Buy My Volvo");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Encontre seu próximo Volvo usado.",
+    );
 
     const search = page.getByRole("searchbox", { name: "Buscar anúncios" });
     await expect(search).toBeVisible();

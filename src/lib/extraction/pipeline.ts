@@ -25,6 +25,7 @@ import { brazilMarket, marketNote } from "./market";
 import { canPublish, type NormalizedListing, normalizeExtraction } from "./normalize";
 import { prefilter, type PrefilterOrigin } from "./prefilter";
 import { EXTRACTION_PROMPT_VERSION } from "./prompt";
+import { joinNotes, priceReference, unusualValues } from "./unusual";
 
 type Sql = postgres.Sql | postgres.TransactionSql;
 
@@ -295,9 +296,20 @@ export async function processRawPost(
     }
 
     // Direct contact (Phase 14): good data from Brazil goes on the site; the
-    // rest waits for a person, with the reason when it may not be from Brazil.
-    const publish = canPublish(n, threshold) && market.brazil;
-    const note = marketNote(market) || null;
+    // rest waits for a person, with the reason when it may not be from Brazil
+    // or when the price or km is out of the ordinary (Phase 15a).
+    const unusual = unusualValues(
+      {
+        priceCents: n.priceCents,
+        km: n.km,
+        yearModel: n.yearModel,
+        modelName: getModel(n.modelId!)!.name,
+      },
+      n.priceCents === null ? [] : await priceReference(tx, n.modelId!),
+      now,
+    );
+    const publish = canPublish(n, threshold) && market.brazil && !unusual.reasons.length;
+    const note = joinNotes(marketNote(market), unusual.note);
     const place = fillLocation(
       { city: n.city, uf: n.uf },
       { sourceCity: post.default_city, sourceUf: post.default_uf, phone: n.contactPhone },
@@ -409,12 +421,20 @@ export async function reprocessEditedCaptions(
   options: { limit?: number } = {},
 ): Promise<ReprocessStats> {
   const posts = await sql<
-    (RawPostRow & { listing_id: string; price_cents: string | null; km: number | null })[]
+    (RawPostRow & {
+      listing_id: string;
+      status: string;
+      model_id: string | null;
+      year_model: number | null;
+      review_note: string | null;
+      price_cents: string | null;
+      km: number | null;
+    })[]
   >`
     select rp.id, rp.ig_media_id, rp.caption, rp.ig_username, rp.posted_at,
       s.type as source_type,
       case when s.type = 'ig_business_account' then s.ig_biography end as bio,
-      l.id as listing_id, l.price_cents, l.km
+      l.id as listing_id, l.status, l.model_id, l.year_model, l.review_note, l.price_cents, l.km
     from public.raw_posts rp
     join public.listing_sources ls on ls.raw_post_id = rp.id and ls.is_primary
     join public.listings l on l.id = ls.listing_id
@@ -479,15 +499,46 @@ export async function reprocessEditedCaptions(
 
     await sql.begin(async (tx) => {
       if (Object.keys(changes).length) {
+        const after = {
+          priceCents: changes.priceCents?.to ?? before.priceCents,
+          km: changes.km?.to ?? before.km,
+        };
+        // A new price or km out of the ordinary takes a listing on the site
+        // back to moderation (Phase 15a), with the reason for the moderator.
+        let hold: string | null = null;
+        if (post.status === "active" && post.model_id) {
+          // Only the values the edit changed.
+          const unusual = unusualValues(
+            {
+              priceCents: changes.priceCents ? after.priceCents : null,
+              km: changes.km ? after.km : null,
+              yearModel: post.year_model,
+              modelName: getModel(post.model_id)?.name ?? post.model_id,
+            },
+            changes.priceCents ? await priceReference(tx, post.model_id, post.listing_id) : [],
+            now,
+          );
+          if (unusual.reasons.length) hold = unusual.note;
+        }
         await tx`
           update public.listings set
-            price_cents = ${changes.priceCents?.to ?? before.priceCents},
-            km = ${changes.km?.to ?? before.km}
+            price_cents = ${after.priceCents},
+            km = ${after.km}
           where id = ${post.listing_id}`;
         await tx`
           insert into public.audit_log (actor, action, entity, entity_id, changes, note)
           values ('system:process-posts', 'listing.caption_update', 'listing', ${post.listing_id},
             ${tx.json(changes)}, 'Legenda editada no Instagram')`;
+        if (hold) {
+          await tx`
+            update public.listings set status = 'pending_review',
+              review_note = ${joinNotes(hold, post.review_note)}
+            where id = ${post.listing_id} and status = 'active'`;
+          await tx`
+            insert into public.audit_log (actor, action, entity, entity_id, changes, note)
+            values ('system:process-posts', 'listing.hold', 'listing', ${post.listing_id},
+              ${tx.json({ status: { from: "active", to: "pending_review" } })}, ${hold})`;
+        }
       }
       await tx`update public.raw_posts set reprocessed_at = ${now} where id = ${post.id}`;
     });

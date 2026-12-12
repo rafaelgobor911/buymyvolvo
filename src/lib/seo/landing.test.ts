@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   isIndexable,
   landingCounts,
+  listingLandingLinks,
   landingIntro,
   landingPath,
   resolveLanding,
@@ -74,6 +75,8 @@ describe("resolveLanding", () => {
   });
 });
 
+const ROW = { modelId: "xc60", engineId: null, trimId: null, uf: null, count: 1 };
+
 describe("landingCounts", () => {
   it("counts each combination, variants also for their parent", () => {
     const counts = landingCounts([
@@ -93,6 +96,48 @@ describe("landingCounts", () => {
     expect(get("/volvo/v40-cc")).toBe(3);
     expect(get("/volvo/v40")).toBe(3);
     expect(get("/volvo/v40/t4")).toBe(3);
+  });
+
+  it("dates each page by its newest listing", () => {
+    const older = new Date("2026-12-01T10:00:00Z");
+    const newer = new Date("2026-12-10T10:00:00Z");
+    const counts = landingCounts([
+      { modelId: "xc60", engineId: "t8", trimId: null, uf: "SP", count: 1, lastModified: newer },
+      { modelId: "xc60", engineId: "b5", trimId: null, uf: "PR", count: 1, lastModified: older },
+      { modelId: "xc60", engineId: "b5", trimId: null, uf: "PR", count: 1, lastModified: null },
+    ]);
+    expect(counts.get("/volvo/xc60")?.lastModified).toEqual(newer);
+    expect(counts.get("/volvo/xc60/pr")?.lastModified).toEqual(older);
+    expect(counts.get("/volvo/xc60/b5")?.lastModified).toEqual(older);
+    expect(landingCounts([{ ...ROW, lastModified: null }]).get("/volvo/xc60")).not.toHaveProperty(
+      "lastModified",
+    );
+  });
+
+  it("links a listing to the indexable pages it belongs to", () => {
+    const counts = [
+      ...landingCounts([
+        { modelId: "xc60", engineId: "t8", trimId: "inscription", uf: "SP", count: 2 },
+        { modelId: "xc60", engineId: "b5", trimId: null, uf: "PR", count: 1 },
+      ]).values(),
+    ];
+    expect(
+      listingLandingLinks(
+        { modelId: "xc60", engineId: "t8", trimId: "inscription", uf: "SP" },
+        counts,
+      ),
+    ).toEqual([
+      { path: "/volvo/xc60", label: "Todos os XC60", count: 3 },
+      { path: "/volvo/xc60/t8", label: "XC60 T8", count: 2 },
+      { path: "/volvo/xc60/inscription", label: "XC60 Inscription", count: 2 },
+      { path: "/volvo/xc60/sp", label: "XC60 em São Paulo", count: 2 },
+      { path: "/volvo/xc60/t8/sp", label: "XC60 T8 em São Paulo", count: 2 },
+      { path: "/volvo/xc60/inscription/sp", label: "XC60 Inscription em São Paulo", count: 2 },
+    ]);
+    // One listing of the B5 in Paraná: those pages stay out of the index, so no link.
+    expect(
+      listingLandingLinks({ modelId: "xc60", engineId: "b5", trimId: null, uf: "PR" }, counts),
+    ).toEqual([{ path: "/volvo/xc60", label: "Todos os XC60", count: 3 }]);
   });
 
   it("indexes models with 1 listing and deeper pages with 2", () => {

@@ -39,6 +39,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .sort((a, b) => a.depth - b.depth || b.count - a.count || a.path.localeCompare(b.path))
       .map((l) => ({
         url: absoluteUrl(l.path),
+        // When its newest listing went on the site.
+        ...(l.lastModified ? { lastModified: l.lastModified } : {}),
         changeFrequency: "daily" as const,
         priority: l.depth === 1 ? 0.8 : l.depth === 2 ? 0.6 : 0.5,
       })),

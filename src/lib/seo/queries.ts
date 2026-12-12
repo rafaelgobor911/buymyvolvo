@@ -13,9 +13,11 @@ export async function activeFacetRows(): Promise<FacetRow[]> {
         trim_id: string | null;
         uf: string | null;
         count: string;
+        last_modified: Date | null;
       }[]
     >`
-      select l.model_id, l.engine_id, l.trim_id, l.uf, count(*) as count
+      select l.model_id, l.engine_id, l.trim_id, l.uf, count(*) as count,
+        max(coalesce(l.published_at, l.first_seen_at)) as last_modified
       from public.listings l
       where l.status = 'active'
       group by 1, 2, 3, 4`;
@@ -25,6 +27,7 @@ export async function activeFacetRows(): Promise<FacetRow[]> {
       trimId: r.trim_id,
       uf: r.uf,
       count: Number(r.count),
+      lastModified: r.last_modified,
     }));
   });
 }

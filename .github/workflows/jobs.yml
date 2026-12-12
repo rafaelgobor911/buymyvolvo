@@ -32,10 +32,12 @@ on:
           - collect-hashtags
           - process-posts
           - send-search-alerts
+          - ping-indexnow
           - token-health
           - expire-listings
           - purge-stale-queue
           - publish-queue
+          - hold-unusual-values
       dry_run:
         description: "Ensaio (não grava nada)"
         type: boolean
@@ -66,7 +68,7 @@ jobs:
             hour=$((10#$(date -u +%H)))
             jobs=""
             [ $((hour % 3)) -eq 0 ] && jobs="collect-business-discovery"
-            jobs="$jobs collect-hashtags process-posts send-search-alerts"
+            jobs="$jobs collect-hashtags process-posts send-search-alerts ping-indexnow"
             [ "$hour" -eq 9 ] && jobs="$jobs token-health expire-listings purge-stale-queue"
           fi
           echo "jobs=$jobs" >> "$GITHUB_OUTPUT"

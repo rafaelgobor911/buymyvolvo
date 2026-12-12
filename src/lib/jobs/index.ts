@@ -15,6 +15,8 @@ import { prefilter } from "@/lib/extraction/prefilter";
 
 import { collectBusinessDiscovery, collectHashtags } from "./collect";
 import type { JobDeps, JobOptions } from "./deps";
+import { holdUnusualValues } from "./hold-unusual";
+import { pingIndexNow } from "./indexnow";
 import { expireListings, tokenHealth } from "./maintenance";
 import { publishQueue } from "./publish-queue";
 import { purgeStaleQueue } from "./purge";
@@ -144,6 +146,12 @@ export const JOBS = {
     lockSeconds: 600,
     run: (ctx: JobContext, deps: JobDeps) => sendSearchAlerts(ctx, deps),
   },
+  "ping-indexnow": {
+    description:
+      "Avisa o Bing (IndexNow) dos anúncios que entraram, foram vendidos ou removidos desde a última vez (a cada 1h)",
+    lockSeconds: 120,
+    run: (ctx: JobContext, deps: JobDeps) => pingIndexNow(ctx, deps),
+  },
   "purge-stale-queue": {
     description:
       "Apaga de vez a fila antiga: anúncios nunca publicados e sem autorização, e posts com mais dias que o limite (diário)",
@@ -155,6 +163,12 @@ export const JOBS = {
       "Publica de uma vez a fila da moderação, com as checagens que ainda pedem uma pessoa (uma vez, na volta ao contato direto)",
     lockSeconds: 300,
     run: (ctx: JobContext) => publishQueue(ctx),
+  },
+  "hold-unusual-values": {
+    description:
+      "Devolve à moderação os anúncios no ar com preço ou km fora do comum (uma vez, na Fase 15a)",
+    lockSeconds: 300,
+    run: (ctx: JobContext) => holdUnusualValues(ctx),
   },
 } satisfies Record<
   string,
@@ -169,7 +183,7 @@ export type JobName = keyof typeof JOBS;
 export const JOB_NAMES = Object.keys(JOBS) as JobName[];
 export const isJobName = (value: string): value is JobName => value in JOBS;
 /** Run once by hand (admin or workflow), never by `npm run job -- all`. */
-export const ONE_OFF_JOBS: readonly JobName[] = ["publish-queue"];
+export const ONE_OFF_JOBS: readonly JobName[] = ["publish-queue", "hold-unusual-values"];
 /** What `all` runs: collection, processing and maintenance, in this order. */
 export const ROUTINE_JOB_NAMES = JOB_NAMES.filter((name) => !ONE_OFF_JOBS.includes(name));
 

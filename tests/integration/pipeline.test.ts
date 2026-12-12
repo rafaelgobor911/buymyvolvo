@@ -91,6 +91,29 @@ const ANSWERS: Record<string, Extraction | "error"> = {
   },
   // The seller edited the caption of [a]: new price and km.
   "[r]": { ...base, price: 229900, price_text: "R$ 229.900", km: 42000, km_text: "42.000 km" },
+  // Misread numbers: a price far above the XC60s on the site and 20 km on a 2019 car.
+  "[p]": {
+    ...base,
+    year_fab: 2019,
+    year_model: 2019,
+    km: 20,
+    km_text: "20 km",
+    price: 1750000,
+    price_text: "R$ 1.750.000",
+    phones: ["(41) 90000-0106"],
+  },
+  // The caption of [k] (on the site) edited to 300 km on a 2021 car.
+  "[q]": {
+    ...base,
+    model: "XC90",
+    year_fab: 2021,
+    year_model: 2021,
+    price: 300000,
+    price_text: "R$ 300.000",
+    km: 300,
+    km_text: "300 km",
+    phones: ["(41) 90000-0105"],
+  },
 };
 
 const extract = vi.fn(async (input: ExtractInput): Promise<ExtractResult> => {
@@ -321,5 +344,48 @@ describe.skipIf(!url)("extraction pipeline (database)", () => {
     expect((await listingOf("test-k"))?.status).toBe("active");
     // test-d still fails with the stub: back to "error", never published.
     expect(await statusOf("test-d")).toBe("error");
+  });
+
+  it("a price or km out of the ordinary waits for a person, with the reason (15a)", async () => {
+    await addPost(
+      "test-p",
+      "[p] Vendo XC60 T8 Inscription 2019, 20 km, R$ 1.750.000. (41) 90000-0106",
+    );
+    const stats = await processPendingRawPosts(sql, { extract, now: () => NOW });
+    expect(stats.outcomes.moderation).toBe(1);
+    const p = (await listingOf("test-p"))!;
+    expect(p.status).toBe("pending_review");
+    const [row] = await sql<{ review_note: string }[]>`
+      select review_note from listings where id = ${p.id}`;
+    expect(row!.review_note.replaceAll("\u00a0", " ")).toMatch(
+      /^Preço fora do comum para o XC60: R\$ 1\.750\.000 \(os anúncios dele costumam ir até R\$ [\d.]+\)\. Km baixa demais para um carro 2019: 20 km\.$/,
+    );
+  });
+
+  it("an edit to a price or km out of the ordinary takes the listing back to moderation", async () => {
+    const k = (await listingOf("test-k"))!;
+    expect(k.status).toBe("active");
+    await sql`
+      update raw_posts set
+        caption = '[q] Vendo Volvo XC90 T8 2021, 300 km, R$ 300.000. (41) 90000-0105',
+        caption_changed_at = ${NOW}
+      where ig_media_id = 'test-k'`;
+    const stats = await reprocessEditedCaptions(sql, { extract, now: () => NOW });
+    expect(stats).toMatchObject({ checked: 1, updated: 1 });
+    const [row] = await sql<{ status: string; km: number; review_note: string }[]>`
+      select status, km, review_note from listings where id = ${k.id}`;
+    expect(row).toEqual({
+      status: "pending_review",
+      km: 300,
+      review_note: "Km baixa demais para um carro 2021: 300 km.",
+    });
+    const [entry] = await sql<{ actor: string; action: string; changes: unknown }[]>`
+      select actor, action, changes from audit_log
+      where entity = 'listing' and entity_id = ${k.id} order by at desc, id desc limit 1`;
+    expect(entry).toEqual({
+      actor: "system:process-posts",
+      action: "listing.hold",
+      changes: { status: { from: "active", to: "pending_review" } },
+    });
   });
 });

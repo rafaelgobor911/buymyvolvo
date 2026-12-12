@@ -27,6 +27,7 @@ import { formatInteger } from "@/lib/listings/format";
 import { searchListings, searchStats } from "@/lib/listings/queries";
 import { resolveSearch } from "@/lib/search/filters";
 import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo/json-ld";
+import { shareImageMetadata } from "@/lib/seo/share-image";
 import { absoluteUrl, site } from "@/lib/site";
 
 const GUIDE_LISTINGS = 6;
@@ -55,7 +56,13 @@ export async function generateMetadata(props: PageProps<"/guia/[modelo]">): Prom
     alternates: { canonical: guidePath(guide) },
     // Drafts render for review but stay out of the index until the owner approves them.
     robots: guide.reviewed ? undefined : { index: false, follow: true },
-    openGraph: { title, description, type: "article", url: guidePath(guide) },
+    openGraph: {
+      title,
+      description,
+      type: "article",
+      url: guidePath(guide),
+      images: shareImageMetadata(`/og${guidePath(guide)}`, title),
+    },
   };
 }
 
@@ -77,6 +84,7 @@ export default async function GuidePage(props: PageProps<"/guia/[modelo]">) {
           dateModified: guide.updatedAt,
           site: { name: site.name, url: absoluteUrl("/") },
           about: facts.models.map((m) => `Volvo ${m.name}`),
+          image: absoluteUrl(`/og${guidePath(guide)}`),
         })}
       />
       <JsonLd

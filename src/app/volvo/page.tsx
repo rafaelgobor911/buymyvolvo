@@ -3,16 +3,19 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { JsonLd } from "@/components/json-ld";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatInteger } from "@/lib/listings/format";
+import { collectionPageJsonLd } from "@/lib/seo/json-ld";
 import { landingPath } from "@/lib/seo/landing";
 import { activeLandingCounts } from "@/lib/seo/queries";
+import { absoluteUrl } from "@/lib/site";
 import { modelsForSelect } from "@/lib/taxonomy";
 
 export const metadata: Metadata = {
-  title: "Volvo à venda por modelo",
+  title: "Volvo usados e seminovos à venda por modelo",
   description:
-    "Volvo seminovos e usados à venda no Brasil, organizados por modelo: XC60, XC40, XC90, S60, V40, EX30 e outros. Anúncios de lojas e particulares.",
+    "Volvo usados e seminovos à venda no Brasil, organizados por modelo: XC60, XC40, XC90, S60, V40, EX30 e outros. Anúncios de lojas e particulares.",
   alternates: { canonical: "/volvo" },
 };
 
@@ -21,7 +24,7 @@ export default function ModelsIndexPage() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
       <header className="flex max-w-3xl flex-col gap-3">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Volvo à venda por modelo
+          Volvo usados e seminovos à venda por modelo
         </h1>
         <p className="text-lg text-muted-foreground">
           Escolha o modelo para ver os anúncios ativos, a faixa de preços pedidos e o que checar
@@ -60,6 +63,19 @@ async function ModelList() {
   );
   return (
     <div className="flex flex-col gap-10">
+      <JsonLd
+        data={collectionPageJsonLd({
+          url: absoluteUrl("/volvo"),
+          name: "Volvo usados e seminovos à venda por modelo",
+          description: metadata.description as string,
+          siteUrl: absoluteUrl("/"),
+          total: withListings.length,
+          items: withListings.map(({ model }) => ({
+            name: `Volvo ${model.name} usados e seminovos (${formatInteger(counts.get(model.id)!)} ${counts.get(model.id) === 1 ? "anúncio" : "anúncios"})`,
+            url: absoluteUrl(landingPath({ modelId: model.id })),
+          })),
+        })}
+      />
       {withListings.length > 0 && (
         <section aria-labelledby="com-anuncios" className="flex flex-col gap-4">
           <h2 id="com-anuncios" className="text-xl font-semibold tracking-tight">

@@ -4,7 +4,7 @@ export const site = {
   name: publicEnv.NEXT_PUBLIC_SITE_NAME,
   url: publicEnv.NEXT_PUBLIC_SITE_URL,
   description:
-    "Buscador de anúncios de Volvo seminovos e usados no Brasil, reunindo lojas e particulares em um só lugar.",
+    "Volvo usados e seminovos à venda no Brasil: anúncios de lojas e particulares reunidos em um só lugar, com os preços pedidos e o que checar antes de comprar.",
   locale: "pt-BR",
   /** The project's Instagram (claim codes are sent to it by Direct). */
   instagramHandle: "buymyvolvo",

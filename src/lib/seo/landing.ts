@@ -49,6 +49,10 @@ export interface Landing {
   searchParams: Record<string, string>;
 }
 
+/** The page's title and H1, in the words of a search: "Volvo XC60 T8 usados e seminovos à venda em São Paulo". */
+export const landingHeading = (landing: Landing) =>
+  `${landing.name} usados e seminovos à venda${landing.where ? ` ${landing.where}` : ""}`;
+
 /** Fewer active listings than this → the page renders but stays out of the index and sitemap. */
 export function minListingsToIndex(depth: Landing["depth"]): number {
   return depth === 1 ? 1 : 2;
@@ -176,12 +180,16 @@ export interface FacetRow {
   trimId: string | null;
   uf: string | null;
   count: number;
+  /** When the newest of these listings went on the site. */
+  lastModified?: Date | null;
 }
 
 export interface LandingCount extends LandingKey {
   path: string;
   depth: Landing["depth"];
   count: number;
+  /** When the newest listing of the page went on the site (the sitemap's lastmod). */
+  lastModified?: Date;
 }
 
 /**
@@ -191,12 +199,16 @@ export interface LandingCount extends LandingKey {
  */
 export function landingCounts(rows: FacetRow[]): Map<string, LandingCount> {
   const out = new Map<string, LandingCount>();
-  const add = (key: LandingKey, count: number) => {
+  const add = (key: LandingKey, count: number, lastModified: Date | null | undefined) => {
     const landing = buildLanding(key);
     if (!landing) return;
     const current = out.get(landing.path);
-    if (current) current.count += count;
-    else
+    if (current) {
+      current.count += count;
+      if (lastModified && (!current.lastModified || lastModified > current.lastModified)) {
+        current.lastModified = lastModified;
+      }
+    } else
       out.set(landing.path, {
         modelId: landing.model.id,
         engineId: landing.engine?.id,
@@ -205,6 +217,7 @@ export function landingCounts(rows: FacetRow[]): Map<string, LandingCount> {
         path: landing.path,
         depth: landing.depth,
         count,
+        ...(lastModified ? { lastModified } : {}),
       });
   };
   for (const row of rows) {
@@ -218,12 +231,13 @@ export function landingCounts(rows: FacetRow[]): Map<string, LandingCount> {
       ...(trim?.parentId ? [{ trimId: trim.parentId }] : []),
     ];
     const uf = row.uf ? ufFromSegment(row.uf.toLowerCase()) : undefined;
+    const at = row.lastModified;
     for (const modelId of models) {
-      add({ modelId }, row.count);
-      if (uf) add({ modelId, uf }, row.count);
+      add({ modelId }, row.count, at);
+      if (uf) add({ modelId, uf }, row.count, at);
       for (const v of versions) {
-        add({ ...v, modelId }, row.count);
-        if (uf) add({ ...v, modelId, uf }, row.count);
+        add({ ...v, modelId }, row.count, at);
+        if (uf) add({ ...v, modelId, uf }, row.count, at);
       }
     }
   }
@@ -232,6 +246,54 @@ export function landingCounts(rows: FacetRow[]): Map<string, LandingCount> {
 
 export const isIndexable = (c: { depth: Landing["depth"]; count: number }) =>
   c.count >= minListingsToIndex(c.depth);
+
+export interface LandingLink {
+  path: string;
+  /** "XC60 T8 em São Paulo" */
+  label: string;
+  count: number;
+}
+
+/**
+ * Links from a listing to the indexable pages it belongs to (Phase 15a): its
+ * model, then the model with its engine or trim, its state, and both, each with
+ * its count of active listings. Pages that would stay out of the index are left
+ * out, so the links only point at pages worth a visit.
+ */
+export function listingLandingLinks(
+  listing: { modelId: string; engineId: string | null; trimId: string | null; uf: string | null },
+  counts: readonly LandingCount[],
+): LandingLink[] {
+  const byPath = new Map(counts.map((c) => [c.path, c]));
+  const modelId = listing.modelId;
+  const uf = listing.uf ? ufFromSegment(listing.uf.toLowerCase()) : undefined;
+  const versions: Array<Pick<LandingKey, "engineId" | "trimId">> = [
+    ...(listing.engineId ? [{ engineId: listing.engineId }] : []),
+    ...(listing.trimId ? [{ trimId: listing.trimId }] : []),
+  ];
+  const keys: LandingKey[] = [
+    { modelId },
+    ...versions.map((v) => ({ modelId, ...v })),
+    ...(uf ? [{ modelId, uf }, ...versions.map((v) => ({ modelId, ...v, uf }))] : []),
+  ];
+  const links: LandingLink[] = [];
+  for (const key of keys) {
+    const landing = buildLanding(key);
+    const count = landing && byPath.get(landing.path);
+    if (!landing || !count || !isIndexable(count)) continue;
+    if (links.some((l) => l.path === landing.path)) continue;
+    const name = landing.name.replace(/^Volvo /, "");
+    links.push({
+      path: landing.path,
+      label:
+        landing.depth === 1
+          ? `Todos os ${name}`
+          : `${name}${landing.where ? ` ${landing.where}` : ""}`,
+      count: count.count,
+    });
+  }
+  return links;
+}
 
 // ---------------------------------------------------------------------------
 // Short descriptive text, generated from the taxonomy (reviewed by the owner)

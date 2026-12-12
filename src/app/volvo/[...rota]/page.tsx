@@ -7,7 +7,7 @@ import { cache, Suspense } from "react";
 
 import { AlertForm } from "@/components/alerts/alert-form";
 import { JsonLd } from "@/components/json-ld";
-import { ListingGrid } from "@/components/listing-card";
+import { ListingGrid, listingTitle } from "@/components/listing-card";
 import { PriceSummary } from "@/components/price-summary";
 import { Skeleton } from "@/components/ui/skeleton";
 import { checklistFor, MADE_BY_SWEDEN_URL } from "@/content/checklists";
@@ -19,10 +19,11 @@ import { formatInteger, formatPrice } from "@/lib/listings/format";
 import { searchListings, searchStats, type SearchStats } from "@/lib/listings/queries";
 import { PAGE_SIZE, resolveSearch } from "@/lib/search/filters";
 import { UFS } from "@/lib/search/places";
-import { breadcrumbJsonLd } from "@/lib/seo/json-ld";
+import { breadcrumbJsonLd, collectionPageJsonLd } from "@/lib/seo/json-ld";
 import {
   type Landing,
   LANDING_ROOT,
+  landingHeading,
   landingIntro,
   landingPath,
   type LandingCount,
@@ -31,6 +32,7 @@ import {
   UF_IN,
 } from "@/lib/seo/landing";
 import { activeLandingCounts } from "@/lib/seo/queries";
+import { shareImageMetadata } from "@/lib/seo/share-image";
 import { absoluteUrl } from "@/lib/site";
 import { engineFuelShort, TRIM_MEANING } from "@/lib/taxonomy/explain";
 
@@ -42,13 +44,10 @@ const loadStats = cache(async (path: string) => {
   return searchStats(resolveSearch(resolved.landing.searchParams));
 });
 
-const heading = (landing: Landing) =>
-  `${landing.name} à venda${landing.where ? ` ${landing.where}` : ""}`;
-
 function describe(landing: Landing, stats: SearchStats): string {
   const where = landing.where ? ` ${landing.where}` : " no Brasil";
   if (stats.total === 0) {
-    return `${landing.name} seminovos e usados${where}: anúncios de lojas e particulares reunidos em um só lugar.`;
+    return `${landing.name} usados e seminovos à venda${where}: anúncios de lojas e particulares reunidos em um só lugar.`;
   }
   const count = `${formatInteger(stats.total)} ${stats.total === 1 ? "anúncio" : "anúncios"}`;
   const prices =
@@ -57,7 +56,7 @@ function describe(landing: Landing, stats: SearchStats): string {
         ? ` Preço pedido: ${formatPrice(stats.priceMinCents)}.`
         : ` Preços pedidos de ${formatPrice(stats.priceMinCents)} a ${formatPrice(stats.priceMaxCents)}.`
       : "";
-  return `${count} de ${landing.name} seminovos e usados${where}, de lojas e particulares.${prices}`;
+  return `${count} de ${landing.name} usados e seminovos${where}, de lojas e particulares.${prices}`;
 }
 
 export async function generateMetadata(props: PageProps<"/volvo/[...rota]">): Promise<Metadata> {
@@ -68,7 +67,7 @@ export async function generateMetadata(props: PageProps<"/volvo/[...rota]">): Pr
   const { landing } = resolved;
   const stats = await loadStats(landing.path);
   if (!stats) return { robots: { index: false } };
-  const title = heading(landing);
+  const title = landingHeading(landing);
   const description = describe(landing, stats);
   return {
     title,
@@ -77,7 +76,13 @@ export async function generateMetadata(props: PageProps<"/volvo/[...rota]">): Pr
     // Empty or thin combinations render for visitors but stay out of the index.
     robots:
       stats.total >= minListingsToIndex(landing.depth) ? undefined : { index: false, follow: true },
-    openGraph: { title, description, type: "website", url: landing.path },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      url: landing.path,
+      images: shareImageMetadata(`/og${landing.path}`, title),
+    },
   };
 }
 
@@ -122,7 +127,20 @@ async function LandingView({ params }: { params: Promise<{ rota: string[] }> }) 
   return (
     <>
       <JsonLd
-        data={breadcrumbJsonLd(crumbs.map((c) => ({ name: c.label, url: absoluteUrl(c.path) })))}
+        data={[
+          breadcrumbJsonLd(crumbs.map((c) => ({ name: c.label, url: absoluteUrl(c.path) }))),
+          collectionPageJsonLd({
+            url: absoluteUrl(landing.path),
+            name: landingHeading(landing),
+            description: stats ? describe(landing, stats) : landingHeading(landing),
+            siteUrl: absoluteUrl("/"),
+            total,
+            items: result.items.map((item) => ({
+              name: `Volvo ${listingTitle(item)}`,
+              url: absoluteUrl(`/anuncio/${item.slug}`),
+            })),
+          }),
+        ]}
       />
       <nav aria-label="Navegação estrutural" className="text-sm text-muted-foreground">
         <ol className="flex flex-wrap items-center gap-1.5">
@@ -145,7 +163,7 @@ async function LandingView({ params }: { params: Promise<{ rota: string[] }> }) 
 
       <header className="flex max-w-3xl flex-col gap-3">
         <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          {heading(landing)}
+          {landingHeading(landing)}
         </h1>
         <p className="text-lg text-muted-foreground">
           {total === 0
@@ -374,7 +392,7 @@ interface Crumb {
 
 function breadcrumbs(landing: Landing): Crumb[] {
   const crumbs: Crumb[] = [
-    { path: LANDING_ROOT, label: "Volvo à venda", short: "Volvo à venda" },
+    { path: LANDING_ROOT, label: "Volvo usados e seminovos", short: "Volvo usados" },
     {
       path: landingPath({ modelId: landing.model.id }),
       label: `Volvo ${landing.model.name}`,
@@ -394,7 +412,7 @@ function breadcrumbs(landing: Landing): Crumb[] {
     });
   }
   if (landing.uf) {
-    crumbs.push({ path: landing.path, label: heading(landing), short: UFS[landing.uf] });
+    crumbs.push({ path: landing.path, label: landingHeading(landing), short: UFS[landing.uf] });
   }
   return crumbs;
 }

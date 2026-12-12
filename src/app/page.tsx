@@ -61,6 +61,8 @@ export default function HomePage() {
           name: site.name,
           url: absoluteUrl("/"),
           instagram: site.instagramHandle,
+          description: site.description,
+          logo: absoluteUrl("/apple-icon.png"),
         })}
       />
       <section className="border-b border-border/70">
@@ -68,11 +70,11 @@ export default function HomePage() {
           <div className="hero-enter flex min-w-0 flex-col gap-8">
             <div className="flex max-w-3xl flex-col gap-4">
               <h1 className="text-4xl font-semibold tracking-tight text-balance text-foreground sm:text-5xl">
-                Encontre seu próximo Volvo.
+                Encontre seu próximo Volvo usado.
               </h1>
               <p className="max-w-xl text-lg text-pretty text-muted-foreground">
-                Anúncios de seminovos e usados de lojas e particulares do Brasil inteiro, reunidos
-                em um só lugar.
+                Volvo usados e seminovos de lojas e particulares do Brasil inteiro, reunidos em um
+                só lugar.
               </p>
               <Suspense fallback={<span aria-hidden className="block h-5" />}>
                 <ActiveCount />

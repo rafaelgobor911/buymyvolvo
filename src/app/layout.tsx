@@ -16,10 +16,14 @@ const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.name}: Volvo seminovos e usados`, template: `%s | ${site.name}` },
+  title: {
+    default: `Volvo usados e seminovos à venda | ${site.name}`,
+    template: `%s | ${site.name}`,
+  },
   description: site.description,
   applicationName: site.name,
   openGraph: { type: "website", locale: "pt_BR", siteName: site.name },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

@@ -49,6 +49,8 @@ export interface JobDeps {
   siteUrl(): string;
   /** Public URL of a licensed photo (small size), or null where photos are not served. */
   photoUrl(storagePath: string): string | null;
+  /** HTTP for calls outside the Graph API (IndexNow); replaced in tests. */
+  fetch: typeof fetch;
 }
 
 export function createJobDeps(
@@ -59,6 +61,7 @@ export function createJobDeps(
     mailer?: Mailer;
     siteUrl?: string;
     photoUrl?: (storagePath: string) => string | null;
+    fetch?: typeof fetch;
   } = {},
 ): JobDeps {
   let graph: GraphClient | undefined;
@@ -110,5 +113,6 @@ export function createJobDeps(
     alertKey: () => requireKeys(env, ["HASH_SALT"]).HASH_SALT,
     siteUrl: () => options.siteUrl ?? publicEnv.NEXT_PUBLIC_SITE_URL,
     photoUrl: (storagePath) => options.photoUrl?.(storagePath) ?? null,
+    fetch: options.fetch ?? ((input, init) => fetch(input, init)),
   };
 }

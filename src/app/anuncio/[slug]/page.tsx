@@ -32,12 +32,16 @@ import { leadParams, type ListingForAnalytics, viewItemParams } from "@/lib/anal
 import { db } from "@/lib/db/client";
 import { publicEnv } from "@/lib/env/public";
 import { isBot, isPrefetch } from "@/lib/leads/request";
+import { formatInteger } from "@/lib/listings/format";
 import { getListingBySlug, getSimilarListings, type ListingDetail } from "@/lib/listings/queries";
 import { instagramEmbedUrl, instagramPostUrl, instagramProfileUrl } from "@/lib/instagram/embed";
 import { recordView } from "@/lib/listings/views";
 import { listingRecalls } from "@/lib/recalls/recalls";
 import { breadcrumbJsonLd, carJsonLd } from "@/lib/seo/json-ld";
-import { landingPath, LANDING_ROOT } from "@/lib/seo/landing";
+import { landingPath, LANDING_ROOT, listingLandingLinks } from "@/lib/seo/landing";
+import { activeLandingCounts } from "@/lib/seo/queries";
+import { shareImageMetadata } from "@/lib/seo/share-image";
+import { listingPageTitle } from "@/lib/seo/titles";
 import { nameParts } from "@/lib/taxonomy/explain";
 import { alertLabel, canonicalAlertParams } from "@/lib/alerts/filters";
 import { alertsAvailable } from "@/lib/alerts/server";
@@ -48,10 +52,11 @@ import { FUEL_LABELS, getModel, TRANSMISSION_LABELS } from "@/lib/taxonomy";
 const loadListing = cache(getListingBySlug);
 
 export async function generateMetadata(props: PageProps<"/anuncio/[slug]">): Promise<Metadata> {
+  await connection();
   const { slug } = await props.params;
   const listing = await loadListing(slug);
   if (!listing) return { title: "Anúncio não encontrado", robots: { index: false } };
-  const title = `Volvo ${listingTitle(listing)} ${formatYears(listing.yearFab, listing.yearModel)}`;
+  const title = listingPageTitle({ ...listing, name: listingTitle(listing) }, new Date());
   const facts = [
     listing.priceCents !== null && formatPrice(listing.priceCents),
     listing.km !== null && formatKm(listing.km),
@@ -72,17 +77,10 @@ export async function generateMetadata(props: PageProps<"/anuncio/[slug]">): Pro
       description,
       type: "website",
       url: `/anuncio/${listing.slug}`,
-      ...(cover
-        ? {
-            images: [
-              {
-                url: cover.url,
-                width: cover.width ?? undefined,
-                height: cover.height ?? undefined,
-              },
-            ],
-          }
-        : {}),
+      // The seller's first photo; without photos, the generated plate with the car's data.
+      images: cover
+        ? [{ url: cover.url, width: cover.width ?? undefined, height: cover.height ?? undefined }]
+        : shareImageMetadata(`/og/anuncio/${listing.slug}`, title),
     },
   };
 }
@@ -108,7 +106,12 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
     }
   }
   const now = new Date();
-  const similar = await getSimilarListings(listing.modelId, listing.id, 3);
+  const [similar, counts] = await Promise.all([
+    getSimilarListings(listing.modelId, listing.id, 3),
+    activeLandingCounts(),
+  ]);
+  // The model, engine, trim and state pages this car belongs to (only indexable ones).
+  const landingLinks = listingLandingLinks(listing, counts);
   const canContact = listing.status === "active" && contactChannel(listing) !== null;
   const handle = sellerHandle(listing);
   const title = listingTitle(listing);
@@ -169,7 +172,7 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
               available: true,
             }),
             breadcrumbJsonLd([
-              { name: "Volvo à venda", url: absoluteUrl(LANDING_ROOT) },
+              { name: "Volvo usados e seminovos", url: absoluteUrl(LANDING_ROOT) },
               { name: baseModelName, url: absoluteUrl(landingPath({ modelId: baseModelId })) },
               { name: `Volvo ${title}`, url },
             ]),
@@ -180,7 +183,7 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
             <Link href={LANDING_ROOT} className="-my-3 inline-flex py-3 hover:text-foreground">
-              Volvo à venda
+              Volvo usados
             </Link>
           </li>
           <li aria-hidden>/</li>
@@ -339,12 +342,27 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
         />
       )}
 
-      {similar.length > 0 && (
+      {(similar.length > 0 || landingLinks.length > 0) && (
         <section aria-labelledby="similares" className="flex flex-col gap-4">
           <h2 id="similares" className="text-xl font-semibold tracking-tight">
             Outros {listing.modelName} à venda
           </h2>
-          <ListingGrid listings={similar} now={now} />
+          {similar.length > 0 && <ListingGrid listings={similar} now={now} />}
+          {landingLinks.length > 0 && (
+            <ul aria-label={`Mais ${listing.modelName} à venda`} className="flex flex-wrap gap-2">
+              {landingLinks.map((link) => (
+                <li key={link.path}>
+                  <Link
+                    href={link.path}
+                    className="inline-flex h-11 items-center gap-2 rounded-full border border-border px-4 text-sm hover:border-primary/40 hover:bg-accent sm:h-9"
+                  >
+                    {link.label}
+                    <span className="text-muted-foreground">{formatInteger(link.count)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
     </div>

@@ -107,18 +107,67 @@ export function breadcrumbJsonLd(items: Array<{ name: string; url: string }>) {
   };
 }
 
-export function websiteJsonLd(input: { name: string; url: string; instagram: string }) {
+/** The site's organization node, referenced by `@id` from the other blocks (one entity for search engines and AI answers). */
+export const organizationId = (siteUrl: string) => `${siteUrl.replace(/\/$/, "")}/#organization`;
+
+export function websiteJsonLd(input: {
+  name: string;
+  url: string;
+  instagram: string;
+  description: string;
+  logo: string;
+}) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${input.url.replace(/\/$/, "")}/#website`,
     name: input.name,
     url: input.url,
+    description: input.description,
     inLanguage: "pt-BR",
     publisher: {
       "@type": "Organization",
+      "@id": organizationId(input.url),
       name: input.name,
       url: input.url,
+      logo: input.logo,
+      description: input.description,
+      areaServed: { "@type": "Country", name: "Brasil" },
+      knowsAbout: ["Volvo usados", "Volvo seminovos", "Compra de carro usado"],
       sameAs: [`https://www.instagram.com/${input.instagram}/`],
+    },
+  };
+}
+
+/**
+ * A page that lists listings (model, version and state pages): what it is and
+ * the listings it shows, in order.
+ */
+export function collectionPageJsonLd(input: {
+  url: string;
+  name: string;
+  description: string;
+  siteUrl: string;
+  total: number;
+  items: Array<{ name: string; url: string }>;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: input.name,
+    description: input.description,
+    url: input.url,
+    inLanguage: "pt-BR",
+    isPartOf: { "@id": `${input.siteUrl.replace(/\/$/, "")}/#website` },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: input.total,
+      itemListElement: input.items.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.name,
+        url: item.url,
+      })),
     },
   };
 }
@@ -131,7 +180,14 @@ export function articleJsonLd(input: {
   dateModified: string;
   site: { name: string; url: string };
   about: string[];
+  image?: string;
 }) {
+  const organization = {
+    "@type": "Organization",
+    "@id": organizationId(input.site.url),
+    name: input.site.name,
+    url: input.site.url,
+  };
   return {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -142,7 +198,8 @@ export function articleJsonLd(input: {
     inLanguage: "pt-BR",
     dateModified: input.dateModified,
     about: input.about.map((name) => ({ "@type": "Thing", name })),
-    author: { "@type": "Organization", name: input.site.name, url: input.site.url },
-    publisher: { "@type": "Organization", name: input.site.name, url: input.site.url },
+    ...(input.image ? { image: input.image } : {}),
+    author: organization,
+    publisher: organization,
   };
 }

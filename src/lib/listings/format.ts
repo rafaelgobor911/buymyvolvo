@@ -51,6 +51,9 @@ export const formatKm = (km: number | null | undefined) =>
 
 export const formatInteger = (value: number) => integer.format(value);
 
+/** The year in Brazil (UTC−3) at `now`. */
+export const brazilYear = (now: Date) => new Date(now.getTime() - 3 * 3600 * 1000).getUTCFullYear();
+
 export function formatYears(
   yearFab: number | null | undefined,
   yearModel: number | null | undefined,

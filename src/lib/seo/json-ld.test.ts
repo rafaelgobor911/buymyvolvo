@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { articleJsonLd, breadcrumbJsonLd, carJsonLd, serializeJsonLd } from "@/lib/seo/json-ld";
+import {
+  articleJsonLd,
+  breadcrumbJsonLd,
+  carJsonLd,
+  collectionPageJsonLd,
+  organizationId,
+  serializeJsonLd,
+  websiteJsonLd,
+} from "@/lib/seo/json-ld";
 
 const base = {
   url: "https://buymyvolvo.com.br/anuncio/volvo-xc60-t8-2020-sp-abc12",
@@ -95,6 +103,53 @@ describe("articleJsonLd", () => {
       inLanguage: "pt-BR",
       about: [{ "@type": "Thing", name: "Volvo XC60" }],
       publisher: { "@type": "Organization", name: "Buy My Volvo" },
+    });
+  });
+});
+
+describe("site and collection pages", () => {
+  it("names one organization that the other blocks point to", () => {
+    const site = websiteJsonLd({
+      name: "Buy My Volvo",
+      url: "https://x/",
+      instagram: "buymyvolvo",
+      description: "Volvo usados.",
+      logo: "https://x/apple-icon.png",
+    });
+    expect(site.publisher["@id"]).toBe("https://x/#organization");
+    expect(organizationId("https://x")).toBe("https://x/#organization");
+    const article = articleJsonLd({
+      url: "https://x/guia/xc60",
+      headline: "Guia",
+      description: "d",
+      dateModified: "2026-12-05",
+      site: { name: "Buy My Volvo", url: "https://x/" },
+      about: [],
+      image: "https://x/og/guia/xc60",
+    });
+    expect(article.publisher["@id"]).toBe("https://x/#organization");
+    expect(article.image).toBe("https://x/og/guia/xc60");
+  });
+
+  it("lists a page's listings in order", () => {
+    const page = collectionPageJsonLd({
+      url: "https://x/volvo/xc60",
+      name: "Volvo XC60 usados e seminovos à venda",
+      description: "2 anúncios",
+      siteUrl: "https://x/",
+      total: 2,
+      items: [
+        { name: "Volvo XC60 T8", url: "https://x/anuncio/a" },
+        { name: "Volvo XC60 T5", url: "https://x/anuncio/b" },
+      ],
+    });
+    expect(page.isPartOf["@id"]).toBe("https://x/#website");
+    expect(page.mainEntity.numberOfItems).toBe(2);
+    expect(page.mainEntity.itemListElement[1]).toEqual({
+      "@type": "ListItem",
+      position: 2,
+      name: "Volvo XC60 T5",
+      url: "https://x/anuncio/b",
     });
   });
 });
