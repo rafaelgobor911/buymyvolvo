@@ -4,8 +4,9 @@
  * never imports the Next.js-only DB client.
  *
  * Order (PROMPT.md §7.5): blocklist → pre-filter → extraction → normalization
- * and coherence → blocklist (phone) → deduplication → moderation (every new
- * listing waits for the seller's authorization since Phase 8a).
+ * and coherence → blocklist (phone) → deduplication → publish or moderation.
+ * Since Phase 14 a listing goes on the site by itself when the data is good
+ * (`canPublish`) and the post is clearly from Brazil (`brazilMarket`).
  * Idempotent: a raw_post leaves `pending` exactly once, and a post already
  * linked to a listing is never linked again.
  */
@@ -20,7 +21,8 @@ import { addUsage, emptyUsage, estimateCostUsd, type TokenUsage } from "./cost";
 import { dedupeKey, isLikelySameCar } from "./dedupe";
 import { type ExtractInput, type ExtractResult, ExtractionError } from "./extract";
 import { fillLocation } from "./location";
-import { hasMinimumFields, type NormalizedListing, normalizeExtraction } from "./normalize";
+import { brazilMarket, marketNote } from "./market";
+import { canPublish, type NormalizedListing, normalizeExtraction } from "./normalize";
 import { prefilter, type PrefilterOrigin } from "./prefilter";
 import { EXTRACTION_PROMPT_VERSION } from "./prompt";
 
@@ -38,8 +40,8 @@ export type PipelineOutcome =
   | "prefiltered_out"
   | "not_listing"
   | "error"
-  /** Good data, waiting for the seller's authorization (nothing is published automatically). */
-  | "ready"
+  /** Good data from Brazil: on the site. */
+  | "published"
   | "moderation"
   | "merged"
   | "skipped_removed";
@@ -258,7 +260,8 @@ export async function processRawPost(
     bio: post.bio ?? null,
     now,
   });
-  const details = { ...base, prefilter: filter, extraction: result.output, normalized: n };
+  const market = brazilMarket(caption, { origin: prefilterOrigin(post.source_type) });
+  const details = { ...base, prefilter: filter, market, extraction: result.output, normalized: n };
 
   if (!n.isListing || !n.modelId) {
     await finish(sql, post.id, "not_listing", details, result);
@@ -291,9 +294,10 @@ export async function processRawPost(
       return "merged" as const;
     }
 
-    // Intermediated model (Phase 8a): nothing goes public without the seller's
-    // authorization. Good data only means the admin can invite the seller now.
-    const ready = n.confidence >= threshold && hasMinimumFields(n);
+    // Direct contact (Phase 14): good data from Brazil goes on the site; the
+    // rest waits for a person, with the reason when it may not be from Brazil.
+    const publish = canPublish(n, threshold) && market.brazil;
+    const note = marketNote(market) || null;
     const place = fillLocation(
       { city: n.city, uf: n.uf },
       { sourceCity: post.default_city, sourceUf: post.default_uf, phone: n.contactPhone },
@@ -314,18 +318,18 @@ export async function processRawPost(
         slug, status, origin, model_id, engine_id, trim_id, version_text, year_fab, year_model,
         km, price_cents, city, uf, color, transmission, fuel, options, summary_ptbr, seller_type,
         contact_phone_e164, contact_ig_username, confidence, red_flags, first_seen_at,
-        last_seen_at, dedupe_key, uf_from_ddd
+        last_seen_at, dedupe_key, uf_from_ddd, review_note
       ) values (
-        ${slug}, 'pending_review', 'instagram', ${n.modelId}, ${n.engineId},
+        ${slug}, ${publish ? "active" : "pending_review"}, 'instagram', ${n.modelId}, ${n.engineId},
         ${n.trimId}, ${n.versionText}, ${n.yearFab}, ${n.yearModel}, ${n.km}, ${n.priceCents},
         ${place.city}, ${place.uf}, ${n.color}, ${n.transmission}, ${n.fuel}, ${n.options},
         ${n.summary || null}, ${n.sellerType}, ${n.contactPhone}, ${n.contactIgUsername},
-        ${n.confidence}, ${n.redFlags}, ${post.posted_at ?? now}, ${now}, ${key}, ${place.ufFromDdd}
+        ${n.confidence}, ${n.redFlags}, ${post.posted_at ?? now}, ${now}, ${key}, ${place.ufFromDdd}, ${note}
       ) returning id`;
     await tx`
       insert into public.listing_sources (listing_id, raw_post_id, is_primary)
       values (${listing!.id}, ${post.id}, true)`;
-    return ready ? ("ready" as const) : ("moderation" as const);
+    return publish ? ("published" as const) : ("moderation" as const);
   });
 
   await finish(sql, post.id, "extracted", { ...details, outcome }, result);
@@ -358,7 +362,7 @@ export async function processPendingRawPosts(
       prefiltered_out: 0,
       not_listing: 0,
       error: 0,
-      ready: 0,
+      published: 0,
       moderation: 0,
       merged: 0,
       skipped_removed: 0,

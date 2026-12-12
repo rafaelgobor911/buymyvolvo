@@ -10,7 +10,6 @@ import {
   moderationModels,
   moderationPage,
   moderationQueue,
-  NEEDS_AUTHORIZATION,
   nextInQueue,
   queueNeighbors,
   saveListing,
@@ -169,11 +168,7 @@ describe.skipIf(!url)("admin (database)", () => {
       current,
     );
     if (!parsed.ok) throw new Error(JSON.stringify(parsed.errors));
-    // Nothing goes public without the seller's authorization (Phase 8a).
-    expect(
-      await saveListing(sql, { id: pendingId, patch: parsed.patch, approve: true, ...ADMIN }),
-    ).toEqual({ ok: false, error: NEEDS_AUTHORIZATION });
-    await sql`update listings set authorized_at = now() where id = ${pendingId}`;
+    // Direct contact (Phase 14): approving no longer waits for the seller's authorization.
     const result = await saveListing(sql, {
       id: pendingId,
       patch: parsed.patch,
@@ -294,9 +289,9 @@ describe.skipIf(!url)("admin (database)", () => {
     const dashboard = await loadDashboard(sql);
     expect(dashboard.pending).toBeGreaterThan(0);
     const hrefs = dashboard.alerts.map((a) => a.href);
-    expect(hrefs).toContain("/admin/moderacao?etapa=contatar");
-    // The seed's commission is not defined: inviting sellers is blocked until it is.
-    expect(dashboard.alerts.map((a) => a.text).join(" ")).toMatch(/comissão fixa/);
+    expect(hrefs).toContain("/admin/moderacao");
+    // The intermediated model's settings (commission, Buy My Volvo's numbers) no longer alert.
+    expect(dashboard.alerts.map((a) => a.text).join(" ")).not.toMatch(/comissão|WhatsApp do Buy/);
 
     await expect(sql`update audit_log set note = 'x'`).rejects.toThrow(/append-only/);
     await expect(sql`delete from audit_log`).rejects.toThrow(/append-only/);

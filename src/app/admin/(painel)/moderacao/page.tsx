@@ -128,8 +128,8 @@ async function QueueView({
         </p>
       )}
       <p className="text-sm text-muted-foreground">
-        Nenhum anúncio vai ao ar sem a autorização do vendedor: revise os dados, envie o convite e
-        aprove quando ele autorizar.
+        Anúncios com dados bons e sinais claros de que são do Brasil vão ao ar sozinhos. Aqui ficam
+        os que pedem uma pessoa: revise os dados e aprove ou rejeite.
       </p>
       <form
         action="/admin/moderacao"
@@ -162,10 +162,7 @@ async function QueueView({
           </Link>
         )}
       </form>
-      <nav
-        aria-label="Etapas da autorização"
-        className="flex flex-wrap gap-1 border-b border-border"
-      >
+      <nav aria-label="Partes da fila" className="flex flex-wrap gap-1 border-b border-border">
         {QUEUE_STEPS.map((s) => {
           const n = s.status ? counts[s.status] : inModel;
           const current = s === step;
@@ -219,9 +216,11 @@ async function QueueView({
                     )}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:justify-end">
-                    <Badge variant="outline" className={OUTREACH_STYLE[item.outreach]}>
-                      {OUTREACH_LABELS[item.outreach]}
-                    </Badge>
+                    {(item.outreach === "authorized" || item.outreach === "declined") && (
+                      <Badge variant="outline" className={OUTREACH_STYLE[item.outreach]}>
+                        {OUTREACH_LABELS[item.outreach]}
+                      </Badge>
+                    )}
                     {item.redFlags
                       .filter((f) => f !== "sem_contato")
                       .map((f) => (

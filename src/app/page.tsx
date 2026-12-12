@@ -31,8 +31,8 @@ const STEPS = [
     text: "Modelo, versão, ano, km, preço e cidade organizados lado a lado, de lojas e particulares.",
   },
   {
-    title: "Fale com a gente",
-    text: "Um toque abre o nosso WhatsApp com a mensagem pronta. Confirmamos os detalhes e fazemos a ponte com o vendedor.",
+    title: "Fale com o vendedor",
+    text: "Um toque abre o WhatsApp do vendedor com a mensagem pronta, dizendo que você viu o carro aqui.",
   },
 ] as const;
 
@@ -166,7 +166,7 @@ export default function HomePage() {
   );
 }
 
-/** The hero's one hard fact: how many reviewed, seller-authorized Volvos are on the site now. */
+/** The hero's one hard fact: how many Volvos are on the site now. */
 async function ActiveCount() {
   await connection();
   const count = await countActiveListings();
@@ -174,8 +174,7 @@ async function ActiveCount() {
   return (
     <p className="text-sm text-muted-foreground">
       <span className="font-semibold text-foreground tabular-nums">{formatInteger(count)}</span>{" "}
-      {count === 1 ? "Volvo à venda agora" : "Volvos à venda agora"}, cada um revisado e autorizado
-      pelo vendedor.
+      {count === 1 ? "Volvo à venda agora" : "Volvos à venda agora"}, de lojas e particulares.
     </p>
   );
 }

@@ -522,3 +522,29 @@ A tela de Moderação mostrava só os 100 primeiros da fila (havia 295 esperando
 - **Páginas:** 50 por página, com links numerados (Anterior, 1 2 3…, Próxima) e "51–100 de 295 anúncios".
 - **Filtro por modelo:** lista com os modelos que estão na fila e quantos anúncios cada um tem; combina com as abas das etapas (A contatar, Convite enviado, Autorizados), que passam a contar dentro do modelo escolhido. O título continua com o total da fila.
 - **Página do anúncio:** anterior/próximo (e os atalhos J/K), "3 de 15" e a volta à fila respeitam o filtro; depois de aprovar, rejeitar ou registrar a recusa, abre o próximo do mesmo filtro, na ordem que o moderador via. Sem migration.
+
+## Fase 14: contato direto (v3)
+
+Pedido do dono do produto (11/12/2026): voltar ao modelo de agregador ("vamos começar simples mas vamos começar"). Os anúncios entram no site sem esperar a autorização do vendedor; o comprador fala direto com o vendedor, com uma mensagem dizendo que viu o carro no Buy My Volvo; o Buy My Volvo acompanha os contatos com as lojas para saber se a venda saiu; a cobrança (por anúncio ou por venda) vem depois. Decisões dele: anúncios entram sozinhos, conferindo se são do Brasil ("notei que passaram alguns que não são do Brasil no filtro anterior"); fotos do post no site, deixando claro que é anúncio de terceiro (escolheu a **incorporação oficial do Instagram**); publicar a fila de 295; acompanhamento 3 dias depois do contato; manter o formulário "Anuncie", gratuito e com CPF, para medir a procura. Duas etapas: 14a (contato direto) e 14b (acompanhamento).
+
+### 14a (em revisão)
+
+- **Banco** (`20261211120000_direct_contact.sql`): sai a exigência de `authorized_at` para `active`; a política pública volta a `status in ('active','sold','expired')`; a checagem da comissão em `listing_outreach` vira "autorizado tem termos"; a mensagem padrão do comprador volta a "Olá! Vi seu Volvo…" (só se ainda for a padrão da 8a). Nenhum anúncio muda de status na migration.
+- **Pipeline:** publica sozinho com `canPublish` (confiança, campos mínimos, nenhum problema que bloqueia) e `brazilMarket` (`extraction/market.ts`: sinais fortes e fracos de Brasil e de fora, com nota para a moderação). O pré-filtro das hashtags usa a mesma checagem.
+- **Fila de 295:** job `publish-queue`, uma vez, com ensaio antes. Ignora a confiança, mas segura campos mínimos, post que pode não ser do Brasil, resumo com contato ou copiado, repasse/ágio com sinal, modelo não vendido no Brasil, blocklist e vendedor que recusou o convite.
+- **Contato:** `/r` grava o lead e vai para o WhatsApp do vendedor; sem telefone, para `/r/direct/<código>` (mensagem para copiar + Direct ou post). Anúncio fictício continua em `/r/previa`.
+- **Página do anúncio:** crédito "Anúncio de @loja no Instagram", aviso "Anúncio de terceiro…" (quem vende é o vendedor; o site não participa da negociação nem recebe pelo carro), incorporação oficial do post (sem legenda, sem copiar nada; em modo de prévia, um quadro no lugar), botão "Falar com o vendedor no WhatsApp/Instagram".
+- **Admin:** moderação com "Todos" e "Autorizados", nota do anúncio na primeira linha, aprovar sem autorização; Configurações só com a mensagem do comprador e a operação; painel de autorização só para o que já tem autorização ou recusa.
+- **Formulário "Anuncie":** gratuito, sem comissão, com CPF; condições novas. Links de convite antigos mostram "Este convite não vale mais".
+- **Textos jurídicos** (rascunhos): Termos do Anunciante v3, Termos de Uso e Privacidade de `2026-12-11` (contato direto, incorporação do Instagram, acompanhamento com vendedores).
+- **Fica para a cobrança:** `authorized_at`, `listing_outreach`, `lib/authorization/` e as configurações da 8a (fora da tela).
+
+**Pendências e perguntas da 14a:**
+
+- Exemplos dos anúncios de fora do Brasil que passaram (códigos), para conferir a nova checagem.
+- Revisão jurídica: divulgação de anúncio de terceiro com incorporação do Instagram (sem cópia) e o crédito à loja.
+- A incorporação depende do Instagram: post apagado ou conta privada mostra o quadro do Instagram; o card da busca continua com a placa.
+
+### 14b (planejada)
+
+- Configuração `lead_followup_after_days` (3); tela **Acompanhamento** no admin com os contatos de 3 dias atrás por loja, a mensagem pronta para perguntar se a venda saiu e o registro do resultado (`leads.outcome`); números no início do admin.

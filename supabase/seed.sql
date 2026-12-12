@@ -122,9 +122,8 @@ values
   ('00000000-0000-4000-8000-000000000060', 'invited', now() - interval '1 day', 'system:seed', null, null, null),
   ('00000000-0000-4000-8000-000000000064', 'authorized', now() - interval '2 days', 'system:seed', now() - interval '2 days', 'demo', 100),
   ('00000000-0000-4000-8000-000000000066', 'invited', now() - interval '1 day', 'system:seed', null, null, null);
-insert into public.app_settings (key, value, description) values
-  ('bmv_whatsapp_numbers', to_jsonb('+5520900000000'::text), 'WhatsApp do Buy My Volvo (fictício no seed)')
-on conflict (key) do update set value = excluded.value;
+update public.app_settings set value = to_jsonb('Olá! Vi seu Volvo {modelo} {versao} {ano} anunciado no {site} ({url}). Ainda está disponível? (ref. {ref})'::text) where key = 'whatsapp_message_template';
+update public.app_settings set value = to_jsonb(''::text) where key = 'bmv_whatsapp_numbers';
 update public.app_settings set value = '0' where key = 'seller_commission_brl';
 
 delete from public.blocklist where removal_request_id = '00000000-0000-4000-c000-000000000001';

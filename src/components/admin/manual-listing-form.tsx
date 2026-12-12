@@ -123,8 +123,8 @@ export function ManualListingForm() {
         {pending ? "Lendo o anúncio…" : "Ler o anúncio e criar"}
       </Button>
       <p className="text-xs text-muted-foreground">
-        O anúncio entra em Moderação → A contatar: revise os dados e envie o convite ao vendedor.
-        Nada vai ao ar sem a autorização dele.
+        O anúncio entra em Moderação: revise os dados e aprove para publicar. Nada vai ao ar sem a
+        autorização dele.
       </p>
     </form>
   );

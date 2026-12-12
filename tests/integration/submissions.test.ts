@@ -84,7 +84,8 @@ describe.skipIf(!url)("public listing form (database)", () => {
     const outreach = await getOutreach(sql, result.listingId);
     expect(outreach).toMatchObject({
       status: "authorized",
-      commissionCents: 150_000,
+      // Direct contact (Phase 14): free, no commission.
+      commissionCents: null,
       termsVersion: SELLER_TERMS_VERSION,
       seller: { name: "Pessoa Teste Formulário", type: "particular", phone: "+5547900000911" },
     });
@@ -217,10 +218,14 @@ describe.skipIf(!url)("public listing form (database)", () => {
       }),
     ).toMatchObject({ ok: false, code: "refused" });
 
+    // No commission to define any more: the form works with the setting at 0.
     await sql`update app_settings set value = '0' where key = 'seller_commission_brl'`;
-    expect(
-      await createPublicListing(sql, { listing: LISTING, ipHash: "ip-e", now: NOW }),
-    ).toMatchObject({ ok: false, code: "unavailable" });
-    await sql`update app_settings set value = '1500' where key = 'seller_commission_brl'`;
+    const free = await createPublicListing(sql, {
+      listing: { ...LISTING, phone: "+5547900000912" },
+      ipHash: "ip-e",
+      now: NOW,
+    });
+    expect(free).toMatchObject({ ok: true });
+    if (free.ok) created.push(free.listingId);
   });
 });

@@ -1,7 +1,8 @@
 /**
  * Contact click: GET /r/<listing code> records a lead and redirects (302) to
- * Buy My Volvo's WhatsApp with the pre-filled message (intermediated model,
- * Phase 8a). The seller's phone is never used here.
+ * the seller's WhatsApp with the pre-filled message, or, when the listing has
+ * no phone, to /r/direct/<ref> (the message to copy and the seller's Direct).
+ * The phone only ever appears in this redirect, never in page HTML.
  *
  * Not a click (no lead, no phone): prefetches get 204; bots and link previews
  * go to the listing page. No cookies; IP and user agent are kept only as
@@ -49,6 +50,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/r/[code]">) 
     case "listing":
       return redirect(`/anuncio/${result.slug}`);
     case "contact":
+      if (result.channel === "instagram") return redirect(`/r/direct/${result.refCode}`);
       return redirect(result.fictitious ? `/r/previa/${result.refCode}` : result.url);
   }
 }

@@ -35,6 +35,7 @@ on:
           - token-health
           - expire-listings
           - purge-stale-queue
+          - publish-queue
       dry_run:
         description: "Ensaio (não grava nada)"
         type: boolean

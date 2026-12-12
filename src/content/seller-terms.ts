@@ -3,10 +3,12 @@
  * CLAUDE.md): valores comerciais ficam "[a definir]" até a decisão do dono do
  * produto. Mudou o texto? Crie uma versão nova: os aceites guardam a versão.
  *
- * Versão de 16/11/2026: modelo intermediado (Fase 8a). O vendedor aceita estes
- * termos na página de autorização (/autorizar/...) ou ao reivindicar o anúncio.
+ * Versão de 11/12/2026: contato direto (Fase 14), gratuito nesta fase. O
+ * vendedor aceita estes termos no formulário "Anuncie seu Volvo" ou ao
+ * reivindicar o anúncio. A versão anterior (2026-11-19-rascunho) descrevia o
+ * modelo intermediado da Fase 8a.
  */
-export const SELLER_TERMS_VERSION = "2026-11-19-rascunho";
+export const SELLER_TERMS_VERSION = "2026-12-11-rascunho";
 
 export const SELLER_TERMS = {
   title: "Termos do Anunciante",
@@ -16,51 +18,54 @@ export const SELLER_TERMS = {
     {
       heading: "1. O que é o serviço",
       paragraphs: [
-        "O [NOME_DO_SITE] divulga anúncios de Volvo seminovos e usados e intermedeia o contato entre compradores e vendedores: os interessados falam com o [NOME_DO_SITE], que os atende e os apresenta ao vendedor.",
-        "O [NOME_DO_SITE] não é dono dos veículos, não recebe o pagamento do carro e não garante o negócio. Preço final, condições, documentação, vistoria e entrega são combinados entre comprador e vendedor.",
+        "O [NOME_DO_SITE] reúne anúncios de Volvo seminovos e usados. Os interessados falam direto com o vendedor, pelo WhatsApp ou pelo Instagram do anúncio, com uma mensagem dizendo que viram o carro no [NOME_DO_SITE].",
+        "O [NOME_DO_SITE] não é dono dos veículos, não vende os carros, não participa da negociação, não recebe o pagamento do carro e não garante o negócio. Preço final, condições, documentação, vistoria e entrega são combinados entre comprador e vendedor.",
       ],
     },
     {
-      heading: "2. Autorização do anúncio",
+      heading: "2. Cadastro do anúncio",
       paragraphs: [
-        "Um anúncio só aparece no site depois que o vendedor autoriza a divulgação e a intermediação. Ao autorizar, você declara ser o anunciante ou ter poderes para representá-lo e que as informações do anúncio são verdadeiras.",
-        "Para autorizar ou cadastrar um anúncio, você informa o seu CPF (no caso de loja, o CPF do responsável e, se quiser, o CNPJ da loja), usado só para identificar quem anuncia e para o contrato de intermediação.",
-        "A autorização não tem exclusividade: você pode continuar anunciando e vendendo o carro por outros meios.",
+        "Ao cadastrar um anúncio, você declara ser o anunciante ou ter poderes para representá-lo e que as informações do anúncio são verdadeiras. O anúncio vai ao ar depois de uma conferência dos dados.",
+        "Para cadastrar, você informa o seu CPF (no caso de loja, o CPF do responsável e, se quiser, o CNPJ da loja), usado só para identificar quem anuncia.",
+        "Não há exclusividade: você pode continuar anunciando e vendendo o carro por outros meios.",
+        "O [NOME_DO_SITE] também mostra anúncios publicados em posts públicos do Instagram, com o crédito ao perfil que publicou. O dono do anúncio pode retirá-lo ou reivindicá-lo a qualquer momento, pelos links da página do anúncio.",
       ],
     },
     {
-      heading: "3. Comissão",
+      heading: "3. Preço do serviço",
       paragraphs: [
-        "A comissão é um valor fixo, pago pelo vendedor, informado na página de autorização antes do aceite. O valor aceito fica registrado junto com a autorização.",
-        "A comissão só é devida se o carro for vendido para um comprador apresentado pelo [NOME_DO_SITE], identificado pelo código de referência do contato (por exemplo, VX-7K3P9), inclusive se o negócio for fechado diretamente entre as partes depois da apresentação. Nada é devido se a venda for para alguém que não chegou pelo [NOME_DO_SITE].",
-        "Forma e prazo de pagamento: [a definir].",
+        "Anunciar no [NOME_DO_SITE] é gratuito nesta fase, sem comissão sobre a venda.",
+        "Se o [NOME_DO_SITE] passar a cobrar (por anúncio ou por venda), as condições e os valores serão informados antes e só valerão para você depois de um novo aceite.",
       ],
     },
     {
       heading: "4. Como o anúncio aparece",
       paragraphs: [
-        "O anúncio mostra os dados do carro, um resumo escrito pelo [NOME_DO_SITE] e as fotos do item 5. O nome, o telefone, o perfil e a marca da loja ou do vendedor não aparecem: os interessados falam com o WhatsApp do [NOME_DO_SITE].",
+        "O anúncio mostra os dados do carro, um resumo escrito pelo [NOME_DO_SITE] ou a descrição que você escrever, as fotos do item 5 e, nos anúncios vindos do Instagram, o perfil que publicou o post.",
+        "O seu WhatsApp não aparece na página: ele é aberto, com a mensagem pronta, quando um interessado clica para falar com o vendedor. O seu nome, CPF, CNPJ e e-mail não aparecem no site.",
         "Podemos corrigir dados do anúncio para deixá-los coerentes com o que você informou, e recusar ou retirar anúncios com indício de fraude.",
       ],
     },
     {
       heading: "5. Fotos",
       paragraphs: [
-        "Você autoriza o [NOME_DO_SITE] a usar as fotos do anúncio que publicou no Instagram, ou que nos enviar, para exibi-las no site enquanto o anúncio estiver no ar. As fotos podem ser recortadas para retirar marcas, contatos e placas. Se houver marca d'água, podemos pedir as fotos originais.",
+        "Você autoriza o [NOME_DO_SITE] a exibir no site as fotos que nos enviar, enquanto o anúncio estiver no ar. As fotos podem ser recortadas para retirar marcas, contatos e placas.",
         "Você declara ter os direitos sobre as fotos. A licença é gratuita, não exclusiva e vale só para a divulgação deste anúncio.",
+        "Nos anúncios vindos do Instagram, as fotos aparecem pela incorporação oficial do Instagram: são exibidas pelo próprio Instagram, com o crédito ao perfil, e não são copiadas para o [NOME_DO_SITE].",
       ],
     },
     {
       heading: "6. Dados pessoais (LGPD)",
       paragraphs: [
-        "Guardamos o seu nome, WhatsApp e e-mail (se informado), e os dados de contato dos compradores interessados, somente para a intermediação: apresentar as partes, acompanhar a negociação e, quando devida, cobrar a comissão. Esses dados não são usados para outra finalidade, não são vendidos e só são compartilhados com a outra parte da negociação.",
+        "Guardamos o seu nome, WhatsApp, CPF, CNPJ e e-mail (os dois últimos se informados) para identificar quem anuncia, levar os interessados até você e, depois de um contato pelo site, perguntar se deu negócio. Esses dados não são usados para outra finalidade e não são vendidos.",
+        "Dos compradores, o [NOME_DO_SITE] não recebe a conversa nem os dados de contato: só registra que houve um clique, sem dado pessoal.",
         "Pedidos sobre seus dados podem ser feitos pelos canais indicados na Política de Privacidade.",
       ],
     },
     {
       heading: "7. Remoção",
       paragraphs: [
-        'Você pode retirar o anúncio a qualquer momento, pelo link "Remover" da página do anúncio ou pelo nosso WhatsApp. A comissão continua devida por vendas a compradores apresentados antes da remoção.',
+        'Você pode retirar o anúncio a qualquer momento, pelo link "Remover" da página do anúncio.',
       ],
     },
     {
@@ -72,7 +77,7 @@ export const SELLER_TERMS = {
     {
       heading: "9. Alterações e foro",
       paragraphs: [
-        "Estes termos podem mudar; uma versão nova pede um novo aceite e não altera a comissão de autorizações já dadas. Foro: [a definir].",
+        "Estes termos podem mudar; uma versão nova pede um novo aceite. Foro: [a definir].",
       ],
     },
   ],

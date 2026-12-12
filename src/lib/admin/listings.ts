@@ -60,7 +60,7 @@ export interface AdminListing extends ListingPatch {
   origin: ListingOrigin;
   confidence: number | null;
   isClaimed: boolean;
-  /** The seller authorized the intermediation (needed to publish). */
+  /** The seller accepted the Termos do Anunciante (form, 8a invitation). Not needed to publish since Phase 14. */
   authorizedAt: Date | null;
   /** Public description written by the seller (form or seller panel). */
   sellerDescription: string | null;
@@ -286,7 +286,7 @@ const ROW_SELECT = (sql: Sql | Tx) => sql`
   select l.id, l.short_id, l.status, m.name as model_name, e.name as engine_name,
     t.name as trim_name, l.year_model, l.price_cents, l.city, l.uf, l.confidence, l.red_flags,
     l.created_at,
-    coalesce(
+    coalesce(l.review_note,
       (select rp.extraction_json #>> '{normalized,issues,0,message}'
          from public.listing_sources ls join public.raw_posts rp on rp.id = ls.raw_post_id
          where ls.listing_id = l.id order by ls.is_primary desc limit 1),
@@ -511,9 +511,6 @@ export function diffPatch(before: ListingPatch, after: ListingPatch) {
 
 export type SaveResult = { ok: true; changed: number } | { ok: false; error: string };
 
-export const NEEDS_AUTHORIZATION =
-  'Falta a autorização do vendedor: envie o convite em "Autorização do vendedor".';
-
 async function audit(
   tx: Tx,
   entry: { actor: string; action: string; id: string; changes: object; note?: string | null },
@@ -549,9 +546,6 @@ export async function saveListing(
     const { patch } = input;
     if (input.approve && !publishable(patch)) {
       return { ok: false, error: "Para publicar, informe o ano-modelo e o preço ou um contato." };
-    }
-    if (input.approve && !row.authorized_at) {
-      return { ok: false, error: NEEDS_AUTHORIZATION };
     }
     const changes: Record<string, { from: unknown; to: unknown }> = diffPatch(toPatch(row), patch);
     const fieldChanges = { ...changes };
@@ -640,9 +634,6 @@ export async function setListingStatus(
     if (row.status === input.status) return { ok: true, changed: 0 };
     if (input.status === "active" && !publishable(toPatch(row))) {
       return { ok: false, error: "Para publicar, informe o ano-modelo e o preço ou um contato." };
-    }
-    if (input.status === "active" && !row.authorized_at) {
-      return { ok: false, error: NEEDS_AUTHORIZATION };
     }
     await tx`
       update public.listings set

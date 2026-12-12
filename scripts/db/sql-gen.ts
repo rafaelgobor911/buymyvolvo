@@ -4,6 +4,7 @@
  *  - supabase/seed.sql (fictitious listings, dev only)
  * `npm run db:generate` writes both files; a unit test keeps them in sync.
  */
+import { DEFAULT_MESSAGE_TEMPLATE } from "@/lib/leads/message";
 import { formatInteger, listingSlug } from "@/lib/listings/format";
 import {
   ENGINES,
@@ -358,12 +359,12 @@ export function generateSeedSql(): string {
         .join(",\n") + ";",
     );
   }
-  // Buyers write to a fictitious Buy My Volvo number (DDD 20): clicks show the
-  // preview page. The commission stays undefined (0) unless a test sets it.
+  // Direct contact (Phase 14): buyers write to the seller (DDD 20 in the seed:
+  // clicks show the preview page) with the default message. The settings of the
+  // intermediated model stay empty.
   out.push(
-    "insert into public.app_settings (key, value, description) values",
-    "  ('bmv_whatsapp_numbers', to_jsonb('+5520900000000'::text), 'WhatsApp do Buy My Volvo (fictício no seed)')",
-    "on conflict (key) do update set value = excluded.value;",
+    `update public.app_settings set value = to_jsonb(${lit(DEFAULT_MESSAGE_TEMPLATE)}::text) where key = 'whatsapp_message_template';`,
+    "update public.app_settings set value = to_jsonb(''::text) where key = 'bmv_whatsapp_numbers';",
     "update public.app_settings set value = '0' where key = 'seller_commission_brl';",
     "",
   );

@@ -44,7 +44,7 @@ async function PreviewView({ params }: { params: Promise<{ ref: string }> }) {
         <h1 className="text-2xl font-semibold tracking-tight">Prévia do contato</h1>
         <p className="text-pretty text-muted-foreground">
           Este contato é de demonstração ({preview.title}). Com um anúncio real, o clique abre o
-          WhatsApp do {site.name} com esta mensagem já escrita:
+          WhatsApp do vendedor com esta mensagem já escrita:
         </p>
       </div>
 
@@ -61,8 +61,8 @@ async function PreviewView({ params }: { params: Promise<{ ref: string }> }) {
       </figure>
 
       <p className="text-sm text-pretty text-muted-foreground">
-        O código identifica o anúncio e o contato na conversa com a nossa equipe. Não guardamos
-        nenhum dado seu neste clique.
+        A conversa é direta com o vendedor. O código mostra a ele que o contato veio do {site.name}.
+        Não guardamos nenhum dado seu neste clique.
       </p>
 
       <Link

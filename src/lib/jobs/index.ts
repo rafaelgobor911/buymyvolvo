@@ -16,6 +16,7 @@ import { prefilter } from "@/lib/extraction/prefilter";
 import { collectBusinessDiscovery, collectHashtags } from "./collect";
 import type { JobDeps, JobOptions } from "./deps";
 import { expireListings, tokenHealth } from "./maintenance";
+import { publishQueue } from "./publish-queue";
 import { purgeStaleQueue } from "./purge";
 import {
   type JobContext,
@@ -149,6 +150,12 @@ export const JOBS = {
     lockSeconds: 300,
     run: (ctx: JobContext) => purgeStaleQueue(ctx),
   },
+  "publish-queue": {
+    description:
+      "Publica de uma vez a fila da moderação, com as checagens que ainda pedem uma pessoa (uma vez, na volta ao contato direto)",
+    lockSeconds: 300,
+    run: (ctx: JobContext) => publishQueue(ctx),
+  },
 } satisfies Record<
   string,
   {
@@ -161,6 +168,10 @@ export const JOBS = {
 export type JobName = keyof typeof JOBS;
 export const JOB_NAMES = Object.keys(JOBS) as JobName[];
 export const isJobName = (value: string): value is JobName => value in JOBS;
+/** Run once by hand (admin or workflow), never by `npm run job -- all`. */
+export const ONE_OFF_JOBS: readonly JobName[] = ["publish-queue"];
+/** What `all` runs: collection, processing and maintenance, in this order. */
+export const ROUTINE_JOB_NAMES = JOB_NAMES.filter((name) => !ONE_OFF_JOBS.includes(name));
 
 export function runNamedJob(
   sql: Sql,

@@ -4,12 +4,15 @@
  * Hashtag searches return posts from the whole world, hence (3).
  */
 import { parseQuery } from "@/lib/search/parse-query";
+import { brazilMarket } from "./market";
 
 /**
  * Where the post came from. Shops on our curated Business Discovery list are
  * Brazilian, so their posts skip the Brazil check; hashtag posts come from
- * the whole world and need a strong Brazil signal (R$, +55 or a DDD phone).
- * Without an origin (tests, evals) the original, weaker rules apply.
+ * the whole world and need a strong Brazil signal (R$, +55 or a DDD phone)
+ * and must pass the market check (`brazilMarket`: no foreign currency, phone,
+ * wording or place). Without an origin (tests, evals) the original, weaker
+ * rules apply.
  */
 export type PrefilterOrigin = "business_discovery" | "hashtag";
 
@@ -88,7 +91,7 @@ export function prefilter(
     const strong = signals.brazil.some((s) => STRONG_BRAZIL.has(s));
     if (
       signals.brazil.length === 0 ||
-      (options.origin === "hashtag" && !strong) ||
+      (options.origin === "hashtag" && (!strong || !brazilMarket(caption).brazil)) ||
       (FOREIGN.test(text) && !signals.brazil.includes("R$"))
     ) {
       return result("not_brazil");

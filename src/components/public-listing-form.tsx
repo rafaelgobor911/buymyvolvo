@@ -393,8 +393,8 @@ export function PublicListingForm({
           </>
         ) : (
           <p className="text-sm text-muted-foreground">
-            O envio de fotos ainda não está disponível. Depois do cadastro, a nossa equipe pede as
-            fotos pelo WhatsApp.
+            O envio de fotos ainda não está disponível. Depois do cadastro, podemos pedir as fotos
+            pelo WhatsApp.
           </p>
         )}
       </fieldset>
@@ -402,7 +402,8 @@ export function PublicListingForm({
       <fieldset className="flex flex-col gap-5">
         <legend className="mb-4 text-xl font-semibold">Seus dados</legend>
         <p className="-mt-2 text-sm text-muted-foreground">
-          Não aparecem no anúncio. Servem só para a nossa equipe falar com você sobre esta venda.
+          Nome, CPF e e-mail não aparecem no anúncio. O WhatsApp recebe os interessados: ele não
+          aparece na página, só abre a conversa quando alguém clica para falar com o vendedor.
         </p>
         <SellerTypeChoice
           idPrefix="p"
@@ -490,7 +491,7 @@ export function PublicListingForm({
             >
               Termos do Anunciante
             </Link>
-            , incluindo a comissão e o uso das fotos que eu enviar.
+            , incluindo o uso das fotos que eu enviar.
           </span>
         </label>
         {error("terms") && (

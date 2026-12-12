@@ -20,7 +20,7 @@ import {
   setListingStatus,
 } from "@/lib/admin/listings";
 import { parseQueueFilter, queueQuery, withQuery } from "@/lib/admin/queue";
-import { parseSettingsForm, readSettings, saveSettings, SETTINGS } from "@/lib/admin/settings";
+import { parseSettingsForm, saveSettings, SETTINGS } from "@/lib/admin/settings";
 import { createInvite, recordDecline } from "@/lib/authorization/data";
 import { db } from "@/lib/db/client";
 import { adminDeletePhoto } from "@/lib/photos/data";
@@ -107,7 +107,7 @@ export async function setStatusAction(_prev: FormState, form: FormData): Promise
 export async function saveSettingsAction(_prev: FormState, form: FormData): Promise<FormState> {
   const admin = await requireAdmin();
   const input = Object.fromEntries(SETTINGS.map((s) => [s.key, str(form, s.key)]));
-  const parsed = parseSettingsForm(input, await readSettings(db()));
+  const parsed = parseSettingsForm(input);
   if (!parsed.ok) {
     return { status: "error", message: "Corrija os campos marcados.", errors: parsed.errors };
   }

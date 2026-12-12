@@ -1,5 +1,5 @@
 /**
- * The moderation queue's filter as the URL carries it (`?etapa=contatar&modelo=xc60`): shared by
+ * The moderation queue's filter as the URL carries it (`?etapa=autorizados&modelo=xc60`): shared by
  * the queue page, the listing page (previous/next) and the actions that open the next listing.
  * Pure.
  */
@@ -9,11 +9,13 @@ import { getModel } from "@/lib/taxonomy";
 /** Listings per page of the queue. */
 export const QUEUE_PAGE_SIZE = 50;
 
-/** Tabs: the steps of the seller authorization (`?etapa=`). */
+/**
+ * Tabs (`?etapa=`): the whole queue, and what a seller authorized (listing
+ * form, or an invitation of the intermediated model). Since Phase 14 there
+ * are no invitations, so "A contatar" and "Convite enviado" are gone.
+ */
 export const QUEUE_STEPS: { param: string; status: OutreachStatus | null; label: string }[] = [
   { param: "", status: null, label: "Todos" },
-  { param: "contatar", status: "to_contact", label: "A contatar" },
-  { param: "convidados", status: "invited", label: "Convite enviado" },
   { param: "autorizados", status: "authorized", label: "Autorizados" },
 ];
 
@@ -77,7 +79,7 @@ export function pageLinks(page: number, pages: number): (number | null)[] {
   ];
 }
 
-/** "etapa=contatar&modelo=xc60" (empty for the whole queue), plus extra parameters. */
+/** "etapa=autorizados&modelo=xc60" (empty for the whole queue), plus extra parameters. */
 export function queueQuery(filter: QueueFilter, extra: Record<string, string> = {}): string {
   const sp = new URLSearchParams();
   const step = QUEUE_STEPS.find((s) => s.status === filter.outreach && s.param);
@@ -90,7 +92,7 @@ export function queueQuery(filter: QueueFilter, extra: Record<string, string> = 
 /** A path with the filter's query string ("/admin/moderacao?modelo=xc60"). */
 export const withQuery = (path: string, query: string) => (query ? `${path}?${query}` : path);
 
-/** "XC60 · A contatar", or null for the whole queue. */
+/** "XC60 · Autorizados", or null for the whole queue. */
 export function queueFilterLabel(filter: QueueFilter): string | null {
   const parts = [
     filter.modelId ? (getModel(filter.modelId)?.name ?? filter.modelId) : null,

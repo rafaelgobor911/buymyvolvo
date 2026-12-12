@@ -159,21 +159,21 @@ Todo dia, a cada hora, aos 17 minutos (UTC):
 
 ### O que olhar
 
-- **Início do admin** (`/admin`): fila de moderação (anúncios a contatar e autorizados esperando aprovação), remoções vencendo (48 h), alertas de jobs e do token.
+- **Início do admin** (`/admin`): fila de moderação (anúncios que pedem revisão e os do formulário esperando aprovação), remoções vencendo (48 h), alertas de jobs e do token.
 - **E-mail do GitHub:** um job que responde diferente de 200 faz o workflow falhar e o GitHub avisa por e-mail.
 - **Remoções:** o compromisso público é confirmar em até 48 h (`/admin/remocoes`).
 - **Custo de IA:** os últimos 30 dias aparecem em `/admin/jobs`.
 
-### Intermediação (desde a Fase 8a)
+### Contato direto (desde a Fase 14)
 
-Nenhum anúncio vai ao ar sem a autorização do vendedor. Antes de tudo, em **Configurações → Intermediação**: o **WhatsApp do Buy My Volvo** (sem ele o botão de contato não aparece) e a **comissão fixa** (sem ela não dá para convidar).
+O anúncio de terceiro vai ao ar sozinho quando os dados estão bons e o post é claramente do Brasil; o botão leva o comprador ao WhatsApp (ou ao Instagram) do próprio vendedor, com a mensagem "Olá! Vi seu Volvo … anunciado no Buy My Volvo … (ref. VX-…)". A mensagem fica em **Configurações → Contato com o vendedor**.
 
-1. **Moderação → A contatar:** revise os dados do anúncio e clique em **Criar convite**. Anúncio que chegou por fora (WhatsApp, OLX, Webmotors, Marketplace): **Anúncios → Novo anúncio a partir de texto**, cole o texto e ele entra aqui.
-2. **Copiar mensagem** (ou **Abrir no WhatsApp do vendedor** / **Abrir o Direct do Instagram**) e envie. O link vale 30 dias; **Gerar novo link** invalida o anterior.
-3. Anúncio que chegou pelo formulário **Anuncie seu Volvo** já entra em **Autorizados**: confirme com o vendedor pelo WhatsApp (o número digitado não é comprovado), confira as fotos (dá para excluir) e siga para o passo 4.
-4. O vendedor abre o link, lê as condições e autoriza (pode autorizar de uma vez os outros carros dele que estão na fila). O anúncio vai para **Autorizados**, com nome, WhatsApp e a comissão aceita.
-5. **Aprovar e publicar** (atalho A). O comprador que clica no anúncio cai no WhatsApp do Buy My Volvo com o código `VX-…` na mensagem.
-6. Se o vendedor disser que não quer, use **O vendedor não quer: registrar recusa** (o anúncio é rejeitado; uma repostagem volta para a fila com o aviso).
+1. **Moderação:** só chega o que pede uma pessoa. A primeira linha de cada anúncio diz o motivo ("Pode não ser um anúncio do Brasil (…)", resumo com contato, campos faltando…). Corrija e **Aprove** (atalho A) ou **Rejeite** (R).
+2. **Formulário "Anuncie seu Volvo"** (gratuito): o anúncio entra em **Autorizados**. Confirme com o vendedor pelo WhatsApp (o número digitado não é comprovado), confira as fotos (dá para excluir) e aprove.
+3. **Anúncio que chegou por fora** (WhatsApp, OLX, Webmotors, Marketplace): **Anúncios → Novo anúncio a partir de texto**; ele entra na moderação.
+4. **Pedido de remoção ou reivindicação:** como antes (Remoções e Reivindicações). Loja que pedir para sair: confirme a remoção, que bloqueia telefone, @ e posts.
+
+**Uma vez, na volta ao contato direto:** o job **`publish-queue`** publica a fila que esperava autorização. Rode primeiro o ensaio (`/admin/jobs` → "Ensaio", ou **Jobs agendados** com o job `publish-queue` e "Ensaio" marcado) e confira os números (`published`, `held_*`); o alerta lista os códigos que podem não ser do Brasil. Depois rode de verdade. Rodar de novo é inofensivo: só publica o que ainda estiver na fila e passar nas checagens.
 
 ---
 

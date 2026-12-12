@@ -31,9 +31,9 @@ const OK_MESSAGES: Record<string, string> = {
   aprovado: "Anterior aprovado e publicado.",
   rejeitado: "Anterior rejeitado.",
   recusado: "Recusa do vendedor registrada; o anterior foi rejeitado.",
-  criado: "Anúncio criado a partir do texto. Confira os dados e crie o convite ao vendedor.",
+  criado: "Anúncio criado a partir do texto. Confira os dados e aprove para publicar.",
   criado_revisar:
-    "Anúncio criado a partir do texto. A leitura ficou incompleta: revise os dados antes de convidar o vendedor.",
+    "Anúncio criado a partir do texto. A leitura ficou incompleta: revise os dados antes de aprovar.",
 };
 
 export default function ModerationItemPage(props: PageProps<"/admin/moderacao/[id]">) {
@@ -214,12 +214,7 @@ async function ItemView({
             options={listingFormOptions(listing)}
             from="moderacao"
             queue={context}
-            canApprove={inQueue && !!listing.authorizedAt}
-            approveHint={
-              inQueue && !listing.authorizedAt
-                ? "Aprovar fica disponível depois da autorização do vendedor."
-                : undefined
-            }
+            canApprove={inQueue}
           />
           <p className="text-xs text-muted-foreground">
             Atalhos: A aprova · S salva · R vai para o motivo da rejeição · J próximo · K anterior ·

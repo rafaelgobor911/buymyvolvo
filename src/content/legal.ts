@@ -19,35 +19,35 @@ const DRAFT_NOTICE =
 
 export const TERMS_OF_USE: LegalDocument = {
   title: "Termos de Uso",
-  version: "2026-11-16-rascunho",
+  version: "2026-12-11-rascunho",
   draftNotice: DRAFT_NOTICE,
   sections: [
     {
       heading: "1. O que é o [NOME_DO_SITE]",
       paragraphs: [
-        "O [NOME_DO_SITE] divulga anúncios de Volvo seminovos e usados no Brasil e intermedeia o contato entre compradores e vendedores (lojas e particulares). Os anúncios vêm de posts do Instagram (lidos somente pela API oficial da Meta) ou de cadastro, e só aparecem no site depois que o vendedor autoriza a divulgação e a intermediação.",
-        "O [NOME_DO_SITE] não é dono dos veículos e não recebe pagamento pelo carro: a compra é feita diretamente com o vendedor. A comissão do [NOME_DO_SITE] é paga pelo vendedor; para o comprador, o serviço é gratuito.",
+        "O [NOME_DO_SITE] reúne anúncios de Volvo seminovos e usados no Brasil, de lojas e particulares. Os anúncios vêm de posts públicos do Instagram (lidos somente pela API oficial da Meta), com o crédito ao perfil que publicou, ou do cadastro feito pelo próprio vendedor no site.",
+        "Os anúncios são de terceiros: o [NOME_DO_SITE] divulga, mas não é dono dos veículos, não vende os carros, não participa da negociação e não recebe pagamento pelo carro. A compra é feita diretamente com o vendedor. O serviço é gratuito para o comprador.",
       ],
     },
     {
       heading: "2. Informações dos anúncios",
       paragraphs: [
-        "Os dados de cada anúncio (modelo, versão, ano, quilometragem, preço, cidade) vêm do anúncio do vendedor. Organizamos esses dados e escrevemos um resumo, que pode conter erros. Confirme as informações com a nossa equipe antes de fechar negócio.",
+        "Os dados de cada anúncio (modelo, versão, ano, quilometragem, preço, cidade) vêm do anúncio do vendedor. Organizamos esses dados e escrevemos um resumo, que pode conter erros. Confirme as informações com o vendedor antes de fechar negócio.",
         "Um anúncio pode já ter sido vendido ou alterado sem que o site saiba. Os preços mostrados são os pedidos pelos anunciantes, não uma avaliação do carro nem uma tabela de referência.",
       ],
     },
     {
-      heading: "3. Contato e intermediação",
+      heading: "3. Contato com o vendedor",
       paragraphs: [
-        "O botão de contato abre o WhatsApp do [NOME_DO_SITE] com uma mensagem pronta e um código de referência. Você pode editar a mensagem antes de enviar. Nossa equipe tira dúvidas, confirma a disponibilidade e apresenta você ao vendedor.",
-        "Para fazer essa ponte, guardamos os dados que você nos passar na conversa, somente para esta negociação (veja a Política de Privacidade).",
+        "O botão de contato abre o WhatsApp do vendedor com uma mensagem pronta, que diz que você viu o carro no [NOME_DO_SITE] e traz um código de referência. Você pode editar a mensagem antes de enviar. Quando o anúncio não tem WhatsApp, mostramos a mensagem para você copiar e enviar pelo Instagram do vendedor.",
+        "A conversa é só entre você e o vendedor: o [NOME_DO_SITE] não participa dela nem recebe o que é dito ali.",
       ],
     },
     {
       heading: "4. Cuidados na compra",
       paragraphs: [
         "Nunca pague sinal ou qualquer valor antes de ver o carro e conferir a documentação. Desconfie de preços muito abaixo do mercado, faça vistoria cautelar e uma avaliação mecânica independente, e confirme que quem vende é o dono do veículo ou está autorizado por ele.",
-        "O [NOME_DO_SITE] nunca pede pagamento pelo carro: o pagamento é feito ao vendedor.",
+        "O [NOME_DO_SITE] nunca pede pagamento pelo carro nem fala em nome do vendedor.",
       ],
     },
     {
@@ -60,7 +60,7 @@ export const TERMS_OF_USE: LegalDocument = {
       heading: "6. Marcas e conteúdo de terceiros",
       paragraphs: [
         "Volvo e os nomes dos modelos são marcas da Volvo Car Corporation, usadas aqui apenas para descrever os veículos anunciados. O [NOME_DO_SITE] não é afiliado à Volvo Car Corporation nem à rede de concessionárias.",
-        "Fotos e textos dos anúncios pertencem aos vendedores e são exibidos com a autorização deles.",
+        "Fotos e textos dos anúncios pertencem aos vendedores. As fotos enviadas pelo vendedor são exibidas com a autorização dele; as dos anúncios vindos do Instagram aparecem pela incorporação oficial do Instagram, exibidas pelo próprio Instagram, com o crédito ao perfil, sem cópia para o [NOME_DO_SITE]. Nunca mostramos a legenda completa, só um resumo com palavras nossas.",
       ],
     },
     {
@@ -84,7 +84,7 @@ export const TERMS_OF_USE: LegalDocument = {
 
 export const PRIVACY_POLICY: LegalDocument = {
   title: "Política de Privacidade",
-  version: "2026-12-05-rascunho",
+  version: "2026-12-11-rascunho",
   draftNotice: DRAFT_NOTICE,
   sections: [
     {
@@ -96,8 +96,9 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       heading: "2. Visitantes e compradores",
       paragraphs: [
-        "Você não precisa de conta para buscar ou entrar em contato. Quando você clica no botão de contato de um anúncio, registramos o anúncio, a data, o número do [NOME_DO_SITE] que recebeu o contato, a página de origem e os parâmetros de campanha do link (UTM), com um código de referência. Nesse clique não guardamos seu nome, telefone nem o endereço IP: guardamos apenas uma assinatura irreversível (hash com chave secreta) do IP e do navegador, usada para não contar o mesmo clique duas vezes e para evitar abuso.",
-        "Na conversa pelo WhatsApp, você fala com a equipe do [NOME_DO_SITE]. Os dados que você nos passar ali (por exemplo, nome e telefone) são usados somente para intermediar esta compra: apresentar você ao vendedor e acompanhar o resultado da negociação. Não usamos esses dados para outra finalidade e não os vendemos. Base legal: [a validar com o advogado].",
+        "Você não precisa de conta para buscar ou entrar em contato. Quando você clica no botão de contato de um anúncio, registramos o anúncio, a data, o canal (WhatsApp ou Instagram), a página de origem e os parâmetros de campanha do link (UTM), com um código de referência. Nesse clique não guardamos seu nome, telefone nem o endereço IP: guardamos apenas uma assinatura irreversível (hash com chave secreta) do IP e do navegador, usada para não contar o mesmo clique duas vezes e para evitar abuso.",
+        "A conversa com o vendedor acontece no WhatsApp ou no Instagram, direto entre vocês: o [NOME_DO_SITE] não recebe essa conversa. A mensagem pronta só diz o carro, que você o viu no [NOME_DO_SITE] e o código de referência.",
+        "Nos anúncios vindos do Instagram, a página mostra o post pela incorporação oficial do Instagram. Ao exibir o post, o Instagram (Meta) recebe dados técnicos do seu acesso, como o endereço IP e o navegador, conforme a política de privacidade dele.",
         "As visitas às páginas de anúncio são contadas apenas como um total por dia, sem nenhum dado de quem visitou.",
       ],
     },
@@ -113,11 +114,12 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       heading: "4. Anunciantes",
       paragraphs: [
-        "De anúncios publicados no Instagram, guardamos o @ da conta, o telefone e a cidade que o próprio anúncio publicou, os dados do carro e o link para o post. A legenda é lida por um serviço de inteligência artificial (Anthropic) para organizar esses dados e escrever um resumo. Usamos o contato publicado para pedir a autorização do vendedor; sem ela, o anúncio não é publicado. Base legal: [legítimo interesse, a validar com o advogado].",
-        "Anúncios que o vendedor nos manda ou que a nossa equipe copia à mão de outro site para pedir a autorização dele: guardamos o texto, o contato e o link do anúncio, só para a moderação e o convite. O texto também é lido pelo serviço de inteligência artificial e nunca é publicado.",
+        "De anúncios publicados em posts públicos do Instagram, guardamos o @ da conta, o telefone e a cidade que o próprio anúncio publicou, os dados do carro e o link para o post. A legenda é lida por um serviço de inteligência artificial (Anthropic) para organizar esses dados e escrever um resumo; ela nunca é publicada inteira. A página do anúncio mostra o @ e o post (pela incorporação oficial do Instagram); o telefone não aparece na página e só é usado para abrir o WhatsApp do vendedor quando um comprador clica em falar com ele. Base legal: [legítimo interesse, a validar com o advogado].",
+        "Depois de um contato pelo site, podemos falar com o vendedor (pelo contato do anúncio) para perguntar se deu negócio, e guardamos a resposta junto do código do contato, sem dado do comprador.",
+        "Anúncios que o vendedor nos manda ou que a nossa equipe copia à mão de outro site: guardamos o texto, o contato e o link do anúncio, só para a moderação. O texto também é lido pelo serviço de inteligência artificial e nunca é publicado.",
         'Quem cadastra o anúncio no formulário "Anuncie seu Volvo" informa os dados do carro, a cidade, nome, tipo (loja ou particular), WhatsApp, CPF (e o CNPJ, se for loja) e, se quiser, e-mail, e pode enviar fotos (gravadas sem metadados, como a localização). Para limitar abusos, guardamos uma assinatura irreversível (hash com chave secreta) do IP de quem enviou.',
-        "Quem autoriza a divulgação informa nome, tipo (loja ou particular), WhatsApp, CPF (e o CNPJ, se for loja) e, se quiser, e-mail. O CPF e o CNPJ servem só para identificar quem anuncia e para o contrato de intermediação, e nunca aparecem no site. Guardamos esses dados, a versão e a data do aceite dos Termos do Anunciante, a comissão aceita e a licença das fotos, somente para a intermediação e para a cobrança da comissão quando devida.",
-        "O nome, o telefone e o perfil do vendedor não aparecem no site: os compradores falam com o [NOME_DO_SITE].",
+        "O CPF e o CNPJ servem só para identificar quem anuncia e nunca aparecem no site. Guardamos também a versão e a data do aceite dos Termos do Anunciante e a licença das fotos. O WhatsApp informado no formulário é o contato do anúncio: não aparece na página e só abre a conversa quando um comprador clica em falar com o vendedor.",
+        "Vendedores que autorizaram anúncios no modelo anterior de intermediação (novembro e dezembro de 2026) tiveram guardados os mesmos dados, a comissão aceita e a licença das fotos; esses registros ficam pelo prazo da seção 7.",
         "Quem pede a remoção de um anúncio pode informar um contato (opcional). Para impedir que o mesmo anúncio volte a ser importado, guardamos o telefone, o @ e os posts do anúncio removido numa lista de bloqueio.",
         "Quem entra na área do vendedor fornece e-mail e nome (pelo login com Google), o nome de exibição, o tipo (loja ou particular) e, se quiser, um telefone. Guardamos também a versão e a data do aceite dos Termos do Anunciante e da licença das fotos. Fotos enviadas são gravadas sem metadados (como localização GPS e dados da câmera).",
       ],
@@ -134,15 +136,14 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       heading: "6. Com quem compartilhamos",
       paragraphs: [
-        "Na intermediação: o vendedor recebe os dados do comprador interessado (e vice-versa) quando for preciso para apresentar as partes e seguir a negociação.",
-        "Prestadores que operam o site por nós: Vercel (hospedagem), Supabase (banco de dados, login e armazenamento de fotos), Resend (envio dos e-mails de alerta), Anthropic (organização dos textos dos anúncios), Meta (origem dos anúncios do Instagram e WhatsApp) e Google (login com Google e, com consentimento, Google Analytics). Alguns desses serviços processam dados fora do Brasil. [Transferência internacional e salvaguardas a validar com o advogado.]",
+        "Prestadores que operam o site por nós: Vercel (hospedagem), Supabase (banco de dados, login e armazenamento de fotos), Resend (envio dos e-mails de alerta), Anthropic (organização dos textos dos anúncios), Meta (origem dos anúncios do Instagram e a incorporação dos posts) e Google (login com Google e, com consentimento, Google Analytics). Alguns desses serviços processam dados fora do Brasil. [Transferência internacional e salvaguardas a validar com o advogado.]",
         "Não vendemos dados pessoais.",
       ],
     },
     {
       heading: "7. Por quanto tempo",
       paragraphs: [
-        "Anúncios: enquanto estiverem no site ou até o pedido de remoção. Alertas de busca: até o cancelamento ou o fim do prazo de 6 meses sem renovação (pedido não confirmado: 48 horas). Lista de bloqueio: enquanto for necessária para cumprir o pedido de remoção. Dados da negociação (comprador e vendedor), registros de contato e de auditoria: [prazo a definir]. Conta do vendedor: até o pedido de exclusão.",
+        "Anúncios: enquanto estiverem no site ou até o pedido de remoção. Alertas de busca: até o cancelamento ou o fim do prazo de 6 meses sem renovação (pedido não confirmado: 48 horas). Lista de bloqueio: enquanto for necessária para cumprir o pedido de remoção. Dados de quem anuncia, registros de contato, respostas sobre o resultado dos contatos e registros de auditoria: [prazo a definir]. Conta do vendedor: até o pedido de exclusão.",
       ],
     },
     {

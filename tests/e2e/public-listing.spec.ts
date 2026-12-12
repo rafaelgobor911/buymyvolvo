@@ -11,14 +11,9 @@ test.describe("Anuncie seu Volvo", () => {
   }, info) => {
     test.skip(info.project.name !== "desktop", "Writes run once, on desktop.");
     test.slow();
-    // The form needs the commission (the seed leaves it undefined).
     await page.goto("/admin/entrar");
     await page.getByRole("button", { name: "Entrar como admin de teste" }).click();
     await expect(page.getByRole("heading", { name: "Início" })).toBeVisible();
-    await page.goto("/admin/configuracoes", { waitUntil: "networkidle" });
-    await page.getByLabel("Comissão fixa do vendedor (R$)").fill("1500");
-    await page.getByRole("button", { name: "Salvar configurações" }).click();
-    await expect(page.getByRole("status").filter({ hasText: /salva|Nada mudou/ })).toBeVisible();
 
     const sellerContext = await browser.newContext();
     const seller = await sellerContext.newPage();
@@ -27,7 +22,8 @@ test.describe("Anuncie seu Volvo", () => {
     await expect(
       seller.getByRole("heading", { name: "Anuncie seu Volvo", level: 1 }),
     ).toBeVisible();
-    await expect(seller.getByText(/Comissão fixa de R\$\s1\.500/)).toBeVisible();
+    // Direct contact (Phase 14): free, no commission.
+    await expect(seller.getByText("Anunciar é gratuito")).toBeVisible();
 
     await seller.getByLabel("Modelo", { exact: true }).selectOption("xc90");
     await seller.getByLabel("Motor (opcional)").selectOption("t8");
@@ -62,7 +58,7 @@ test.describe("Anuncie seu Volvo", () => {
     await expect(seller.getByText("CPF inválido: confira os números.")).toHaveCount(0);
     await seller.getByRole("checkbox", { name: /Li e aceito os Termos do Anunciante/ }).check();
     await seller.getByRole("button", { name: "Enviar anúncio" }).click();
-    // A phone in the public description is refused (buyers talk to the site).
+    // A phone in the public description is refused (buyers use the contact button).
     await expect(seller.getByText(/Tire telefone, e-mail, @ ou links da descrição/)).toBeVisible();
     await seller
       .getByLabel("Descrição (opcional)")

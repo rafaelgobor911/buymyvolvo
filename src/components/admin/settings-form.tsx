@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { IDLE } from "@/lib/admin/form-state";
 import type { SettingGroup, SettingKind } from "@/lib/admin/settings";
-import { inviteTemplateProblem, renderInvite } from "@/lib/authorization/messages";
 import { renderMessage, unknownPlaceholders } from "@/lib/leads/message";
 
 import { Field, FormMessage, textareaClass } from "./form-bits";
@@ -59,7 +58,7 @@ export function SettingsForm({
           {fields
             .filter((f) => f.group === group)
             .map((f) =>
-              f.kind === "message" || f.kind === "invite" ? (
+              f.kind === "message" ? (
                 <TemplateField
                   key={f.key}
                   field={f}
@@ -74,14 +73,15 @@ export function SettingsForm({
                   label={f.label}
                   hint={f.help}
                   error={state.errors?.[f.key]}
-                  className={f.kind === "phones" ? "max-w-xl" : "max-w-sm"}
+                  className="max-w-sm"
                 >
                   <Input
                     id={`c-${f.key}`}
                     name={f.key}
-                    {...(f.kind === "phones"
-                      ? { type: "text", inputMode: "tel", placeholder: "(11) 99999-0000" }
-                      : { type: "number", min: f.min, max: f.max, step: f.step ?? 1 })}
+                    type="number"
+                    min={f.min}
+                    max={f.max}
+                    step={f.step ?? 1}
                     defaultValue={f.value}
                     aria-invalid={state.errors?.[f.key] ? true : undefined}
                   />
@@ -110,28 +110,22 @@ function TemplateField({
   siteUrl: string;
 }) {
   const [draft, setDraft] = useState(String(f.value ?? ""));
-  const problem =
-    f.kind === "invite"
-      ? inviteTemplateProblem(draft.trim())
-      : unknownPlaceholders(draft).length
-        ? `Variável desconhecida: {${unknownPlaceholders(draft)[0]}}`
-        : null;
-  const preview =
-    f.kind === "invite"
-      ? renderInvite(draft, {
-          ...SAMPLE,
-          site: siteName,
-          link: `${siteUrl}/autorizar/4245s2.Xk3…`,
-        })
-      : renderMessage(draft, { ...SAMPLE, site: siteName, url: `${siteUrl}${SAMPLE.url}` });
+  const problem = unknownPlaceholders(draft).length
+    ? `Variável desconhecida: {${unknownPlaceholders(draft)[0]}}`
+    : null;
+  const preview = renderMessage(draft, {
+    ...SAMPLE,
+    site: siteName,
+    url: `${siteUrl}${SAMPLE.url}`,
+  });
   return (
     <div className="flex flex-col gap-3">
       <Field id={`c-${f.key}`} label={f.label} hint={f.help} error={error}>
         <textarea
           id={`c-${f.key}`}
           name={f.key}
-          rows={f.kind === "invite" ? 4 : 3}
-          maxLength={f.kind === "invite" ? 700 : 500}
+          rows={3}
+          maxLength={500}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           className={textareaClass}

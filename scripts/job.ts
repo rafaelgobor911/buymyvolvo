@@ -8,7 +8,14 @@
  */
 import { parseServerEnv } from "@/lib/env/schema";
 import { createFixtureWorld } from "@/lib/instagram/fixtures";
-import { createJobDeps, isJobName, JOB_NAMES, JOBS, runNamedJob } from "@/lib/jobs";
+import {
+  createJobDeps,
+  isJobName,
+  JOB_NAMES,
+  JOBS,
+  ROUTINE_JOB_NAMES,
+  runNamedJob,
+} from "@/lib/jobs";
 
 import { connect, loadLocalEnv } from "./db/lib";
 
@@ -24,7 +31,7 @@ function usage(): never {
       "Uso: npm run job -- <job...|all> [--dry-run] [--fixtures] [--force] [--only=a,b] [--limit=N] [--max-seconds=N] [--retry-errors]",
       "",
       ...JOB_NAMES.map((name) => `  ${name.padEnd(28)} ${JOBS[name].description}`),
-      `  ${"all".padEnd(28)} coleta (contas e hashtags), processa e faz a manutenção, nessa ordem`,
+      `  ${"all".padEnd(28)} coleta (contas e hashtags), processa e faz a manutenção, nessa ordem (sem o publish-queue)`,
     ].join("\n"),
   );
   process.exit(2);
@@ -34,7 +41,7 @@ async function main() {
   loadLocalEnv();
   const names = process.argv.slice(2).filter((a) => !a.startsWith("--"));
   if (names.length === 0) usage();
-  const jobs = names.flatMap((n) => (n === "all" ? JOB_NAMES : [n]));
+  const jobs = names.flatMap((n) => (n === "all" ? ROUTINE_JOB_NAMES : [n]));
   const unknown = jobs.filter((n) => !isJobName(n));
   if (unknown.length) {
     console.error(`Job desconhecido: ${unknown.join(", ")}\n`);

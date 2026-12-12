@@ -42,9 +42,9 @@ test.describe("Admin", () => {
     const items = page.getByRole("main").locator("ol > li");
     await expect(items.first()).toBeVisible();
     for (const text of await items.allInnerTexts()) expect(text).toMatch(/^Volvo XC60/);
-    await expect(page.getByRole("link", { name: /^A contatar \(\d+\)$/ })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: /^Autorizados \(\d+\)$/ })).toHaveAttribute(
       "href",
-      "/admin/moderacao?etapa=contatar&modelo=xc60",
+      "/admin/moderacao?etapa=autorizados&modelo=xc60",
     );
 
     // The listing page keeps the filter in previous/next and in the way back to the queue.
@@ -110,10 +110,12 @@ test.describe("Admin", () => {
   test("configurações validam a mensagem e mostram a prévia", async ({ page }) => {
     await signIn(page);
     await page.goto("/admin/configuracoes", { waitUntil: "networkidle" });
-    const template = page.getByLabel("Mensagem do comprador no WhatsApp");
+    const template = page.getByLabel("Mensagem do comprador ao vendedor");
     await expect(
-      page.getByText(/Olá! Tenho interesse no Volvo XC60 T8 Polestar Engineered 2024/),
+      page.getByText(/Olá! Vi seu Volvo XC60 T8 Polestar Engineered 2024/),
     ).toBeVisible();
+    // The settings of the intermediated model are gone (Phase 14).
+    await expect(page.getByLabel("Comissão fixa do vendedor (R$)")).toHaveCount(0);
     await template.fill("Oi {nome}, vi seu {modelo}");
     await expect(page.getByText("Oi {nome}, vi seu XC60")).toBeVisible();
     await page.getByRole("button", { name: "Salvar configurações" }).click();
@@ -123,20 +125,16 @@ test.describe("Admin", () => {
     await expect(page.getByText(/Inclua \{ref\}/)).toBeVisible();
   });
 
-  test("no celular, a moderação mostra a autorização, o post e o formulário", async ({
+  test("no celular, a moderação mostra o post e o formulário, com a aprovação liberada", async ({
     page,
   }, info) => {
     test.skip(info.project.name !== "mobile", "Mobile layout check.");
     await signIn(page);
     await page.goto(`/admin/moderacao/${XC60_POLESTAR}`);
-    await expect(page.getByRole("heading", { name: "Autorização do vendedor" })).toBeVisible();
-    await expect(page.getByTestId("invite-message")).toContainText("/autorizar/d60.");
+    // Direct contact (Phase 14): no invitation, approving does not wait for the seller.
+    await expect(page.getByRole("heading", { name: "Autorização do vendedor" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Post original" })).toBeVisible();
-    // Invited, not authorized yet: nothing to approve.
-    await expect(page.getByRole("button", { name: /Aprovar e publicar/ })).toHaveCount(0);
-    await expect(
-      page.getByText("Aprovar fica disponível depois da autorização do vendedor."),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /Aprovar e publicar/ })).toBeVisible();
     await expect(page.getByLabel("Modelo", { exact: true })).toHaveValue("xc60");
   });
 });

@@ -77,6 +77,18 @@ const ANSWERS: Record<string, Extraction | "error"> = {
     price_text: "R$ 300.000",
     phones: ["(41) 90000-0105"],
   },
+  // Good data, but the post looks foreign (euros, a Portuguese registration).
+  "[x]": {
+    ...base,
+    model: "XC90",
+    year_fab: 2021,
+    year_model: 2021,
+    price: 299000,
+    price_text: "R$ 299.000",
+    city: null,
+    uf: null,
+    phones: [],
+  },
   // The seller edited the caption of [a]: new price and km.
   "[r]": { ...base, price: 229900, price_text: "R$ 229.900", km: 42000, km_text: "42.000 km" },
 };
@@ -149,7 +161,7 @@ describe.skipIf(!url)("extraction pipeline (database)", () => {
     await sql.end();
   });
 
-  it("moderates (never publishes), merges, blocks and records each post once", async () => {
+  it("publishes good Brazilian posts, holds the rest, merges, blocks and records each post once", async () => {
     await addPost(
       "test-a",
       "[a] Vendo XC60 T8 Inscription 19/20, 41.000 km, R$ 239.900. (41) 90000-0101",
@@ -167,35 +179,50 @@ describe.skipIf(!url)("extraction pipeline (database)", () => {
     );
     await addPost("test-g", "Encontro de Volvos no domingo! #volvoclub");
     await addPost(
+      "test-x",
+      "[x] Volvo XC90 T8 2021 à venda, 30.000 km, 59.900 €, matrícula portuguesa. Lisboa",
+    );
+    await addPost(
       "test-blocked-media",
       "[a] Vendo XC60 T8 Inscription 19/20 R$ 239.900 (41) 90000-0101",
     );
 
     const stats = await processPendingRawPosts(sql, { extract, now: () => NOW }, { limit: 100 });
 
-    expect(stats.processed).toBe(8);
+    expect(stats.processed).toBe(9);
     expect(stats.outcomes).toMatchObject({
-      ready: 1,
+      published: 1,
       merged: 1,
-      moderation: 1,
+      moderation: 2,
       error: 1,
       blocklisted: 2,
       prefiltered_out: 1,
       skipped_removed: 1,
     });
     // Neither the pre-filtered post nor the blocklisted media reach the model.
-    expect(extract).toHaveBeenCalledTimes(6);
+    expect(extract).toHaveBeenCalledTimes(7);
     expect(stats.costUsd).toBeGreaterThan(0);
 
-    // Good data, but it waits for the seller's authorization (Phase 8a).
+    // Good data from Brazil: on the site without waiting for anyone (Phase 14).
     const a = await listingOf("test-a");
-    expect(a?.status).toBe("pending_review");
+    expect(a?.status).toBe("active");
+    const [published] = await sql<{ published_at: Date | null; authorized_at: Date | null }[]>`
+      select published_at, authorized_at from listings where id = ${a!.id}`;
+    expect(published?.published_at).not.toBeNull();
+    expect(published?.authorized_at).toBeNull();
     expect(a?.dedupe_key).toMatch(/^[0-9a-f]{32}$/);
     expect((await listingOf("test-b"))?.id).toBe(a?.id);
 
     const c = await listingOf("test-c");
     expect(c?.status).toBe("pending_review");
     expect(Number(c?.confidence)).toBeLessThan(0.85);
+
+    // Good data, but it may not be from Brazil: a person looks first, with the reason.
+    const x = await listingOf("test-x");
+    expect(x?.status).toBe("pending_review");
+    const [note] = await sql<{ review_note: string | null }[]>`
+      select review_note from listings where id = ${x!.id}`;
+    expect(note?.review_note).toMatch(/^Pode não ser um anúncio do Brasil \(moeda estrangeira/);
 
     expect(await statusOf("test-d")).toBe("error");
     expect(await listingOf("test-e")).toBeUndefined();
@@ -225,7 +252,7 @@ describe.skipIf(!url)("extraction pipeline (database)", () => {
     const [{ count }] = await sql<{ count: number }[]>`
       select count(*)::int as count from listing_sources ls
       join raw_posts rp on rp.id = ls.raw_post_id where rp.source_id = ${sourceId}`;
-    expect(count).toBe(3);
+    expect(count).toBe(4);
   });
 
   it("a repost of a rejected listing goes back to moderation", async () => {
@@ -291,7 +318,7 @@ describe.skipIf(!url)("extraction pipeline (database)", () => {
     const retried = await processPendingRawPosts(sql, { extract, now: () => NOW });
     expect(retried.processed).toBe(2);
     expect(await statusOf("test-k")).toBe("extracted");
-    expect((await listingOf("test-k"))?.status).toBe("pending_review");
+    expect((await listingOf("test-k"))?.status).toBe("active");
     // test-d still fails with the stub: back to "error", never published.
     expect(await statusOf("test-d")).toBe("error");
   });

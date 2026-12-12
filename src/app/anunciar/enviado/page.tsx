@@ -41,19 +41,19 @@ async function SentNotice({
         <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
         <span>
           Obrigado! Recebemos o seu anúncio
-          {sent > 0 ? ` com ${sent} foto${sent === 1 ? "" : "s"}` : ""}. A nossa equipe vai conferir
-          os dados com você pelo WhatsApp e publicar em seguida.
+          {sent > 0 ? ` com ${sent} foto${sent === 1 ? "" : "s"}` : ""}. Vamos conferir os dados (às
+          vezes com uma mensagem no WhatsApp) e publicar em seguida.
         </span>
       </p>
       {failed > 0 && (
         <p className="text-sm text-muted-foreground">
           {failed} foto{failed === 1 ? " não foi enviada" : "s não foram enviadas"}. Sem problema:
-          você pode mandar pelo WhatsApp quando a nossa equipe falar com você.
+          se a gente falar com você pelo WhatsApp, é só mandar por lá.
         </p>
       )}
       <p className="text-sm text-muted-foreground">
-        Quando um comprador se interessar, o {site.name} apresenta você a ele com um código de
-        referência.
+        Quando o anúncio estiver no ar, os interessados chamam você direto no WhatsApp, com uma
+        mensagem dizendo que viram o carro no {site.name}.
       </p>
     </div>
   );

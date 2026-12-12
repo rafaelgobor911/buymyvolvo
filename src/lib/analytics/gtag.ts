@@ -27,12 +27,15 @@ const configured = new Set<string>();
 let pending: Array<[string, EventParams]> = [];
 
 /**
- * Addresses that work as a credential (the seller's invite link, the links in
- * alert e-mails): the Google tag never loads there, so the address is never
- * sent to Google.
+ * Addresses that work as a credential or carry a contact's reference code (the
+ * seller's invite link, the links in alert e-mails, the contact pages under
+ * /r/): the Google tag never loads there, so the address is never sent to Google.
  */
 export const isUntrackedPath = (pathname: string | null) =>
-  !!pathname && (pathname.startsWith("/autorizar/") || pathname.startsWith("/alertas/"));
+  !!pathname &&
+  (pathname.startsWith("/autorizar/") ||
+    pathname.startsWith("/alertas/") ||
+    pathname.startsWith("/r/"));
 
 const allowsAny = (c: ConsentChoice | null) => !!c && (c.analytics || c.ads);
 

@@ -10,6 +10,9 @@ import { formatDateTime } from "./bits";
 /** Why a listing is waiting for a moderator, in plain words. */
 export function moderationReasons(listing: AdminListing, threshold: number): string[] {
   const reasons = (listing.post?.issues ?? listing.manual?.issues ?? []).map((i) => i.message);
+  // Set by the pipeline when the post may not be from Brazil (Phase 14).
+  if (listing.status === "pending_review" && listing.reviewNote)
+    reasons.unshift(listing.reviewNote);
   if (listing.confidence !== null && listing.confidence < threshold) {
     reasons.push(
       `Confiança da extração ${listing.confidence.toFixed(2).replace(".", ",")}, abaixo do limiar ${threshold.toFixed(2).replace(".", ",")}.`,

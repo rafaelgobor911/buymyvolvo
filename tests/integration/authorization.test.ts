@@ -86,15 +86,13 @@ describe.skipIf(!url)("seller authorization (database)", () => {
     await sql.end();
   });
 
-  it("the database only publishes, and only shows, authorized listings", async () => {
-    await expect(
-      sql`update listings set status = 'active' where id = ${ids.az0004!}`,
-    ).rejects.toThrow(/listings_active_requires_authorization/);
-    // A sold listing that was never authorized stays out of the public pages too.
-    await sql`update listings set status = 'sold', sold_at = now() where id = ${ids.az0005!}`;
-    expect(await anonSees(ids.az0005!)).toBe(false);
-    await sql`update listings set authorized_at = now() where id = ${ids.az0005!}`;
+  it("since Phase 14 the database publishes and shows listings without an authorization", async () => {
+    await sql`update listings set status = 'active' where id = ${ids.az0005!}`;
     expect(await anonSees(ids.az0005!)).toBe(true);
+    await sql`update listings set status = 'sold', sold_at = now() where id = ${ids.az0005!}`;
+    expect(await anonSees(ids.az0005!)).toBe(true);
+    // Still in moderation: not public.
+    expect(await anonSees(ids.az0004!)).toBe(false);
     // The outreach table is private.
     await expect(
       sql.begin(async (tx) => {

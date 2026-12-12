@@ -289,6 +289,20 @@ function checkSummary(
   }
 }
 
+/**
+ * The blocking checks of a summary as it is now (moderators may have fixed
+ * it): contact data in it, or 8 words in a row copied from the caption.
+ */
+export function summaryBlockers(summary: string | null, caption: string | null): string[] {
+  if (!summary) return [];
+  const codes: string[] = [];
+  if (extractPhones(summary).length > 0 || CONTACT_DATA.test(foldText(summary))) {
+    codes.push("summary_contact");
+  }
+  if (caption && sharesWordRun(summary, caption, 8)) codes.push("summary_copied");
+  return codes;
+}
+
 // ---------------------------------------------------------------------------
 // Red flags found by rule (in addition to the model's)
 // ---------------------------------------------------------------------------
@@ -545,6 +559,28 @@ export function normalizeExtraction(x: Extraction, ctx: NormalizeContext): Norma
     confidence: Math.round(confidence * 100) / 100,
     issues,
   };
+}
+
+/**
+ * Problems that always need a person, whatever the confidence: a deposit on a
+ * repasse/ágio (scam pattern), contact data or copied text in the public
+ * summary, a price in another currency, a model never sold in Brazil.
+ */
+export const BLOCKING_ISSUES = new Set([
+  "repasse_com_sinal",
+  "summary_contact",
+  "summary_copied",
+  "foreign_currency",
+  "model_not_in_brazil",
+]);
+
+export function blockingIssues(issues: ReadonlyArray<{ code: string }>): string[] {
+  return issues.filter((i) => BLOCKING_ISSUES.has(i.code)).map((i) => i.code);
+}
+
+/** Good enough to go on the site by itself (the market check is separate: `brazilMarket`). */
+export function canPublish(n: NormalizedListing, threshold: number): boolean {
+  return n.confidence >= threshold && hasMinimumFields(n) && blockingIssues(n.issues).length === 0;
 }
 
 /** Minimum fields to publish without moderation (PROMPT.md §7.5.6). */

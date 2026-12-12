@@ -160,7 +160,7 @@ export function parsePublicListingForm(
     errors.description = "Use no máximo 2.000 caracteres.";
   else if (description && (CONTACT_IN_TEXT.test(description) || extractPhones(description).length))
     errors.description =
-      "Tire telefone, e-mail, @ ou links da descrição: os interessados falam com a nossa equipe.";
+      "Tire telefone, e-mail, @ ou links da descrição: os interessados chegam a você pelo botão de contato do anúncio.";
 
   const sellerType = text(input, "tipo");
   if (sellerType !== "loja" && sellerType !== "particular")

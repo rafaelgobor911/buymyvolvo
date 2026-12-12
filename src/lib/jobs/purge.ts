@@ -27,7 +27,7 @@ export async function purgeStaleQueue(ctx: JobContext): Promise<JobResult> {
           where c.listing_id = l.id) as corrections
       from public.listings l
       left join public.listing_outreach o on o.listing_id = l.id
-      where l.authorized_at is null
+      where l.authorized_at is null and l.published_at is null
         and l.status in ('pending_review', 'rejected', 'expired')
         and not exists (select 1 from public.leads x where x.listing_id = l.id)
         and not exists (select 1 from public.listing_photos x where x.listing_id = l.id)

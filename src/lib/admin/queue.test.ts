@@ -14,8 +14,13 @@ import {
 
 describe("moderation queue filter in the URL", () => {
   it("reads the step and the model, ignoring unknown values", () => {
+    expect(parseQueueFilter({ etapa: "autorizados", modelo: "xc60" })).toEqual({
+      outreach: "authorized",
+      modelId: "xc60",
+    });
+    // The invitation steps of the intermediated model are gone (Phase 14).
     expect(parseQueueFilter({ etapa: "contatar", modelo: "xc60" })).toEqual({
-      outreach: "to_contact",
+      outreach: null,
       modelId: "xc60",
     });
     expect(parseQueueFilter(new URLSearchParams("etapa=autorizados"))).toEqual({
@@ -23,7 +28,7 @@ describe("moderation queue filter in the URL", () => {
       modelId: null,
     });
     expect(parseQueueFilter({ etapa: "recusados", modelo: "xc75" })).toEqual(NO_FILTER);
-    expect(parseQueueFilter({ etapa: ["contatar"], modelo: ["xc60"] })).toEqual(NO_FILTER);
+    expect(parseQueueFilter({ etapa: ["autorizados"], modelo: ["xc60"] })).toEqual(NO_FILTER);
     expect(parseQueueFilter({})).toEqual(NO_FILTER);
   });
 
@@ -43,8 +48,8 @@ describe("moderation queue filter in the URL", () => {
       }
     }
     expect(queueQuery(NO_FILTER)).toBe("");
-    expect(queueQuery({ outreach: "invited", modelId: "xc90" }, { pagina: "2", ok: "" })).toBe(
-      "etapa=convidados&modelo=xc90&pagina=2",
+    expect(queueQuery({ outreach: "authorized", modelId: "xc90" }, { pagina: "2", ok: "" })).toBe(
+      "etapa=autorizados&modelo=xc90&pagina=2",
     );
     expect(withQuery("/admin/moderacao", "")).toBe("/admin/moderacao");
     expect(withQuery("/admin/moderacao", "modelo=xc60")).toBe("/admin/moderacao?modelo=xc60");
@@ -66,7 +71,9 @@ describe("moderation queue filter in the URL", () => {
 
   it("names the filter for the listing page", () => {
     expect(queueFilterLabel(NO_FILTER)).toBeNull();
-    expect(queueFilterLabel({ outreach: "to_contact", modelId: "xc60" })).toBe("XC60 · A contatar");
+    expect(queueFilterLabel({ outreach: "authorized", modelId: "xc60" })).toBe(
+      "XC60 · Autorizados",
+    );
     expect(queueFilterLabel({ outreach: "authorized", modelId: null })).toBe("Autorizados");
   });
 });

@@ -1,8 +1,9 @@
 /**
  * A listing sent by its seller through the public form (Phase 9b). The seller
- * accepts the Termos do Anunciante (commission and photo license) in the form,
- * so the listing enters moderation already authorized; the admin confirms with
- * the seller by WhatsApp, reviews and approves.
+ * accepts the Termos do Anunciante (photo license) in the form, so the listing
+ * enters moderation already authorized; the admin reviews and approves. Since
+ * Phase 14 the WhatsApp typed here is the listing's public contact, and there
+ * is no commission.
  *
  * Anti-abuse: a honeypot (in the action), a limit of listings per device per
  * day (salted hash of the IP) and the blocklist. Receives `sql` by parameter.
@@ -10,7 +11,7 @@
 import type postgres from "postgres";
 
 import { SELLER_TERMS_VERSION } from "@/content/seller-terms";
-import { commissionCents, recordSellerTerms, upsertSeller } from "@/lib/authorization/data";
+import { recordSellerTerms, upsertSeller } from "@/lib/authorization/data";
 import { dedupeKey } from "@/lib/extraction/dedupe";
 import type { NormalizedListing } from "@/lib/extraction/normalize";
 import { findExistingListing, isBlocked, shortId } from "@/lib/extraction/pipeline";
@@ -23,12 +24,7 @@ type Sql = postgres.Sql;
 
 export type SubmitResult =
   | { ok: true; listingId: string; shortId: string }
-  | { ok: false; code: "unavailable" | "rate_limited" | "refused"; error: string };
-
-/** Whether the form can take listings now (the commission must be defined). */
-export async function publicFormAvailable(sql: Sql): Promise<boolean> {
-  return (await commissionCents(sql)) !== null;
-}
+  | { ok: false; code: "rate_limited" | "refused"; error: string };
 
 /** The same fields the pipeline's dedupe uses, from the form. */
 const asNormalized = (l: PublicListing): NormalizedListing =>
@@ -49,14 +45,6 @@ export async function createPublicListing(
 ): Promise<SubmitResult> {
   const now = input.now ?? new Date();
   const l = input.listing;
-  const commission = await commissionCents(sql);
-  if (!commission) {
-    return {
-      ok: false,
-      code: "unavailable",
-      error: "O cadastro de anúncios abre em breve. Fale com a gente pelo Instagram.",
-    };
-  }
   if (input.ipHash) {
     const [limit] = await sql<{ value: unknown }[]>`
       select value from public.app_settings where key = 'public_listings_per_day'`;
@@ -138,9 +126,9 @@ export async function createPublicListing(
       ) returning id, short_id`;
     await tx`
       insert into public.listing_outreach (
-        listing_id, status, responded_at, seller_id, terms_version, commission_cents
+        listing_id, status, responded_at, seller_id, terms_version
       ) values (
-        ${listing!.id}, 'authorized', ${now}, ${sellerId}, ${SELLER_TERMS_VERSION}, ${commission}
+        ${listing!.id}, 'authorized', ${now}, ${sellerId}, ${SELLER_TERMS_VERSION}
       )`;
     await tx`
       insert into public.listing_submissions (listing_id, ip_hash, created_at)
@@ -151,7 +139,6 @@ export async function createPublicListing(
         ${tx.json({
           status: { from: null, to: "pending_review" },
           authorized_at: { from: null, to: now.toISOString() },
-          commission_cents: { from: null, to: commission },
         })},
         ${"Anúncio enviado pelo vendedor no formulário do site"})`;
     return { ok: true as const, listingId: listing!.id, shortId: listing!.short_id };

@@ -219,31 +219,6 @@ export function AuthorizationPanel(props: AuthorizationPanelProps) {
         </p>
       )}
 
-      {(status === "to_contact" || status === "declined") && props.inModeration && (
-        <div className="flex flex-col gap-2">
-          <p className="text-muted-foreground">
-            Nenhum anúncio vai ao ar sem a autorização. Crie o convite e envie a mensagem ao
-            vendedor pelo WhatsApp ou pelo Direct do Instagram.
-          </p>
-          {props.commission ? (
-            <>
-              <p>
-                Comissão fixa que o vendedor vai ver: <strong>{props.commission}</strong>.
-              </p>
-              <InviteForm listingId={props.listingId} renew={false} />
-            </>
-          ) : (
-            <p className="rounded-lg bg-warning-soft px-3 py-2 text-warning-foreground">
-              Defina a comissão em{" "}
-              <a href="/admin/configuracoes" className="font-medium underline">
-                Configurações
-              </a>{" "}
-              antes de convidar: o vendedor precisa ver o valor para autorizar.
-            </p>
-          )}
-        </div>
-      )}
-
       {status === "invited" && invite && (
         <div className="flex flex-col gap-3">
           <p>

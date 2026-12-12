@@ -4,21 +4,20 @@
  */
 import type postgres from "postgres";
 
-import {
-  DEFAULT_INVITE_TEMPLATE,
-  inviteTemplateProblem,
-  MAX_BMV_NUMBERS,
-  parseBmvNumbers,
-} from "@/lib/authorization/messages";
 import { DEFAULT_MESSAGE_TEMPLATE, unknownPlaceholders } from "@/lib/leads/message";
 
 type Sql = postgres.Sql;
 
-export type SettingKind = "message" | "invite" | "phones" | "number";
-export type SettingGroup = "intermediation" | "operation";
+export type SettingKind = "message" | "number";
+export type SettingGroup = "contact" | "operation";
 
+/**
+ * The settings of the intermediated model (the Buy My Volvo WhatsApp numbers,
+ * the seller's commission, the invitation message) left the form in Phase 14;
+ * their values stay in app_settings for later.
+ */
 export const SETTING_GROUPS: Record<SettingGroup, string> = {
-  intermediation: "Intermediação",
+  contact: "Contato com o vendedor",
   operation: "Publicação e coleta",
 };
 
@@ -37,45 +36,18 @@ interface SettingDef {
 
 export const SETTINGS: SettingDef[] = [
   {
-    key: "bmv_whatsapp_numbers",
-    label: "WhatsApp do Buy My Volvo",
-    help: "Recebe os contatos dos compradores. Um número (os dois sócios usam o mesmo WhatsApp Business em aparelhos conectados) ou vários, separados por vírgula: os contatos se revezam entre eles.",
-    kind: "phones",
-    group: "intermediation",
-    fallback: "",
-  },
-  {
-    key: "seller_commission_brl",
-    label: "Comissão fixa do vendedor (R$)",
-    help: "Paga pelo vendedor só quando vende para um comprador apresentado pelo site. Aparece na página de autorização e fica registrada no aceite. 0 = ainda não definida: os convites ficam bloqueados.",
-    kind: "number",
-    group: "intermediation",
-    min: 0,
-    max: 100_000,
-    integer: true,
-    fallback: 0,
-  },
-  {
-    key: "authorization_invite_template",
-    label: "Mensagem do convite ao vendedor",
-    help: "Enviada pelo WhatsApp ou pelo Direct para pedir a autorização. Variáveis: {modelo}, {versao}, {ano}, {site} e {link} (endereço da autorização, obrigatório).",
-    kind: "invite",
-    group: "intermediation",
-    fallback: DEFAULT_INVITE_TEMPLATE,
-  },
-  {
     key: "whatsapp_message_template",
-    label: "Mensagem do comprador no WhatsApp",
-    help: "Preenchida quando o comprador clica no botão do anúncio. Variáveis: {modelo}, {versao}, {ano}, {site}, {url} (link curto do anúncio) e {ref} (código do contato, obrigatório).",
+    label: "Mensagem do comprador ao vendedor",
+    help: "Já vem escrita quando o comprador clica no botão do anúncio e abre o WhatsApp do vendedor (no Instagram, é a mensagem para copiar). Variáveis: {modelo}, {versao}, {ano}, {site}, {url} (link curto do anúncio) e {ref} (código do contato, obrigatório).",
     kind: "message",
-    group: "intermediation",
+    group: "contact",
     fallback: DEFAULT_MESSAGE_TEMPLATE,
   },
   {
     key: "publish_confidence_threshold",
     group: "operation",
     label: "Confiança mínima da extração",
-    help: 'Entre 0,5 e 1. Abaixo disso, a moderação mostra o anúncio como "revisar os dados" antes de convidar o vendedor.',
+    help: "Entre 0,5 e 1. Abaixo disso, o anúncio não vai ao ar sozinho: espera a moderação.",
     kind: "number",
     min: 0.5,
     max: 1,
@@ -84,7 +56,7 @@ export const SETTINGS: SettingDef[] = [
   },
   {
     key: "lead_dedupe_hours",
-    group: "intermediation",
+    group: "contact",
     label: "Cliques repetidos contam como um contato por (horas)",
     help: "Mesmo aparelho no mesmo anúncio dentro desse intervalo reaproveita o código. 0 desliga.",
     kind: "number",
@@ -184,10 +156,7 @@ export async function readSettings(sql: Sql): Promise<SettingValues> {
 export type SettingsParse =
   { ok: true; values: SettingValues } | { ok: false; errors: Record<string, string> };
 
-export function parseSettingsForm(
-  input: Record<string, string | undefined>,
-  current: Partial<SettingValues> = {},
-): SettingsParse {
+export function parseSettingsForm(input: Record<string, string | undefined>): SettingsParse {
   const values: SettingValues = {};
   const errors: Record<string, string> = {};
   for (const def of SETTINGS) {
@@ -201,26 +170,6 @@ export function parseSettingsForm(
         errors[def.key] = "Inclua {ref}: é o código que registra o contato.";
       else if (unknown.length) errors[def.key] = `Variável desconhecida: {${unknown[0]}}.`;
       values[def.key] = template;
-      continue;
-    }
-    if (def.kind === "invite") {
-      const template = raw.replace(/\s+/g, " ");
-      const problem = inviteTemplateProblem(template);
-      if (problem) errors[def.key] = problem;
-      values[def.key] = template;
-      continue;
-    }
-    if (def.kind === "phones") {
-      // A saved value is kept as is (the seed's fictitious number included).
-      if (raw === String(current[def.key] ?? "").trim()) {
-        values[def.key] = raw;
-        continue;
-      }
-      const { numbers, invalid } = parseBmvNumbers(raw);
-      if (invalid.length) errors[def.key] = `Número inválido: ${invalid[0]}. Use o DDD.`;
-      else if (numbers.length > MAX_BMV_NUMBERS)
-        errors[def.key] = `Use no máximo ${MAX_BMV_NUMBERS} números.`;
-      values[def.key] = invalid.length ? raw : numbers.join(", ");
       continue;
     }
     const n = Number(raw.replace(",", "."));

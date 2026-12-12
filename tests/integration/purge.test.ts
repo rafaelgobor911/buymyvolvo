@@ -75,6 +75,9 @@ describe.skipIf(!url)("queue age limit and purge (database)", () => {
     await listing("fresh", { postDays: [5] });
     await listing("reposted", { postDays: [40, 3] });
     await listing("authorized", { postDays: [30], status: "active", authorized: true });
+    // Published without authorization (Phase 14), then expired: it was on the site, so it stays.
+    const published = await listing("published", { postDays: [30], status: "active" });
+    await sql`update listings set status = 'expired', expires_at = ${daysAgo(1)} where id = ${published}`;
     await listing("removed", { postDays: [30], status: "removed" });
     await listing("rejected", { postDays: [25], status: "rejected" });
     await listing("pasted", { origin: "admin", createdDaysAgo: 30 });
@@ -131,8 +134,16 @@ describe.skipIf(!url)("queue age limit and purge (database)", () => {
     expect(await postExists("loose_old")).toBe(false);
   });
 
-  it("keeps fresh, reposted, authorized, removed, contacted and recently invited listings", async () => {
-    for (const kept of ["fresh", "reposted", "authorized", "removed", "with_lead", "invited"]) {
+  it("keeps fresh, reposted, authorized, published, removed, contacted and recently invited listings", async () => {
+    for (const kept of [
+      "fresh",
+      "reposted",
+      "authorized",
+      "published",
+      "removed",
+      "with_lead",
+      "invited",
+    ]) {
       expect(await exists(kept), kept).toBe(true);
     }
     // Old posts that back a kept listing stay with it.

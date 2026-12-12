@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// A fictitious seed listing (DDD 20) and Buy My Volvo's fictitious number in the
-// seed: the click shows the preview page instead of opening WhatsApp.
+// A fictitious seed listing (DDD 20): the click shows the preview page instead
+// of opening the seller's WhatsApp.
 const SLUG = "volvo-xc60-t5-dynamic-2014-goiania-go-d17";
 const CODE = "d17";
 
@@ -12,10 +12,12 @@ test.describe("Contato pelo WhatsApp", () => {
     expect(html).not.toContain("+5520");
     expect(html).not.toContain("wa.me");
 
-    const button = page.getByRole("link", { name: "Tenho interesse: falar no WhatsApp" });
+    const button = page.getByRole("link", { name: "Falar com o vendedor no WhatsApp" });
     await expect(button).toHaveAttribute("href", `/r/${CODE}`);
     await expect(
-      page.getByText(/Você fala com a equipe do .+\. Não guardamos dados seus neste clique\./),
+      page.getByText(
+        /Você fala direto com o vendedor; a mensagem diz que você viu o carro no .+\. Não guardamos dados seus neste clique\./,
+      ),
     ).toBeVisible();
     await button.click();
 
@@ -24,7 +26,7 @@ test.describe("Contato pelo WhatsApp", () => {
     await expect(page.getByRole("heading", { name: "Prévia do contato" })).toBeVisible();
     await expect(page.getByRole("blockquote")).toHaveText(
       new RegExp(
-        `^Olá! Tenho interesse no Volvo XC60 T5 Dynamic 2014 anunciado no .+ \\(https?://[^)]+/a/${CODE}\\)\\. Ainda está disponível\\? \\(ref\\. ${ref}\\)$`,
+        `^Olá! Vi seu Volvo XC60 T5 Dynamic 2014 anunciado no .+ \\(https?://[^)]+/a/${CODE}\\)\\. Ainda está disponível\\? \\(ref\\. ${ref}\\)$`,
       ),
     );
 

@@ -3,7 +3,6 @@ import "server-only";
 import { asAnon, db, type Tx } from "@/lib/db/client";
 import { PAGE_SIZE, type SearchFilters } from "@/lib/search/filters";
 import { bodyCondition, searchWhere } from "@/lib/search/where";
-import { readBmvNumbers } from "@/lib/authorization/messages";
 import { photoUrl } from "@/lib/photos/storage";
 import {
   BODY_TYPES,
@@ -211,7 +210,7 @@ export async function getRecentListings(limit = 8): Promise<ListingCard[]> {
   });
 }
 
-/** Active listings on the site (the home hero's fact). Read as anon: only authorized listings count. */
+/** Active listings on the site (the home hero's fact). Read as anon, like the public pages. */
 export async function countActiveListings(): Promise<number> {
   return asAnon(async (tx) => {
     const [row] = await tx<Array<{ count: number }>>`
@@ -387,14 +386,4 @@ export async function searchStats(f: SearchFilters): Promise<SearchStats> {
       yearMax: row?.year_max ?? null,
     };
   });
-}
-
-/**
- * Whether the contact button can work: Buy My Volvo's WhatsApp number is set
- * (Configurações). Only a yes/no reaches the page, never the number.
- */
-export async function contactAvailable(): Promise<boolean> {
-  const [row] = await db()<{ value: unknown }[]>`
-    select value from public.app_settings where key = 'bmv_whatsapp_numbers'`;
-  return readBmvNumbers(row?.value).length > 0;
 }

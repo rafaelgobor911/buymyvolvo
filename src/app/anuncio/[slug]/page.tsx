@@ -1,4 +1,4 @@
-import { BadgeCheck, Info, MessageCircle } from "lucide-react";
+import { BadgeCheck, ExternalLink, Info, MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,6 +8,7 @@ import { cache, Suspense } from "react";
 
 import { TrackEvent } from "@/components/analytics/analytics";
 import { AlertForm } from "@/components/alerts/alert-form";
+import { InstagramEmbed } from "@/components/instagram-embed";
 import { JsonLd } from "@/components/json-ld";
 import { ListingAlerts } from "@/components/listing-alerts";
 import { ListingGrid, listingTitle, RepasseBadge } from "@/components/listing-card";
@@ -29,13 +30,10 @@ import {
 } from "@/lib/listings/format";
 import { leadParams, type ListingForAnalytics, viewItemParams } from "@/lib/analytics/items";
 import { db } from "@/lib/db/client";
+import { publicEnv } from "@/lib/env/public";
 import { isBot, isPrefetch } from "@/lib/leads/request";
-import {
-  contactAvailable,
-  getListingBySlug,
-  getSimilarListings,
-  type ListingDetail,
-} from "@/lib/listings/queries";
+import { getListingBySlug, getSimilarListings, type ListingDetail } from "@/lib/listings/queries";
+import { instagramEmbedUrl, instagramPostUrl, instagramProfileUrl } from "@/lib/instagram/embed";
 import { recordView } from "@/lib/listings/views";
 import { listingRecalls } from "@/lib/recalls/recalls";
 import { breadcrumbJsonLd, carJsonLd } from "@/lib/seo/json-ld";
@@ -110,10 +108,9 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
     }
   }
   const now = new Date();
-  const [similar, canContact] = await Promise.all([
-    getSimilarListings(listing.modelId, listing.id, 3),
-    listing.status === "active" ? contactAvailable() : false,
-  ]);
+  const similar = await getSimilarListings(listing.modelId, listing.id, 3);
+  const canContact = listing.status === "active" && contactChannel(listing) !== null;
+  const handle = sellerHandle(listing);
   const title = listingTitle(listing);
   const model = getModel(listing.modelId);
   const baseModelId = model?.parentId ?? listing.modelId;
@@ -166,8 +163,9 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
               images: listing.photos.map((p) =>
                 p.url.startsWith("/") ? absoluteUrl(p.url) : p.url,
               ),
-              // Intermediated: the seller is not shown (Phase 8a).
-              seller: null,
+              seller: handle
+                ? { name: `@${handle}`, type: listing.sellerType ?? "desconhecido" }
+                : null,
               available: true,
             }),
             breadcrumbJsonLd([
@@ -201,7 +199,7 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-8">
-          <MediaBlock listing={listing} canContact={canContact} />
+          <MediaBlock listing={listing} canContact={canContact} handle={handle} />
 
           <section aria-labelledby="sobre" className="flex flex-col gap-3">
             <h2 id="sobre" className="text-xl font-semibold tracking-tight">
@@ -297,6 +295,7 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
               {formatYears(listing.yearFab, listing.yearModel)} · {formatKm(listing.km)} ·{" "}
               {formatPlace(listing.city, listing.uf)}
             </p>
+            {handle && <SellerCredit handle={handle} />}
             <p className="pt-1 text-3xl font-semibold tracking-tight">
               {formatPrice(listing.priceCents)}
             </p>
@@ -304,15 +303,11 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
 
           <ListingAlerts alerts={listing.alerts} />
 
-          <ContactActions listing={listing} available={canContact} />
+          <ContactActions listing={listing} />
 
           <p className="flex gap-2 rounded-xl bg-muted p-4 text-sm text-muted-foreground">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>
-              Anúncio intermediado pelo {site.name}. O carro é de um vendedor parceiro (loja ou
-              particular): nossa equipe atende você e faz a ponte com ele. O {site.name} não recebe
-              pagamento pelo carro.
-            </span>
+            <span>{thirdPartyNotice(listing)}</span>
           </p>
 
           <p className="text-sm text-muted-foreground">
@@ -361,7 +356,7 @@ function StatusNotice({ listing }: { listing: ListingDetail }) {
     listing.status === "sold"
       ? "Este carro foi marcado como vendido."
       : listing.status === "active"
-        ? "Este anúncio foi publicado há algumas semanas e pode não estar mais disponível. Confirme com a nossa equipe pelo WhatsApp."
+        ? "Este anúncio foi publicado há algumas semanas e pode não estar mais disponível. Confirme com o vendedor antes de ir ver o carro."
         : "Este anúncio expirou e pode não estar mais disponível.";
   return (
     <p role="status" className="rounded-xl border border-border bg-secondary px-4 py-3 text-sm">
@@ -377,12 +372,101 @@ function StatusNotice({ listing }: { listing: ListingDetail }) {
 }
 
 /**
- * Photos licensed by the seller (claimed listings, Phase 6; imported from the
- * authorized post, Phase 8b). Without photos, the model plate.
+ * Who published the car: the Instagram account of the post (Phase 14). Not
+ * for listings typed on the site (the seller's name stays private).
  */
-function MediaBlock({ listing, canContact }: { listing: ListingDetail; canContact: boolean }) {
+function sellerHandle(listing: ListingDetail): string | null {
+  if (listing.origin !== "instagram") return null;
+  const handle = listing.sourceUsername ?? listing.instagramUsername;
+  return instagramProfileUrl(handle) ? handle!.replace(/^@/, "").toLowerCase() : null;
+}
+
+function SellerCredit({ handle }: { handle: string }) {
+  return (
+    <p className="text-sm text-muted-foreground">
+      Anúncio de{" "}
+      <a
+        href={instagramProfileUrl(handle)!}
+        target="_blank"
+        rel="noopener nofollow"
+        className="-my-3 inline-flex py-3 font-medium text-foreground underline-offset-4 hover:underline"
+      >
+        @{handle}
+      </a>{" "}
+      no Instagram
+    </p>
+  );
+}
+
+/** Third-party listing: we show it, we do not sell it (Phase 14). */
+function thirdPartyNotice(listing: ListingDetail): string {
+  const source =
+    listing.origin === "instagram"
+      ? `Anúncio de terceiro, publicado no Instagram e divulgado pelo ${site.name}.`
+      : `Anúncio de terceiro, cadastrado pelo vendedor no ${site.name}.`;
+  return `${source} Quem vende o carro é o vendedor: o ${site.name} não participa da negociação e não recebe pagamento pelo carro.`;
+}
+
+/**
+ * Photos: the seller's licensed photos (claimed or form listings), else the
+ * seller's own Instagram post in the official embed (served by Instagram,
+ * with the author's credit; nothing copied), else the model plate.
+ */
+function MediaBlock({
+  listing,
+  canContact,
+  handle,
+}: {
+  listing: ListingDetail;
+  canContact: boolean;
+  handle: string | null;
+}) {
   if (listing.photos.length > 0) {
     return <ListingGallery photos={listing.photos} title={`Volvo ${listingTitle(listing)}`} />;
+  }
+  const embed = listing.status === "active" ? instagramEmbedUrl(listing.sourcePermalink) : null;
+  const post = instagramPostUrl(listing.sourcePermalink);
+  // Demo data has no real post behind it: nothing is loaded from Instagram.
+  if (embed && publicEnv.NEXT_PUBLIC_DEMO_MODE) {
+    return (
+      <figure className="overflow-hidden rounded-2xl border border-border bg-card">
+        <ModelPlate
+          modelId={listing.modelId}
+          modelName={listing.modelName}
+          yearModel={listing.yearModel}
+          className="aspect-[16/9]"
+        />
+        <figcaption className="px-4 py-3 text-sm text-muted-foreground">
+          Prévia: num anúncio real, aqui aparece o post original do Instagram (incorporação
+          oficial), com as fotos e o crédito ao perfil.
+        </figcaption>
+      </figure>
+    );
+  }
+  if (embed && post) {
+    return (
+      <figure className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="bg-muted/60 px-2 py-4 sm:py-6">
+          <InstagramEmbed
+            src={embed}
+            title={`Post do Instagram${handle ? ` de @${handle}` : ""} com as fotos do Volvo ${listingTitle(listing)}`}
+          />
+        </div>
+        <figcaption className="flex flex-col gap-1 px-4 py-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <span>
+            Fotos do post original{handle ? ` de @${handle}` : ""}, exibido pelo próprio Instagram.
+          </span>
+          <a
+            href={post}
+            target="_blank"
+            rel="noopener nofollow"
+            className="-my-3 inline-flex shrink-0 items-center gap-1 py-3 font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Ver no Instagram <ExternalLink className="size-3.5" aria-hidden />
+          </a>
+        </figcaption>
+      </figure>
+    );
   }
   return (
     <figure className="overflow-hidden rounded-2xl border border-border bg-card">
@@ -393,10 +477,10 @@ function MediaBlock({ listing, canContact }: { listing: ListingDetail; canContac
         className="aspect-[16/9]"
       />
       <figcaption className="px-4 py-3 text-sm text-muted-foreground">
-        {/* Only point to WhatsApp when the contact button is there. */}
+        {/* Only point to the contact when the button is there. */}
         {canContact
-          ? "Fotos em preparação. Peça fotos e vídeos do carro pelo WhatsApp."
-          : "Fotos em preparação."}
+          ? "Sem fotos aqui. Peça fotos e vídeos do carro ao vendedor."
+          : "Sem fotos deste anúncio."}
       </figcaption>
     </figure>
   );
@@ -457,13 +541,25 @@ const forAnalytics = (listing: ListingDetail): ListingForAnalytics => ({
   priceCents: listing.priceCents,
 });
 
+/** Where the contact button goes: the seller's WhatsApp, else Instagram. */
+function contactChannel(listing: ListingDetail): "whatsapp" | "instagram" | null {
+  if (listing.hasPhone) return "whatsapp";
+  if (listing.instagramUsername || listing.sourceUsername || listing.sourcePermalink) {
+    return "instagram";
+  }
+  return null;
+}
+
 /**
- * Contact button: /r/<code> records the lead and redirects to Buy My Volvo's
- * WhatsApp (the seller's phone is never used). A plain <a> (not next/link) so
- * nothing prefetches the click.
+ * Contact button: /r/<code> records the lead (no buyer data) and sends the
+ * buyer straight to the seller (Phase 14): WhatsApp with the message saying
+ * the car was seen here, or a page with that message to send on Instagram.
+ * The phone never reaches the HTML. A plain <a> (not next/link) so nothing
+ * prefetches the click.
  */
-function ContactActions({ listing, available }: { listing: ListingDetail; available: boolean }) {
-  if (listing.status !== "active" || !available) return null;
+function ContactActions({ listing }: { listing: ListingDetail }) {
+  const channel = listing.status === "active" ? contactChannel(listing) : null;
+  if (!channel) return null;
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 border-t border-border bg-background/95 p-4 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0">
       <a
@@ -471,17 +567,20 @@ function ContactActions({ listing, available }: { listing: ListingDetail; availa
         rel="nofollow"
         aria-describedby="contato-nota"
         data-track="generate_lead"
-        data-track-params={JSON.stringify(leadParams(forAnalytics(listing), "whatsapp"))}
+        data-track-params={JSON.stringify(leadParams(forAnalytics(listing), channel))}
         className={cn(buttonVariants(), "h-12 w-full rounded-xl text-base")}
       >
         <MessageCircle aria-hidden />
-        Tenho interesse: falar no WhatsApp
+        {channel === "whatsapp"
+          ? "Falar com o vendedor no WhatsApp"
+          : "Falar com o vendedor no Instagram"}
       </a>
       <p
         id="contato-nota"
         className="text-center text-xs text-balance text-muted-foreground lg:text-left"
       >
-        Você fala com a equipe do {site.name}. Não guardamos dados seus neste clique.
+        Você fala direto com o vendedor; a mensagem diz que você viu o carro no {site.name}. Não
+        guardamos dados seus neste clique.
       </p>
     </div>
   );
