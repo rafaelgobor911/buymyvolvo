@@ -547,6 +547,16 @@ Pedido do dono do produto (11/12/2026): voltar ao modelo de agregador ("vamos co
 - Revisão jurídica: divulgação de anúncio de terceiro com incorporação do Instagram (sem cópia) e o crédito à loja.
 - A incorporação depende do Instagram: post apagado ou conta privada mostra o quadro do Instagram; o card da busca continua com a placa.
 
+### 14a.1 Home com os posts do Instagram (pedido do dono do produto, 12/12/2026)
+
+"Não dá muita vontade de clicar nos anúncios porque não tem foto." Cortar um pedaço do post não é permitido (a Meta proíbe manipular o conteúdo incorporado) e a incorporação não entrega miniatura; pedir a permissão das lojas para usar as fotos ficou para depois ("vai acabar gerando trabalho que não vejo muita necessidade agora no começo").
+
+- **Hero:** carrossel dos 6 anúncios mais recentes com post, no lugar da foto do site (que fica de reserva). Post inteiro reduzido, modelo, anos, km, cidade e preço embaixo; o clique abre o anúncio. A cada 7 s, com anterior, próximo e pausa; para com o ponteiro ou o foco em cima e não passa sozinho com movimento reduzido.
+- **Anúncios recentes:** os 6 seguintes, sem repetir os do carrossel, com o post inteiro reduzido numa moldura 4:5 (foto do vendedor e placa usam a mesma moldura).
+- **Peso e privacidade:** só o post visível do carrossel e o seguinte carregam; os dos cards, quando aparecem na tela. A Política de Privacidade (`2026-12-12-rascunho`) diz que a página inicial também mostra posts e que o Instagram recebe dados técnicos de quem a abre.
+- **Correção junto:** o quadro do Instagram era criado no HTML do servidor e avisava a altura antes de a página escutar; agora é criado no navegador (também na página do anúncio).
+- **Testes:** seed com 6 anúncios ativos com post de exemplo (placa no modo de prévia, nada chama o Instagram); e2e do carrossel; o post reduzido foi conferido com uma página que imita a incorporação.
+
 ### 14b (planejada)
 
 - Configuração `lead_followup_after_days` (3); tela **Acompanhamento** no admin com os contatos de 3 dias atrás por loja, a mensagem pronta para perguntar se a venda saiu e o registro do resultado (`leads.outcome`); números no início do admin.

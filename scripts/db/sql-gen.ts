@@ -297,13 +297,13 @@ export function generateSeedSql(): string {
     "",
   );
 
-  // Fictitious source posts for the listings waiting in moderation (no real
-  // Instagram account or post behind them).
+  // Fictitious source posts (no real Instagram account or post behind them):
+  // listings waiting in moderation, and a few active ones for the home carousel.
   const posts = FIXTURE_LISTINGS.flatMap((l, i) => (l.post ? [{ l, i, post: l.post }] : []));
   if (posts.length) {
     out.push(
       "insert into public.sources (id, type, handle, active, notes)",
-      `values (${lit(FIXTURE_SOURCE_ID)}, 'ig_business_account', ${lit(FIXTURE_SOURCE_HANDLE)}, false, 'Fonte fictícia do seed: posts de exemplo da moderação')`,
+      `values (${lit(FIXTURE_SOURCE_ID)}, 'ig_business_account', ${lit(FIXTURE_SOURCE_HANDLE)}, false, 'Fonte fictícia do seed: posts de exemplo (moderação e carrossel da home)')`,
       "on conflict (id) do nothing;",
       "",
       "insert into public.raw_posts (id, ig_media_id, source_id, permalink, caption, media_type, ig_username,",
@@ -313,7 +313,7 @@ export function generateSeedSql(): string {
         .map(({ l, i, post }) => {
           const json = JSON.stringify({
             normalized: { confidence: post.confidence, issues: post.issues },
-            outcome: "moderation",
+            outcome: (l.status ?? "active") === "active" ? "published" : "moderation",
           });
           return `  (${[
             lit(fixturePostId(i)),

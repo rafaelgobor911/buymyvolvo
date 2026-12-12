@@ -5,14 +5,31 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { type PostSlide, PostCarousel } from "@/components/home/post-carousel";
+import { InstagramPostPreview } from "@/components/instagram-embed";
 import { JsonLd } from "@/components/json-ld";
-import { ListingGrid } from "@/components/listing-card";
+import { ListingGrid, listingTitle } from "@/components/listing-card";
+import { ModelPlate } from "@/components/model-plate";
 import { SafetyTips } from "@/components/safety-tips";
 import { SearchBox } from "@/components/search/search-box";
 import { Skeleton } from "@/components/ui/skeleton";
 import { POPULAR_SEARCHES } from "@/content/popular";
-import { formatInteger } from "@/lib/listings/format";
-import { bodyTypeCounts, countActiveListings, getRecentListings } from "@/lib/listings/queries";
+import { publicEnv } from "@/lib/env/public";
+import { instagramEmbedUrl } from "@/lib/instagram/embed";
+import {
+  formatInteger,
+  formatKm,
+  formatPlace,
+  formatPrice,
+  formatYears,
+} from "@/lib/listings/format";
+import { splitHomeListings } from "@/lib/listings/home";
+import {
+  bodyTypeCounts,
+  countActiveListings,
+  getHomeListings,
+  type HomeListing,
+} from "@/lib/listings/queries";
 import { websiteJsonLd } from "@/lib/seo/json-ld";
 import { LANDING_ROOT } from "@/lib/seo/landing";
 import { activeLandingCounts } from "@/lib/seo/queries";
@@ -81,18 +98,9 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* The site's own photograph, cropped clear of the grille badge and the plate
-              (brand rule 6). Decorative: never a listing, so no price, data or link. */}
-          <div className="hero-photo relative aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-muted sm:aspect-[2/1] lg:aspect-[4/5]">
-            <Image
-              src="/images/home/xc60-pista-molhada.webp"
-              alt=""
-              fill
-              preload
-              sizes="(min-width: 1280px) 25rem, (min-width: 1024px) 22rem, 100vw"
-              className="object-cover object-[50%_66%] lg:object-center"
-            />
-          </div>
+          <Suspense fallback={<Skeleton className="h-[37.5rem] rounded-2xl lg:h-[41rem]" />}>
+            <HeroPosts />
+          </Suspense>
         </div>
       </section>
 
@@ -179,13 +187,89 @@ async function ActiveCount() {
   );
 }
 
+/**
+ * The hero's carousel: the newest listings from Instagram, each one's own post
+ * (Instagram's embed, whole and smaller) over our data. Without any, the
+ * site's photo.
+ */
+async function HeroPosts() {
+  await connection();
+  const { carousel } = splitHomeListings(await getHomeListings());
+  if (carousel.length === 0) return <SitePhoto />;
+  const slides: PostSlide[] = carousel.map((listing, i) => {
+    const title = `Volvo ${listingTitle(listing)}`;
+    return {
+      id: listing.id,
+      href: `/anuncio/${listing.slug}`,
+      title,
+      facts: [
+        formatYears(listing.yearFab, listing.yearModel),
+        formatKm(listing.km),
+        formatPlace(listing.city, listing.uf),
+      ].join(" · "),
+      price: formatPrice(listing.priceCents),
+      media: <SlidePost listing={listing} title={title} first={i === 0} />,
+    };
+  });
+  return <PostCarousel slides={slides} className="hero-photo" />;
+}
+
+/** The post of a carousel slide; in the preview mode, a plate (no call to Instagram). */
+function SlidePost({
+  listing,
+  title,
+  first,
+}: {
+  listing: HomeListing;
+  title: string;
+  first: boolean;
+}) {
+  const src = instagramEmbedUrl(listing.postPermalink);
+  if (src && !publicEnv.NEXT_PUBLIC_DEMO_MODE) {
+    return <InstagramPostPreview src={src} title={`Post do Instagram: ${title}`} eager={first} />;
+  }
+  return (
+    <div className="flex size-full flex-col">
+      <ModelPlate
+        modelId={listing.modelId}
+        modelName={listing.modelName}
+        yearModel={listing.yearModel}
+        className="min-h-0 flex-1"
+      />
+      <p className="bg-card px-4 py-2 text-xs text-muted-foreground">
+        Prévia: num anúncio real, aqui aparece o post do Instagram.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * The site's own photograph, cropped clear of the grille badge and the plate
+ * (brand rule 6), when there is no Instagram post to show. Decorative: never a
+ * listing, so no price, data or link.
+ */
+function SitePhoto() {
+  return (
+    <div className="hero-photo relative aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-muted sm:aspect-[2/1] lg:aspect-[4/5]">
+      <Image
+        src="/images/home/xc60-pista-molhada.webp"
+        alt=""
+        fill
+        sizes="(min-width: 1280px) 25rem, (min-width: 1024px) 22rem, 100vw"
+        className="object-cover object-[50%_66%] lg:object-center"
+      />
+    </div>
+  );
+}
+
+/** The next newest listings, never repeating a car from the carousel. */
 async function RecentListings() {
   await connection();
-  const listings = await getRecentListings(6);
-  if (listings.length === 0) {
+  const { recent } = splitHomeListings(await getHomeListings());
+  if (recent.length === 0) {
     return <p className="text-muted-foreground">Nenhum anúncio publicado ainda.</p>;
   }
-  return <ListingGrid listings={listings} now={new Date()} />;
+  return <ListingGrid listings={recent} now={new Date()} withPosts />;
 }
 
 /** "Todos os SUVs", "Todas as peruas": the link that opens the search for a body type. */

@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { asAnon, db, type Tx } from "@/lib/db/client";
 import { PAGE_SIZE, type SearchFilters } from "@/lib/search/filters";
 import { bodyCondition, searchWhere } from "@/lib/search/where";
@@ -199,16 +201,36 @@ export async function searchListings(f: SearchFilters): Promise<SearchResult> {
   });
 }
 
-export async function getRecentListings(limit = 8): Promise<ListingCard[]> {
+/** A home listing: the card plus its Instagram post (Instagram listings only). */
+export interface HomeListing extends ListingCard {
+  /** Link of the listing's own post; shown only through Instagram's embed. */
+  postPermalink: string | null;
+}
+
+/**
+ * The newest active listings for the home page (carousel and "Anúncios
+ * recentes"), with the link of each one's Instagram post. Cached per request:
+ * both sections of the home read the same rows.
+ */
+export const getHomeListings = cache(async (limit = 18): Promise<HomeListing[]> => {
   return asAnon(async (tx) => {
-    const rows = await tx<CardRow[]>`
-      select ${CARD_COLUMNS(tx)} ${JOINS(tx)}
+    const rows = await tx<(CardRow & { post_permalink: string | null })[]>`
+      select ${CARD_COLUMNS(tx)}, src.permalink as post_permalink
+      ${JOINS(tx)}
+      left join lateral (
+        select rp.permalink
+        from public.listing_sources ls
+        join public.raw_posts rp on rp.id = ls.raw_post_id
+        where ls.listing_id = l.id
+        order by ls.is_primary desc, ls.created_at
+        limit 1
+      ) src on l.origin = 'instagram'
       where l.status = 'active'
       order by l.first_seen_at desc, l.id
       limit ${limit}`;
-    return rows.map(toCard);
+    return rows.map((r) => ({ ...toCard(r), postPermalink: r.post_permalink }));
   });
-}
+});
 
 /** Active listings on the site (the home hero's fact). Read as anon, like the public pages. */
 export async function countActiveListings(): Promise<number> {

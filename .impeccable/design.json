@@ -617,7 +617,12 @@
       },
       {
         "name": "The Site Photo Rule",
-        "body": "A home tem uma única foto do próprio site, recortada sem emblema, grade, placa ou qualquer elemento da marca Volvo. É decorativa (alt vazio): nunca parece um anúncio, sem preço, ficha nem link. Fotos de anúncio continuam só com a licença do vendedor.",
+        "body": "A foto do próprio site fica no hero só quando não há post do Instagram para o carrossel. É recortada sem emblema, grade, placa ou qualquer elemento da marca Volvo e é decorativa (alt vazio): nunca parece um anúncio, sem preço, ficha nem link. Fotos guardadas por nós continuam só com a licença do vendedor.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Whole Post Rule",
+        "body": "Post do Instagram aparece sempre inteiro, pela incorporação oficial: nunca cortado, coberto ou com a legenda. No carrossel do hero e no card da home, é montado a 400px e reduzido até caber na moldura, centrado sobre Geada, sem responder a clique ou teclado; o clique vai para a página do anúncio. Nos recentes da home, foto e placa usam a mesma moldura 4:5.",
         "section": "shapes"
       }
     ],
@@ -627,11 +632,11 @@
       "**Do** dar à ação principal de cada página pública 48px de altura, 14px de raio e texto de 1rem.",
       "**Do** manter o preço em semibold com espaçamento apertado, como o número mais pesado do card e do anúncio.",
       "**Do** definir toda cor como token com a versão do tema escuro e conferir o contraste AA nos dois temas.",
-      "**Do** mostrar a placa do modelo (Gelo Azul, nome em Azul Fiorde a 70%, linha de ficha da taxonomia) quando não houver foto licenciada pelo vendedor.",
+      "**Do** mostrar a placa do modelo (Gelo Azul, nome em Azul Fiorde a 70%, linha de ficha da taxonomia) quando não houver foto licenciada pelo vendedor; na home e na página do anúncio, o post do Instagram vem antes da placa.",
       "**Do** numerar sequências de verdade (passos) com o numeral grande em Azul Fiorde, à esquerda do título.",
       "**Do** explicar o código Volvo onde ele aparece (motor, versão, variante), com palavras geradas da taxonomia; o mesmo termo usa sempre as mesmas palavras.",
       "**Do** usar o âmbar suave (fundo, borda a 60%, tinta) para os alertas de repasse e ágio.",
-      "**Do** limitar o movimento à entrada do hero (uma vez ao carregar) e às respostas ao ponteiro; nada se move porque a página rolou, e com movimento reduzido tudo fica parado e visível."
+      "**Do** limitar o movimento à entrada do hero (uma vez ao carregar), às respostas ao ponteiro e ao carrossel do hero (7s, com pausa, parado com o ponteiro ou o foco em cima); nada se move porque a página rolou, e com movimento reduzido nada passa sozinho."
     ],
     "donts": [
       "**Don't** usar o logotipo da Volvo, o \"iron mark\" ou qualquer elemento visual oficial da marca.",

@@ -50,8 +50,10 @@ export interface FixtureListing {
   /** Alerts the (fictitious) post declares: repasse, ágio, leilão... */
   redFlags?: RedFlag[];
   /**
-   * Fictitious source post for listings waiting in moderation: the caption
-   * (`{telefone}` becomes the listing's DDD 20 phone) and why it was held.
+   * Fictitious source post (no real Instagram post behind it): the caption
+   * (`{telefone}` becomes the listing's DDD 20 phone) and, for listings in
+   * moderation, why it was held. Active listings with a post fill the home
+   * carousel (a plate in the preview mode, never a call to Instagram).
    */
   post?: FixturePost;
   /**
@@ -109,7 +111,7 @@ const ROWS: Row[] = [
   ["v60", "t5", "momentum", 2016, 2017, 64_000, 115_000, "São Paulo", "SP", "loja", "cinza", A, "gasolina", [], 4],
   ["xc60", "t5", "momentum", 2016, 2017, 70_000, 125_000, "Joinville", "SC", "particular", "verde", A, "gasolina", [], 9],
   // XC60
-  ["xc60", "t8", "polestar-engineered", 2019, 2020, 38_000, 280_000, "São Paulo", "SP", "loja", "cinza", A, "hibrido_plugin", ["suspensão Öhlins", "som Bowers & Wilkins"], 1],
+  ["xc60", "t8", "polestar-engineered", 2019, 2020, 38_000, 280_000, "São Paulo", "SP", "loja", "cinza", A, "hibrido_plugin", ["suspensão Öhlins", "som Bowers & Wilkins"], 1, { post: { caption: "XC60 T8 Polestar Engineered 2019/2020 cinza, 38 mil km, suspensão Öhlins e som Bowers & Wilkins. R$ 280.000. Loja em São Paulo/SP.", confidence: 0.95, issues: [] } }],
   ["xc60", "t8", "polestar-engineered", 2021, 2022, 18_000, 340_000, "Curitiba", "PR", "loja", "branco", A, "hibrido_plugin", ["suspensão Öhlins", "teto solar panorâmico"], 2, { seller: "cwb" }],
   ["xc60", "t8", "inscription", 2018, 2019, 56_000, 235_000, "São Paulo", "SP", "particular", "preto", A, "hibrido_plugin", ["bancos com ventilação", "head-up display"], 7],
   ["xc60", "t8", "r-design", 2020, 2021, 41_000, 249_000, "Santos", "SP", "loja", "azul", A, "hibrido_plugin", ["teto solar panorâmico"], 10],
@@ -119,7 +121,7 @@ const ROWS: Row[] = [
   ["xc60", "t6", "r-design", 2015, 2016, 84_000, 120_000, "Brasília", "DF", "loja", "branco", A, "gasolina", [], 5],
   ["xc60", "t8", "ultimate-dark", 2022, 2023, 25_000, 305_000, "Porto Alegre", "RS", "loja", "preto", A, "hibrido_plugin", ["som Bowers & Wilkins"], 0, { seller: "poa" }],
   // XC40 / EX40 / C40 / EC40
-  ["xc40", "twin-motor", null, 2021, 2022, 28_000, 189_000, "São Paulo", "SP", "particular", "azul", A, "eletrico", ["bomba de calor"], 3, { versionText: "Recharge Pure Electric P8" }],
+  ["xc40", "twin-motor", null, 2021, 2022, 28_000, 189_000, "São Paulo", "SP", "particular", "azul", A, "eletrico", ["bomba de calor"], 3, { versionText: "Recharge Pure Electric P8", post: { caption: "XC40 Recharge P8 2021/2022 azul, 28 mil km, bomba de calor. R$ 189.000. São Paulo/SP.", confidence: 0.95, issues: [] } }],
   ["ex40", "single-motor", "plus", 2024, 2025, 9_000, 219_000, "Curitiba", "PR", "loja", "branco", A, "eletrico", [], 4, { seller: "cwb", origin: "direct" }],
   ["ex40", "single-motor", "core", 2024, 2024, 15_000, 199_900, "Campinas", "SP", "loja", "cinza", A, "eletrico", [], 6],
   ["xc40", "t5", "r-design", 2018, 2019, 52_000, 145_000, "Rio de Janeiro", "RJ", "particular", "vermelho", A, "gasolina", [], 8],
@@ -142,7 +144,7 @@ const ROWS: Row[] = [
   ["xc90", "t8", "momentum", 2018, 2019, 52_000, 285_000, "Campinas", "SP", "particular", "prata", A, "hibrido_plugin", [], 9],
   ["xc90", "t6", "momentum", 2016, 2017, 78_000, 215_000, "Recife", "PE", "loja", "azul", A, "gasolina", ["7 lugares"], 13],
   ["xc90", "d5", "inscription", 2018, 2019, 95_000, 265_000, "Goiânia", "GO", "particular", "preto", A, "diesel", ["7 lugares"], 30],
-  ["xc90", "t8", "plus", 2023, 2024, 15_000, 420_000, "São Paulo", "SP", "loja", "branco", A, "hibrido_plugin", ["7 lugares"], 1],
+  ["xc90", "t8", "plus", 2023, 2024, 15_000, 420_000, "São Paulo", "SP", "loja", "branco", A, "hibrido_plugin", ["7 lugares"], 1, { post: { caption: "XC90 T8 Plus 2023/2024. 15 mil km. R$ 420.000. São Paulo/SP.", confidence: 0.95, issues: [] } }],
   // Classics and older models
   ["850", "t5r", null, 1995, 1995, 180_000, 89_900, "São Paulo", "SP", "particular", "amarelo", A, "gasolina", ["bancos em couro e Alcantara"], 17],
   ["850", null, "r", 1997, 1997, 165_000, 95_000, "Porto Alegre", "RS", "particular", "preto", M, "gasolina", [], 21, { versionText: "R 2.3 turbo" }],
@@ -159,9 +161,9 @@ const ROWS: Row[] = [
   ["940", null, null, 1995, 1996, 210_000, 38_000, "Belo Horizonte", "MG", "particular", "verde", A, "gasolina", [], 27, { versionText: "2.3 turbo" }],
   ["240", null, null, 1992, 1992, 250_000, 45_000, "Curitiba", "PR", "particular", "vermelho", M, "gasolina", [], 31, { versionText: "GL perua" }],
   // Electric
-  ["ex30", "single-motor", "plus", 2024, 2025, 8_000, 199_000, "São Paulo", "SP", "loja", "azul", A, "eletrico", [], 1],
-  ["ex30", "twin-motor", "ultra", 2024, 2025, 5_000, 239_000, "Curitiba", "PR", "particular", "cinza", A, "eletrico", [], 3, { versionText: "Twin Motor Performance" }],
-  ["ex90", "twin-motor", "ultra", 2025, 2025, 3_000, 650_000, "São Paulo", "SP", "loja", "preto", A, "eletrico", ["7 lugares"], 2],
+  ["ex30", "single-motor", "plus", 2024, 2025, 8_000, 199_000, "São Paulo", "SP", "loja", "azul", A, "eletrico", [], 1, { post: { caption: "EX30 Single Motor Plus 2024/2025. 8 mil km. R$ 199.000. São Paulo/SP.", confidence: 0.95, issues: [] } }],
+  ["ex30", "twin-motor", "ultra", 2024, 2025, 5_000, 239_000, "Curitiba", "PR", "particular", "cinza", A, "eletrico", [], 3, { versionText: "Twin Motor Performance", post: { caption: "EX30 Twin Motor Ultra 2024/2025. 5 mil km. R$ 239.000. Curitiba/PR.", confidence: 0.95, issues: [] } }],
+  ["ex90", "twin-motor", "ultra", 2025, 2025, 3_000, 650_000, "São Paulo", "SP", "loja", "preto", A, "eletrico", ["7 lugares"], 2, { post: { caption: "EX90 Twin Motor Ultra 2025/2025. 3 mil km. R$ 650.000. São Paulo/SP.", confidence: 0.95, issues: [] } }],
   // Not publicly searchable: must never show up in results
   ["xc60", "t8", "polestar-engineered", 2020, 2021, 30_000, 295_000, "São Paulo", "SP", "loja", "branco", A, "hibrido_plugin", [], 1, { status: "pending_review", outreach: "invited", post: {
     caption: "XC60 T8 Polestar Engineered 2020/2021 🔥 Apenas 30 mil km, revisões na concessionária, teto panorâmico e som Bowers & Wilkins. R$ 295.000. Aceitamos troca e financiamos. Loja em São Paulo/SP. WhatsApp {telefone}",

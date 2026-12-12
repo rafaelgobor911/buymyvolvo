@@ -321,7 +321,9 @@ Retângulos de cantos suaves, aninhados do maior para o menor: cards, galerias, 
 
 **The Nested Radius Rule.** O raio diminui de fora para dentro (18 → 14 → 10px); nada dentro de um card tem raio maior que o card.
 
-**The Site Photo Rule.** A home tem uma única foto do próprio site (`public/images/home/xc60-pista-molhada.webp`, de lado, na pista molhada), recortada sem emblema, grade, placa ou qualquer elemento da marca Volvo, em painel de 18px com Linha Fina. É decorativa (`alt=""`): nunca parece um anúncio, sem preço, ficha nem link. Fotos de anúncio continuam só com a licença do vendedor.
+**The Site Photo Rule.** A foto do próprio site (`public/images/home/xc60-pista-molhada.webp`, de lado, na pista molhada) fica no hero só quando não há post do Instagram para o carrossel. É recortada sem emblema, grade, placa ou qualquer elemento da marca Volvo, em painel de 18px com Linha Fina, e é decorativa (`alt=""`): nunca parece um anúncio, sem preço, ficha nem link. Fotos guardadas por nós continuam só com a licença do vendedor.
+
+**The Whole Post Rule.** Post do Instagram aparece sempre inteiro, pela incorporação oficial: nunca cortado, coberto ou com a legenda. Para caber no carrossel do hero ou no card da home, o post é montado a 400px e reduzido (escala) até caber na moldura, centrado sobre Geada; não responde a clique nem a teclado (`inert`), e o clique vai para a página do anúncio. Nos recentes da home, foto e placa usam a mesma moldura 4:5 do post, para a fileira alinhar.
 
 ## Components
 
@@ -369,12 +371,13 @@ Firmes e diretos: um único botão principal por bloco, com texto que diz a aç�
 
 - **Entrada do hero:** uma vez ao carregar. Os blocos do hero sobem 8px em ordem (520ms, 60ms entre eles) e a foto assenta de 1.02 para 1 (900ms), com `cubic-bezier(0.22, 1, 0.36, 1)`.
 - **Respostas ao ponteiro:** cor e borda em 150ms; botões e chips descem 1px ao pressionar; a foto do card aproxima no hover.
-- **Nunca:** nada aparece ou se move porque a página rolou, nada pisca, nada roda sozinho. Com `prefers-reduced-motion`, tudo fica parado e visível.
+- **Carrossel do hero** (decisão do dono do produto, 12/12/2026): o único movimento sozinho do site. Troca de anúncio a cada 7s com esmaecimento de 500ms; para com o ponteiro ou o foco em cima, tem o botão de pausar e, com `prefers-reduced-motion`, não passa sozinho.
+- **Nunca:** nada aparece ou se move porque a página rolou, nada pisca, nada mais roda sozinho. Com `prefers-reduced-motion`, tudo fica parado e visível.
 
 ### Navigation
 
 - **Cabeçalho:** fixo no topo, 56px, Neve a 80% com desfoque e Linha Fina a 70% embaixo. À esquerda, o nome "Buy My Volvo" como texto (papel Wordmark: 0.95rem, semibold, espaçamento apertado), sem logotipo; à direita, o link "Anuncie seu Volvo" (Label, hover em Névoa) e o botão de tema, ambos com 44px de altura no celular. O rótulo do botão de tema só diz a ação ("Ativar tema escuro" ou "claro") depois que a página carrega.
-- **Rodapé:** Linha Fina a 70% em cima, texto de 0.875rem em Pedra, links com sublinhado no hover (44px de altura no celular), a frase de intermediação e "Não afiliado à Volvo Car Corporation."
+- **Rodapé:** Linha Fina a 70% em cima, texto de 0.875rem em Pedra, links com sublinhado no hover (44px de altura no celular), a frase sobre o site ("reúne anúncios… não recebe pagamento pelos carros") e "Não afiliado à Volvo Car Corporation."
 - **Alvos de toque:** no celular, tudo o que se toca tem pelo menos 44px de altura: chips, ordenação, paginação, botões e links soltos (estes ganham área de toque sem mudar o espaço que ocupam). Links dentro de frases ficam como texto.
 - **Trilha de navegação:** 0.875rem em Pedra, com hover em Grafite.
 
@@ -413,7 +416,7 @@ Na página do anúncio, entre "Sobre este carro" e a Ficha: o título do carro d
 - **Do** dar à ação principal de cada página pública 48px de altura, 14px de raio e texto de 1rem.
 - **Do** manter o preço em semibold com espaçamento apertado, como o número mais pesado do card e do anúncio.
 - **Do** definir toda cor como token com a versão do tema escuro e conferir o contraste AA nos dois temas.
-- **Do** mostrar a placa do modelo (Gelo Azul, nome em Azul Fiorde a 70%, linha de ficha da taxonomia) quando não houver foto licenciada pelo vendedor.
+- **Do** mostrar a placa do modelo (Gelo Azul, nome em Azul Fiorde a 70%, linha de ficha da taxonomia) quando não houver foto licenciada pelo vendedor; na home e na página do anúncio, o post do Instagram vem antes da placa.
 - **Do** numerar sequências de verdade (passos) com o numeral grande em Azul Fiorde, à esquerda do título.
 - **Do** explicar o código Volvo onde ele aparece (motor, versão, variante), com palavras geradas da taxonomia; o mesmo termo usa sempre as mesmas palavras.
 - **Do** usar o âmbar suave (fundo, borda a 60%, tinta) para os alertas de repasse e ágio.

@@ -1,6 +1,7 @@
 import { BadgeCheck } from "lucide-react";
 import Link from "next/link";
 
+import { InstagramPostPreview } from "@/components/instagram-embed";
 import { ModelPlate } from "@/components/model-plate";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -10,7 +11,12 @@ import {
   formatRelativeDays,
   formatYears,
 } from "@/lib/listings/format";
+import { publicEnv } from "@/lib/env/public";
+import { instagramEmbedUrl } from "@/lib/instagram/embed";
 import type { ListingCard as Listing } from "@/lib/listings/queries";
+import { cn } from "@/lib/utils";
+
+type CardListing = Listing & { postPermalink?: string | null };
 
 export function listingTitle(l: Pick<Listing, "modelName" | "engineName" | "trimName">) {
   return [l.modelName, l.engineName, l.trimName].filter(Boolean).join(" ");
@@ -20,14 +26,26 @@ export function ListingCard({
   listing,
   now,
   headingLevel = 3,
+  withPost = false,
 }: {
-  listing: Listing;
+  listing: CardListing;
   now: Date;
   /** Card title level: one below the section heading that holds the grid. */
   headingLevel?: 2 | 3;
+  /**
+   * Show the listing's Instagram post, whole and smaller, when there is no
+   * photo of the seller's (home page). Never in the preview mode: tests and
+   * CI do not talk to Instagram. The photo and the plate then take the same
+   * 4:5 frame as the post, so a row of cards lines up.
+   */
+  withPost?: boolean;
 }) {
   const title = listingTitle(listing);
   const Heading = headingLevel === 2 ? "h2" : "h3";
+  const postEmbed =
+    withPost && !listing.coverUrl && !publicEnv.NEXT_PUBLIC_DEMO_MODE
+      ? instagramEmbedUrl(listing.postPermalink)
+      : null;
   return (
     <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/40">
       {listing.coverUrl ? (
@@ -40,15 +58,22 @@ export function ListingCard({
             loading="lazy"
             width={640}
             height={400}
-            className="aspect-[16/10] w-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]"
+            className={cn(
+              "w-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.03]",
+              withPost ? "aspect-[4/5]" : "aspect-[16/10]",
+            )}
           />
+        </div>
+      ) : postEmbed ? (
+        <div className="aspect-[4/5] bg-muted">
+          <InstagramPostPreview src={postEmbed} title={`Post do Instagram: Volvo ${title}`} />
         </div>
       ) : (
         <ModelPlate
           modelId={listing.modelId}
           modelName={listing.modelName}
           yearModel={listing.yearModel}
-          className="aspect-[2/1] sm:aspect-[16/10]"
+          className={withPost ? "aspect-[4/5]" : "aspect-[2/1] sm:aspect-[16/10]"}
         />
       )}
       <div className="flex flex-1 flex-col gap-2 p-4">
@@ -112,16 +137,24 @@ export function ListingGrid({
   listings,
   now,
   headingLevel,
+  withPosts,
 }: {
-  listings: Listing[];
+  listings: CardListing[];
   now: Date;
   headingLevel?: 2 | 3;
+  /** Cards show the listing's Instagram post when there is no photo (home page). */
+  withPosts?: boolean;
 }) {
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {listings.map((listing) => (
         <li key={listing.id} className="flex">
-          <ListingCard listing={listing} now={now} headingLevel={headingLevel} />
+          <ListingCard
+            listing={listing}
+            now={now}
+            headingLevel={headingLevel}
+            withPost={withPosts}
+          />
         </li>
       ))}
     </ul>

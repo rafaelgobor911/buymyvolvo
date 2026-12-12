@@ -96,12 +96,18 @@ on conflict (id) do update set
   rejected_at = null, review_note = null, sold_via_site = null, seller_description = null;
 
 insert into public.sources (id, type, handle, active, notes)
-values ('00000000-0000-4000-b000-000000000001', 'ig_business_account', 'anuncios.ficticios', false, 'Fonte fictícia do seed: posts de exemplo da moderação')
+values ('00000000-0000-4000-b000-000000000001', 'ig_business_account', 'anuncios.ficticios', false, 'Fonte fictícia do seed: posts de exemplo (moderação e carrossel da home)')
 on conflict (id) do nothing;
 
 insert into public.raw_posts (id, ig_media_id, source_id, permalink, caption, media_type, ig_username,
   posted_at, processing_status, extraction_json)
 values
+  ('00000000-0000-4000-a000-000000000012', 'seed-demo-12', '00000000-0000-4000-b000-000000000001', 'https://www.instagram.com/p/exemplo-ficticio-12/', 'XC60 T8 Polestar Engineered 2019/2020 cinza, 38 mil km, suspensão Öhlins e som Bowers & Wilkins. R$ 280.000. Loja em São Paulo/SP.', 'IMAGE', 'anuncios.ficticios', now() - interval '1 days', 'extracted', '{"normalized":{"confidence":0.95,"issues":[]},"outcome":"published"}'::jsonb),
+  ('00000000-0000-4000-a000-000000000021', 'seed-demo-21', '00000000-0000-4000-b000-000000000001', 'https://www.instagram.com/p/exemplo-ficticio-21/', 'XC40 Recharge P8 2021/2022 azul, 28 mil km, bomba de calor. R$ 189.000. São Paulo/SP.', 'IMAGE', 'anuncios.ficticios', now() - interval '3 days', 'extracted', '{"normalized":{"confidence":0.95,"issues":[]},"outcome":"published"}'::jsonb),
+  ('00000000-0000-4000-a000-000000000042', 'seed-demo-42', '00000000-0000-4000-b000-000000000001', 'https://www.instagram.com/p/exemplo-ficticio-42/', 'XC90 T8 Plus 2023/2024. 15 mil km. R$ 420.000. São Paulo/SP.', 'IMAGE', 'anuncios.ficticios', now() - interval '1 days', 'extracted', '{"normalized":{"confidence":0.95,"issues":[]},"outcome":"published"}'::jsonb),
+  ('00000000-0000-4000-a000-000000000057', 'seed-demo-57', '00000000-0000-4000-b000-000000000001', 'https://www.instagram.com/p/exemplo-ficticio-57/', 'EX30 Single Motor Plus 2024/2025. 8 mil km. R$ 199.000. São Paulo/SP.', 'IMAGE', 'anuncios.ficticios', now() - interval '1 days', 'extracted', '{"normalized":{"confidence":0.95,"issues":[]},"outcome":"published"}'::jsonb),
+  ('00000000-0000-4000-a000-000000000058', 'seed-demo-58', '00000000-0000-4000-b000-000000000001', 'https://www.instagram.com/p/exemplo-ficticio-58/', 'EX30 Twin Motor Ultra 2024/2025. 5 mil km. R$ 239.000. Curitiba/PR.', 'IMAGE', 'anuncios.ficticios', now() - interval '3 days', 'extracted', '{"normalized":{"confidence":0.95,"issues":[]},"outcome":"published"}'::jsonb),
+  ('00000000-0000-4000-a000-000000000059', 'seed-demo-59', '00000000-0000-4000-b000-000000000001', 'https://www.instagram.com/p/exemplo-ficticio-59/', 'EX90 Twin Motor Ultra 2025/2025. 3 mil km. R$ 650.000. São Paulo/SP.', 'IMAGE', 'anuncios.ficticios', now() - interval '2 days', 'extracted', '{"normalized":{"confidence":0.95,"issues":[]},"outcome":"published"}'::jsonb),
   ('00000000-0000-4000-a000-000000000060', 'seed-demo-60', '00000000-0000-4000-b000-000000000001', 'https://www.instagram.com/p/exemplo-ficticio-60/', 'XC60 T8 Polestar Engineered 2020/2021 🔥 Apenas 30 mil km, revisões na concessionária, teto panorâmico e som Bowers & Wilkins. R$ 295.000. Aceitamos troca e financiamos. Loja em São Paulo/SP. WhatsApp (20) 91000-0060', 'IMAGE', 'anuncios.ficticios', now() - interval '1 days', 'extracted', '{"normalized":{"confidence":0.7,"issues":[{"code":"summary_copied","message":"O resumo repete trechos da legenda."}]},"outcome":"moderation"}'::jsonb),
   ('00000000-0000-4000-a000-000000000064', 'seed-demo-64', '00000000-0000-4000-b000-000000000001', 'https://www.instagram.com/p/exemplo-ficticio-64/', 'Vendo meu XC40 Recharge Twin 2022, branco, 40 mil km, bateria na garantia e carregador de parede junto. 175 mil. Porto Alegre. (20) 91000-0064', 'IMAGE', 'anuncios.ficticios', now() - interval '2 days', 'extracted', '{"normalized":{"confidence":0.8,"issues":[]},"outcome":"moderation"}'::jsonb),
   ('00000000-0000-4000-a000-000000000065', 'seed-demo-65', '00000000-0000-4000-b000-000000000001', 'https://www.instagram.com/p/exemplo-ficticio-65/', 'REPASSE ⚠️ XC60 T5 Dynamic 2014 prata, 102.000 km, precisa de pneus. 70k pra vender logo. Somente pix de sinal pra reservar. Goiânia (20) 91000-0065', 'IMAGE', 'anuncios.ficticios', now() - interval '0 days', 'extracted', '{"normalized":{"confidence":0.45,"issues":[{"code":"repasse_com_sinal","message":"Repasse ou ágio com pedido de sinal: padrão comum de golpe, revisar antes de publicar."}]},"outcome":"moderation"}'::jsonb),
@@ -110,6 +116,12 @@ on conflict (id) do update set caption = excluded.caption, extraction_json = exc
 
 insert into public.listing_sources (listing_id, raw_post_id, is_primary)
 values
+  ('00000000-0000-4000-8000-000000000012', '00000000-0000-4000-a000-000000000012', true),
+  ('00000000-0000-4000-8000-000000000021', '00000000-0000-4000-a000-000000000021', true),
+  ('00000000-0000-4000-8000-000000000042', '00000000-0000-4000-a000-000000000042', true),
+  ('00000000-0000-4000-8000-000000000057', '00000000-0000-4000-a000-000000000057', true),
+  ('00000000-0000-4000-8000-000000000058', '00000000-0000-4000-a000-000000000058', true),
+  ('00000000-0000-4000-8000-000000000059', '00000000-0000-4000-a000-000000000059', true),
   ('00000000-0000-4000-8000-000000000060', '00000000-0000-4000-a000-000000000060', true),
   ('00000000-0000-4000-8000-000000000064', '00000000-0000-4000-a000-000000000064', true),
   ('00000000-0000-4000-8000-000000000065', '00000000-0000-4000-a000-000000000065', true),
