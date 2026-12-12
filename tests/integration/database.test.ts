@@ -216,6 +216,16 @@ describe.skipIf(!url)("database", () => {
       expect(detail?.alerts).toEqual(["agio"]);
     });
 
+    it("cards carry the link of the listing's Instagram post (read as anon)", async () => {
+      const all = await search("", { pagina: "1" });
+      const withPost = (await search("ex30")).items.find(
+        (i) => i.id === "00000000-0000-4000-8000-000000000057",
+      );
+      expect(withPost?.postPermalink).toBe("https://www.instagram.com/p/exemplo-ficticio-57/");
+      // Listings without a post (most of the seed) have none.
+      expect(all.items.some((i) => i.postPermalink === null)).toBe(true);
+    });
+
     it("explicit filter params override what was parsed from q", async () => {
       const r = await search("s60 t5", { motor: "t4" });
       expect(r.items.every((i) => i.engineName === "T4")).toBe(true);

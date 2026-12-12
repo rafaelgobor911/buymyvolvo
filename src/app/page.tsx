@@ -28,7 +28,7 @@ import {
   bodyTypeCounts,
   countActiveListings,
   getHomeListings,
-  type HomeListing,
+  type ListingCard,
 } from "@/lib/listings/queries";
 import { websiteJsonLd } from "@/lib/seo/json-ld";
 import { LANDING_ROOT } from "@/lib/seo/landing";
@@ -220,7 +220,7 @@ function SlidePost({
   title,
   first,
 }: {
-  listing: HomeListing;
+  listing: ListingCard;
   title: string;
   first: boolean;
 }) {

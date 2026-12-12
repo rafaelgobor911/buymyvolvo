@@ -57,6 +57,8 @@ export interface ListingCard {
   alerts: PublicAlert[];
   /** First photo of a claimed listing (seller's licensed photos), small size. */
   coverUrl: string | null;
+  /** Link of the listing's own Instagram post; shown only through Instagram's embed. */
+  postPermalink: string | null;
 }
 
 export interface ListingPhoto {
@@ -99,7 +101,12 @@ const CARD_COLUMNS = (tx: Tx) => tx`
   t.name as trim_name, l.version_text, l.year_fab, l.year_model, l.km, l.price_cents, l.city, l.uf,
   l.fuel, l.transmission, l.seller_type, l.is_claimed, l.is_featured, l.first_seen_at, l.red_flags,
   (select p.storage_path from public.listing_photos p where p.listing_id = l.id
-    order by p.position, p.id limit 1) as cover_path`;
+    order by p.position, p.id limit 1) as cover_path,
+  case when l.origin = 'instagram' then (
+    select rp.permalink from public.listing_sources ls
+    join public.raw_posts rp on rp.id = ls.raw_post_id
+    where ls.listing_id = l.id
+    order by ls.is_primary desc, ls.created_at limit 1) end as post_permalink`;
 
 const JOINS = (tx: Tx) => tx`
   from public.listings l
@@ -131,6 +138,7 @@ type CardRow = {
   first_seen_at: Date;
   red_flags: string[] | null;
   cover_path: string | null;
+  post_permalink: string | null;
 };
 
 const toCard = (r: CardRow): ListingCard => ({
@@ -157,6 +165,7 @@ const toCard = (r: CardRow): ListingCard => ({
   firstSeenAt: r.first_seen_at,
   alerts: publicAlerts(r.red_flags),
   coverUrl: r.cover_path ? photoUrl(r.cover_path, 640) : null,
+  postPermalink: r.post_permalink,
 });
 
 export interface SearchResult {
@@ -201,34 +210,19 @@ export async function searchListings(f: SearchFilters): Promise<SearchResult> {
   });
 }
 
-/** A home listing: the card plus its Instagram post (Instagram listings only). */
-export interface HomeListing extends ListingCard {
-  /** Link of the listing's own post; shown only through Instagram's embed. */
-  postPermalink: string | null;
-}
-
 /**
  * The newest active listings for the home page (carousel and "Anúncios
- * recentes"), with the link of each one's Instagram post. Cached per request:
- * both sections of the home read the same rows.
+ * recentes"). Cached per request: both sections of the home read the same rows.
  */
-export const getHomeListings = cache(async (limit = 18): Promise<HomeListing[]> => {
+export const getHomeListings = cache(async (limit = 18): Promise<ListingCard[]> => {
   return asAnon(async (tx) => {
-    const rows = await tx<(CardRow & { post_permalink: string | null })[]>`
-      select ${CARD_COLUMNS(tx)}, src.permalink as post_permalink
+    const rows = await tx<CardRow[]>`
+      select ${CARD_COLUMNS(tx)}
       ${JOINS(tx)}
-      left join lateral (
-        select rp.permalink
-        from public.listing_sources ls
-        join public.raw_posts rp on rp.id = ls.raw_post_id
-        where ls.listing_id = l.id
-        order by ls.is_primary desc, ls.created_at
-        limit 1
-      ) src on l.origin = 'instagram'
       where l.status = 'active'
       order by l.first_seen_at desc, l.id
       limit ${limit}`;
-    return rows.map((r) => ({ ...toCard(r), postPermalink: r.post_permalink }));
+    return rows.map(toCard);
   });
 });
 

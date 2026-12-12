@@ -16,10 +16,17 @@ import { instagramEmbedUrl } from "@/lib/instagram/embed";
 import type { ListingCard as Listing } from "@/lib/listings/queries";
 import { cn } from "@/lib/utils";
 
-type CardListing = Listing & { postPermalink?: string | null };
-
 export function listingTitle(l: Pick<Listing, "modelName" | "engineName" | "trimName">) {
   return [l.modelName, l.engineName, l.trimName].filter(Boolean).join(" ");
+}
+
+/**
+ * Address of the Instagram embed a card shows, or null: the seller's photo
+ * comes first, and in the preview mode tests and CI never talk to Instagram.
+ */
+export function cardPostEmbed(listing: Pick<Listing, "coverUrl" | "postPermalink">) {
+  if (listing.coverUrl || publicEnv.NEXT_PUBLIC_DEMO_MODE) return null;
+  return instagramEmbedUrl(listing.postPermalink);
 }
 
 export function ListingCard({
@@ -28,24 +35,20 @@ export function ListingCard({
   headingLevel = 3,
   withPost = false,
 }: {
-  listing: CardListing;
+  listing: Listing;
   now: Date;
   /** Card title level: one below the section heading that holds the grid. */
   headingLevel?: 2 | 3;
   /**
    * Show the listing's Instagram post, whole and smaller, when there is no
-   * photo of the seller's (home page). Never in the preview mode: tests and
-   * CI do not talk to Instagram. The photo and the plate then take the same
-   * 4:5 frame as the post, so a row of cards lines up.
+   * photo of the seller's (`cardPostEmbed`). The photo and the plate then
+   * take the same 4:5 frame as the post, so a row of cards lines up.
    */
   withPost?: boolean;
 }) {
   const title = listingTitle(listing);
   const Heading = headingLevel === 2 ? "h2" : "h3";
-  const postEmbed =
-    withPost && !listing.coverUrl && !publicEnv.NEXT_PUBLIC_DEMO_MODE
-      ? instagramEmbedUrl(listing.postPermalink)
-      : null;
+  const postEmbed = withPost ? cardPostEmbed(listing) : null;
   return (
     <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/40">
       {listing.coverUrl ? (
@@ -139,22 +142,23 @@ export function ListingGrid({
   headingLevel,
   withPosts,
 }: {
-  listings: CardListing[];
+  listings: Listing[];
   now: Date;
   headingLevel?: 2 | 3;
-  /** Cards show the listing's Instagram post when there is no photo (home page). */
+  /**
+   * Cards show the listing's Instagram post when there is no photo. By
+   * default, whenever one card of the grid has a post to show (search, model
+   * pages, guides): all cards then take the post's 4:5 frame. The home passes
+   * true, so its layout does not depend on the posts.
+   */
   withPosts?: boolean;
 }) {
+  const posts = withPosts ?? listings.some((l) => cardPostEmbed(l) !== null);
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {listings.map((listing) => (
         <li key={listing.id} className="flex">
-          <ListingCard
-            listing={listing}
-            now={now}
-            headingLevel={headingLevel}
-            withPost={withPosts}
-          />
+          <ListingCard listing={listing} now={now} headingLevel={headingLevel} withPost={posts} />
         </li>
       ))}
     </ul>

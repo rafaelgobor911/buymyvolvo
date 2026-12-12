@@ -315,7 +315,7 @@ O sistema é plano. A profundidade vem de tons (Papel sobre Neve, faixa em Geada
 
 ## Shapes
 
-Retângulos de cantos suaves, aninhados do maior para o menor: cards, galerias, ficha técnica e painéis de dicas com 18px; controles grandes (busca, botão de contato) e avisos com 14px; botões e campos padrão com 10px; chips e selos em pílula. As imagens são recortadas em 16:10 nos cards e em 4:3 na galeria da página do anúncio (a proporção das fotos de celular), sempre dentro do card com borda; sem foto, a placa da página do anúncio fica em 16:9. A placa do modelo (sem foto) é tipográfica: superfície lisa em Gelo Azul, o nome do modelo grande em Azul Fiorde, sem desenho de carro, sem degradê e sem nenhum elemento da marca Volvo.
+Retângulos de cantos suaves, aninhados do maior para o menor: cards, galerias, ficha técnica e painéis de dicas com 18px; controles grandes (busca, botão de contato) e avisos com 14px; botões e campos padrão com 10px; chips e selos em pílula. As imagens são recortadas em 16:10 nos cards (4:5 numa grade com post do Instagram) e em 4:3 na galeria da página do anúncio (a proporção das fotos de celular), sempre dentro do card com borda; sem foto, a placa da página do anúncio fica em 16:9. A placa do modelo (sem foto) é tipográfica: superfície lisa em Gelo Azul, o nome do modelo grande em Azul Fiorde, sem desenho de carro, sem degradê e sem nenhum elemento da marca Volvo.
 
 ### Named Rules
 
@@ -323,7 +323,7 @@ Retângulos de cantos suaves, aninhados do maior para o menor: cards, galerias, 
 
 **The Site Photo Rule.** A foto do próprio site (`public/images/home/xc60-pista-molhada.webp`, de lado, na pista molhada) fica no hero só quando não há post do Instagram para o carrossel. É recortada sem emblema, grade, placa ou qualquer elemento da marca Volvo, em painel de 18px com Linha Fina, e é decorativa (`alt=""`): nunca parece um anúncio, sem preço, ficha nem link. Fotos guardadas por nós continuam só com a licença do vendedor.
 
-**The Whole Post Rule.** Post do Instagram aparece sempre inteiro, pela incorporação oficial: nunca cortado, coberto ou com a legenda. Para caber no carrossel do hero ou no card da home, o post é montado a 400px e reduzido (escala) até caber na moldura, centrado sobre Geada; não responde a clique nem a teclado (`inert`), e o clique vai para a página do anúncio. Nos recentes da home, foto e placa usam a mesma moldura 4:5 do post, para a fileira alinhar.
+**The Whole Post Rule.** Post do Instagram aparece sempre inteiro, pela incorporação oficial: nunca cortado, coberto ou com a legenda. Para caber no carrossel do hero ou num card (home, busca, páginas de modelo, guias, "veja também"), o post é montado a 400px e reduzido (escala) até caber na moldura, centrado sobre Geada; não responde a clique nem a teclado (`inert`), e o clique vai para a página do anúncio. Numa grade com algum post, foto e placa usam a mesma moldura 4:5 do post, para a fileira alinhar; sem nenhum post, os cards voltam à imagem 16:10 e à placa 2:1.
 
 ## Components
 
@@ -355,7 +355,7 @@ Firmes e diretos: um único botão principal por bloco, com texto que diz a aç�
 - **Shadow Strategy:** nenhuma (ver The Flat Snow Rule).
 - **Border:** Linha Fina; no hover, Azul Fiorde a 40%. A foto de capa (quando há) aproxima para 1.03 dentro da própria moldura em 500ms; a placa do modelo não se move.
 - **Internal Padding:** 16px, com 8px entre as linhas.
-- **Card de anúncio:** imagem 16:10 (ou a placa do modelo, 2:1 no celular), título do carro, "ano · km" em Pedra, selo de repasse quando houver, preço empurrado para baixo e a linha "cidade · tipo de vendedor · há N dias". O card inteiro é clicável por um link esticado no título; o selo de verificado fica à direita do título, em Azul Fiorde.
+- **Card de anúncio:** post do Instagram reduzido na moldura 4:5 (foto e placa na mesma moldura quando a grade tem algum post), senão imagem 16:10 (ou a placa do modelo, 2:1 no celular), título do carro, "ano · km" em Pedra, selo de repasse quando houver, preço empurrado para baixo e a linha "cidade · tipo de vendedor · há N dias". O card inteiro é clicável por um link esticado no título; o selo de verificado fica à direita do título, em Azul Fiorde.
 
 ### Inputs / Fields
 
@@ -417,7 +417,7 @@ Na página do anúncio, entre "Sobre este carro" e a Ficha: o título do carro d
 - **Do** dar à ação principal de cada página pública 48px de altura, 14px de raio e texto de 1rem.
 - **Do** manter o preço em semibold com espaçamento apertado, como o número mais pesado do card e do anúncio.
 - **Do** definir toda cor como token com a versão do tema escuro e conferir o contraste AA nos dois temas.
-- **Do** mostrar a placa do modelo (Gelo Azul, nome em Azul Fiorde a 70%, linha de ficha da taxonomia) quando não houver foto licenciada pelo vendedor; na home e na página do anúncio, o post do Instagram vem antes da placa.
+- **Do** mostrar a placa do modelo (Gelo Azul, nome em Azul Fiorde a 70%, linha de ficha da taxonomia) quando não houver foto licenciada pelo vendedor; nos cards, no carrossel e na página do anúncio, o post do Instagram vem antes da placa.
 - **Do** numerar sequências de verdade (passos) com o numeral grande em Azul Fiorde, à esquerda do título.
 - **Do** explicar o código Volvo onde ele aparece (motor, versão, variante), com palavras geradas da taxonomia; o mesmo termo usa sempre as mesmas palavras.
 - **Do** usar o âmbar suave (fundo, borda a 60%, tinta) para os alertas de repasse e ágio.

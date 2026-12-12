@@ -16,6 +16,12 @@ test.describe("Busca e anúncio", () => {
       expect(title).toMatch(/^Volvo S60 T5/);
     }
 
+    // Preview mode: cards with an example post keep the plate, never a frame from Instagram.
+    await page.goto("/busca?q=xc60");
+    await expect(page.locator("main article").first()).toBeVisible();
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await page.goBack();
+
     await cards.first().getByRole("link").click();
     await expect(page).toHaveURL(/\/anuncio\/volvo-s60-t5-/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Volvo S60 T5");
