@@ -26,7 +26,9 @@ const PAGES = [
 
 for (const theme of ["light", "dark"] as const) {
   test.describe(`Acessibilidade (${theme === "light" ? "claro" : "escuro"})`, () => {
-    test.use({ colorScheme: theme });
+    // Reduced motion: the home carousel stays put, so the scan never lands in
+    // the middle of a cross-fade (half-transparent text fails the contrast rule).
+    test.use({ colorScheme: theme, reducedMotion: "reduce" });
 
     for (const path of PAGES) {
       test(path, async ({ page }) => {

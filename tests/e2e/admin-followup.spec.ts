@@ -60,9 +60,10 @@ test.describe("Admin: acompanhamento", () => {
     await expect(done.getByText("Fechou no fim de semana")).toBeVisible();
     await expect(done.getByText("Vendido", { exact: true })).toBeVisible();
 
-    // The listing history shows the question and the answer.
+    // The listing history shows the question and the answer (the audit log
+    // keeps the entries of earlier runs too: the newest comes first).
     await done.getByRole("link", { name: TITLE }).click();
-    await expect(page.getByText("Registrou a resposta do vendedor")).toBeVisible();
-    await expect(page.getByText("Resposta: Vendeu para quem veio do site")).toBeVisible();
+    await expect(page.getByText("Registrou a resposta do vendedor").first()).toBeVisible();
+    await expect(page.getByText("Resposta: Vendeu para quem veio do site").first()).toBeVisible();
   });
 });
