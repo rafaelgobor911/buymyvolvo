@@ -581,7 +581,7 @@ Pedido do dono do produto (11/12/2026): voltar ao modelo de agregador ("vamos co
 
 Pedido do dono do produto (12/12/2026): "Precisamos melhorar o que der no SEO e AIEO do site, pra que ele apareça bem nas buscas do Google e Microsoft... termos como volvo usado, volvo (modelo) usado". O estudo mostrou que o site já estava bem montado (Lighthouse no celular: 91 a 98 de desempenho, CLS 0, acessibilidade 100), mas os títulos não tinham as palavras que as pessoas buscam ("usado", "seminovo"), as páginas não tinham imagem de compartilhamento e os robôs de IA recebiam o título e a descrição só no fim do HTML. O dono do produto aprovou a 15a como proposta ("Pode seguir como propôs").
 
-### 15a (em revisão)
+### 15a (aprovada e no ar em 12/12/2026; sem migration)
 
 1. **Títulos e H1** com "usados e seminovos à venda"; título do anúncio com anos, "usado"/"seminovo" e lugar.
 2. **Robôs de IA** (ChatGPT, Perplexity, Claude, DuckDuckGo, Meta, Amazon) recebem os metadados no primeiro `<head>`, como o Googlebot; o robô do Bing, que alimenta o Copilot, já recebia.
@@ -591,7 +591,9 @@ Pedido do dono do produto (12/12/2026): "Precisamos melhorar o que der no SEO e 
 6. **Sitemap** com a data do anúncio mais novo em cada página de modelo; **IndexNow** (`ping-indexnow`, toda hora) para o Bing saber logo dos anúncios novos, vendidos e removidos.
 7. **Links do anúncio** para as páginas do modelo, do motor, da versão e do estado (só as indexáveis).
 
-Sem migration. Depois do merge: o ensaio do `hold-unusual-values` em produção (o alerta lista os códigos; o que não for o `p8du80` vai para o dono do produto antes de rodar de verdade), o cadastro no Bing Webmaster Tools (importando do Search Console) e a conferência do primeiro `ping-indexnow`.
+**No ar em 12/12/2026:** merge feito com o OK do dono do produto (main em `bd0ecd6`) e deploy da Vercel concluído. Conferido no ar: títulos novos na home, nas páginas de modelo e nos anúncios; título, descrição, canonical e `og:image` no primeiro `<head>` para o robô de busca do ChatGPT; imagens em `/og/...`; `/indexnow-key.txt`; `lastmod` das páginas de modelo no sitemap; links do anúncio para as páginas do modelo. O `ping-indexnow` passa a rodar no agendamento de hora em hora.
+
+Ficou para outro momento (pedido do dono do produto): o ensaio do `hold-unusual-values` em produção (o alerta lista os códigos; o que não for o `p8du80` vai para o dono do produto antes de rodar de verdade), o cadastro no Bing Webmaster Tools (importando do Search Console) e a conferência do primeiro `ping-indexnow`.
 
 ### 15b e 15c (propostas, aguardam o dono do produto)
 
