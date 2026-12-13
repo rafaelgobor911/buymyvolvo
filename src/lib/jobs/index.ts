@@ -20,6 +20,7 @@ import { pingIndexNow } from "./indexnow";
 import { expireListings, tokenHealth } from "./maintenance";
 import { publishQueue } from "./publish-queue";
 import { purgeStaleQueue } from "./purge";
+import { suggestSources } from "./suggest-sources";
 import {
   type JobContext,
   type JobResult,
@@ -129,6 +130,12 @@ export const JOBS = {
     description: "Pré-filtro + extração com IA dos posts pendentes",
     lockSeconds: 900,
     run: processPosts,
+  },
+  "suggest-sources": {
+    description:
+      "Junta as contas citadas (@) nas legendas dos anúncios de hashtag do Brasil, para o admin conferir e seguir (a cada 1h, sem chamar a API)",
+    lockSeconds: 120,
+    run: (ctx: JobContext) => suggestSources(ctx),
   },
   "token-health": {
     description: "Confere validade, vencimento e permissões do token (diário)",

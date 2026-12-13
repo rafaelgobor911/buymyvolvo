@@ -33,12 +33,20 @@ export interface UpsertResult {
   captionChanged: number;
   sold: number;
   blocked: number;
+  /** Posts first found by a hashtag that this followed account turned out to have published. */
+  adopted: number;
 }
 
 /**
  * Upsert by ig_media_id (idempotent). A known post gets last_seen_at, its
  * current caption and, if the caption changed to "vendido", its listings are
- * marked sold. The first source that found a post stays its source_id.
+ * marked sold. The first source that found a post stays its source_id,
+ * except that a followed account (`adopt`, Business Discovery) takes over the
+ * posts first found by a hashtag (Phase 16): the hashtag API gives no author,
+ * the account scan does. From then on the account's scans notice "vendido"
+ * and deleted posts, the hashtag expiry no longer applies, the page credits
+ * the account and a listing without an @ gets it (audit_log
+ * `listing.source_adopted`).
  *
  * With `maxAgeDays` (the queue age limit), a post the site does not know yet
  * and that was published before the limit is not stored: it could never be
@@ -54,6 +62,8 @@ export async function upsertPosts(
     media: IgMedia[];
     now: Date;
     maxAgeDays?: number;
+    /** Business Discovery: take over the posts first found by a hashtag. */
+    adopt?: boolean;
   },
 ): Promise<UpsertResult> {
   const result: UpsertResult = {
@@ -63,6 +73,7 @@ export async function upsertPosts(
     captionChanged: 0,
     sold: 0,
     blocked: 0,
+    adopted: 0,
   };
   if (input.media.length === 0) return result;
 
@@ -73,15 +84,18 @@ export async function upsertPosts(
         select value from public.blocklist where kind = 'ig_media_id' and value = any(${ids})`
     ).map((r) => r.value),
   );
-  const previous = new Map(
-    (
-      await tx<{ ig_media_id: string; caption: string | null }[]>`
-        select ig_media_id, caption from public.raw_posts where ig_media_id = any(${ids})`
-    ).map((r) => [r.ig_media_id, r.caption]),
+  const known = await tx<{ ig_media_id: string; caption: string | null; from_hashtag: boolean }[]>`
+    select rp.ig_media_id, rp.caption, s.type = 'ig_hashtag' as from_hashtag
+    from public.raw_posts rp join public.sources s on s.id = rp.source_id
+    where rp.ig_media_id = any(${ids})`;
+  const previous = new Map(known.map((r) => [r.ig_media_id, r.caption]));
+  const adoptable = new Set(
+    input.adopt ? known.filter((r) => r.from_hashtag).map((r) => r.ig_media_id) : [],
   );
 
   const cutoff = input.maxAgeDays ? input.now.getTime() - input.maxAgeDays * 86_400_000 : null;
   const soldPostIds: string[] = [];
+  const adoptedIds: string[] = [];
   for (const m of input.media) {
     if (blocked.has(m.id)) {
       result.blocked++;
@@ -106,6 +120,8 @@ export async function upsertPosts(
         gone_at = null,
         permalink = excluded.permalink,
         ig_username = coalesce(public.raw_posts.ig_username, excluded.ig_username),
+        source_id = case when ${adoptable.has(m.id)} then excluded.source_id
+          else public.raw_posts.source_id end,
         caption_changed_at = case
           when excluded.caption is not null and public.raw_posts.caption is distinct from excluded.caption
           then excluded.last_seen_at else public.raw_posts.caption_changed_at end,
@@ -116,10 +132,28 @@ export async function upsertPosts(
       result.inserted++;
       continue;
     }
+    if (adoptable.has(m.id)) adoptedIds.push(row!.id);
     const before = previous.get(m.id) ?? null;
     if (caption !== null && before !== caption) {
       result.captionChanged++;
       if (becameSold(before, caption)) soldPostIds.push(row!.id);
+    }
+  }
+
+  result.adopted = adoptedIds.length;
+  if (adoptedIds.length && input.username) {
+    const credited = await tx<{ id: string }[]>`
+      update public.listings l set contact_ig_username = ${input.username}
+      from public.listing_sources ls
+      where ls.listing_id = l.id and ls.raw_post_id = any(${adoptedIds})
+        and l.contact_ig_username is null and not l.is_claimed and l.origin = 'instagram'
+      returning l.id`;
+    for (const listing of credited) {
+      await tx`
+        insert into public.audit_log (actor, action, entity, entity_id, changes, note)
+        values ('system:collect-business-discovery', 'listing.source_adopted', 'listing', ${listing.id},
+          ${tx.json({ contact_ig_username: { from: null, to: input.username } })},
+          'Post achado pela hashtag e publicado por uma conta seguida.')`;
     }
   }
 

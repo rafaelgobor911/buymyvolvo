@@ -40,6 +40,12 @@ export interface FixtureWorld {
   now: Date;
   igUserId: string;
   accounts: Record<string, FixtureAccount>;
+  /**
+   * Professional accounts the seed does not follow, mentioned in hashtag
+   * captions (suggested accounts, Phase 16). Any other unknown username
+   * answers 110, like a personal account.
+   */
+  others: Record<string, FixtureAccount>;
   /** Usernames that exist but are personal or age-gated (the API answers 110). */
   unavailable: string[];
   hashtags: Record<string, { id: string; posts: FixturePost[] }>;
@@ -136,6 +142,14 @@ function shopPosts(
 
 export function createFixtureWorld(now = new Date()): FixtureWorld {
   const hoursAgo = (h: number) => new Date(now.getTime() - h * HOUR).toISOString();
+  // A shop that is not followed yet: it posted fxm_tag_02 with the hashtag.
+  const auroraTagPost: FixturePost = {
+    id: "fxm_tag_02",
+    caption:
+      "XC40 T4 Momentum 2020, 41 mil km, R$ 149.900. Campinas SP. Chama (20) 90000-0202 ou no direct da @aurora.multimarcas.demo #volvoavenda #volvoseminovo",
+    media_type: "CAROUSEL_ALBUM",
+    timestamp: hoursAgo(5),
+  };
   return {
     now,
     igUserId: FIXTURE_IG_USER_ID,
@@ -194,6 +208,28 @@ export function createFixtureWorld(now = new Date()): FixtureWorld {
         ),
       },
     },
+    others: {
+      "aurora.multimarcas.demo": {
+        igId: "fxa_aurora",
+        username: "aurora.multimarcas.demo",
+        name: "Aurora Multimarcas (demo)",
+        biography: "Seminovos de procedência em Campinas/SP. Volvo, Audi e BMW.",
+        posts: [
+          auroraTagPost,
+          ...shopPosts(
+            "aurora",
+            [
+              ["XC60", "T5 Inscription", 2018, 2019, 58_000, 165_000],
+              ["V40", "T4 Dynamic", 2015, 2016, 81_000, 79_900],
+            ],
+            "Campinas/SP",
+            "(20) 3000-0400",
+            now,
+            [{ at: 20, caption: "Feriado: abrimos só até o meio-dia 🕛" }],
+          ),
+        ].sort((a, b) => b.timestamp.localeCompare(a.timestamp)),
+      },
+    },
     unavailable: ["perfil.pessoal.demo"],
     hashtags: {
       volvoavenda_demo: {
@@ -202,17 +238,11 @@ export function createFixtureWorld(now = new Date()): FixtureWorld {
           {
             id: "fxm_tag_01",
             caption:
-              "Vendo meu XC60 T5 Momentum 2018, 72 mil km, revisado. R$ 139.000. Particular, Porto Alegre-RS. Zap (20) 90000-0201 #volvoavenda",
+              "Vendo meu XC60 T5 Momentum 2018, 72 mil km, revisado. R$ 139.000. Particular, Porto Alegre-RS. Zap (20) 90000-0201. Vi a dica no @buymyvolvo #volvoavenda",
             media_type: "IMAGE",
             timestamp: hoursAgo(2),
           },
-          {
-            id: "fxm_tag_02",
-            caption:
-              "XC40 T4 Momentum 2020, 41 mil km, R$ 149.900. Campinas SP. Chama (20) 90000-0202 #volvoavenda #volvoseminovo",
-            media_type: "CAROUSEL_ALBUM",
-            timestamp: hoursAgo(5),
-          },
+          auroraTagPost,
           {
             id: "fxm_tag_03",
             caption: "2019 Volvo XC60 T8 for sale! 30k miles, $38,000. DM for details #volvoavenda",
@@ -233,7 +263,7 @@ export function createFixtureWorld(now = new Date()): FixtureWorld {
           {
             id: "fxm_tag_05",
             caption:
-              "S60 T5 Momentum 2019, 48 mil km, R$ 159.900. Florianópolis SC. (20) 90000-0203 #volvoseminovo",
+              "S60 T5 Momentum 2019, 48 mil km, R$ 159.900. Florianópolis SC. (20) 90000-0203. Falar com @joana.particular.demo #volvoseminovo",
             media_type: "IMAGE",
             timestamp: hoursAgo(3),
           },
@@ -298,7 +328,7 @@ const media = (p: FixturePost) => ({ ...p, permalink: fixturePermalink(p.id) });
 
 function businessDiscovery(world: FixtureWorld, fields: string): GraphResponse {
   const username = /business_discovery\.username\(([^)]+)\)/.exec(fields)?.[1] ?? "";
-  const account = world.accounts[username];
+  const account = world.accounts[username] ?? world.others[username];
   if (!account) {
     return fail(world, 400, {
       message: "Invalid user id",

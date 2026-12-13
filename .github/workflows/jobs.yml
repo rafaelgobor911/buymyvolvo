@@ -33,6 +33,7 @@ on:
           - process-posts
           - send-search-alerts
           - ping-indexnow
+          - suggest-sources
           - token-health
           - expire-listings
           - purge-stale-queue
@@ -68,7 +69,7 @@ jobs:
             hour=$((10#$(date -u +%H)))
             jobs=""
             [ $((hour % 3)) -eq 0 ] && jobs="collect-business-discovery"
-            jobs="$jobs collect-hashtags process-posts send-search-alerts ping-indexnow"
+            jobs="$jobs collect-hashtags process-posts suggest-sources send-search-alerts ping-indexnow"
             [ "$hour" -eq 9 ] && jobs="$jobs token-health expire-listings purge-stale-queue"
           fi
           echo "jobs=$jobs" >> "$GITHUB_OUTPUT"

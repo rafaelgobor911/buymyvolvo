@@ -91,6 +91,8 @@ export async function collectBusinessDiscovery(
     gone: 0,
     expired: 0,
     blocked: 0,
+    /** Posts first found by a hashtag, now followed through this account (Phase 16). */
+    adopted: 0,
     stoppedEarly: null as null | "rate_limit" | "usage" | "time",
     remaining: 0,
     apiRequests: 0,
@@ -141,6 +143,7 @@ export async function collectBusinessDiscovery(
           media: scan.media,
           now: ctx.now,
           maxAgeDays,
+          adopt: true,
         });
         // Only judge disappearances when the scan returned something (an empty
         // answer from an account that has posts is more likely a glitch).
@@ -162,6 +165,7 @@ export async function collectBusinessDiscovery(
       stats.captionChanged += result.upsert.captionChanged;
       stats.sold += result.upsert.sold;
       stats.blocked += result.upsert.blocked;
+      stats.adopted += result.upsert.adopted;
       stats.gone += result.lifecycle.gone;
       stats.expired += result.lifecycle.expired;
       ctx.log(`@${source.handle}: ${scan.media.length} posts, ${result.upsert.inserted} novos`);
