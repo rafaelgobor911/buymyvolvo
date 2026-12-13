@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -8,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/admin/auth";
 import { hashtagBudget, listSources, type SourceRow } from "@/lib/admin/sources";
+import { suggestionCounts } from "@/lib/admin/suggestions";
 import { db } from "@/lib/db/client";
 
 import { toggleSourceAction } from "../ops-actions";
@@ -112,12 +114,35 @@ async function SourcesView() {
   await connection();
   await requireAdmin();
   const sql = db();
-  const [sources, budget] = await Promise.all([listSources(sql), hashtagBudget(sql)]);
+  const [sources, budget, suggested] = await Promise.all([
+    listSources(sql),
+    hashtagBudget(sql),
+    suggestionCounts(sql),
+  ]);
   const accounts = sources.filter((s) => s.type === "ig_business_account");
   const hashtags = sources.filter((s) => s.type === "ig_hashtag");
   return (
     <div className="flex flex-col gap-8">
       <PageTitle title="Fontes" />
+      <section
+        aria-labelledby="sugeridas"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"
+      >
+        <div className="flex flex-col gap-1">
+          <h2 id="sugeridas" className="font-semibold">
+            Contas sugeridas: {suggested.pending} para conferir
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Lojas e vendedores citados (@) nos anúncios de hashtag do Brasil.
+          </p>
+        </div>
+        <Link
+          href="/admin/fontes/sugeridas"
+          className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted"
+        >
+          Ver contas sugeridas
+        </Link>
+      </section>
       <section aria-labelledby="contas" className="flex flex-col gap-3">
         <h2 id="contas" className="text-lg font-semibold">
           Contas de lojas ({accounts.length})

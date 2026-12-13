@@ -140,14 +140,27 @@ async function findSuggestion(sql: Sql | postgres.TransactionSql, id: string) {
  */
 export async function checkSuggestion(
   sql: Sql,
-  input: { id: string; client: GraphClient; igUserId: string; actor: string; now?: Date },
+  input: {
+    id: string;
+    /** The Graph client for this handle (the fictitious Instagram for ".demo" handles). */
+    graph: (handle: string) => { client: GraphClient; igUserId: string };
+    actor: string;
+    now?: Date;
+  },
 ): Promise<SuggestionResult> {
   const suggestion = await findSuggestion(sql, input.id);
   if (!suggestion) return { ok: false, error: "Sugestão não encontrada." };
   if (suggestion.status === "added") return { ok: false, error: "Esta conta já é acompanhada." };
   const now = input.now ?? new Date();
+  let graph: { client: GraphClient; igUserId: string };
   try {
-    const scan = await scanBusinessAccount(input.client, input.igUserId, suggestion.handle, {
+    graph = input.graph(suggestion.handle);
+  } catch (error) {
+    // Missing token or account id: a clear message instead of a crash.
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  }
+  try {
+    const scan = await scanBusinessAccount(graph.client, graph.igUserId, suggestion.handle, {
       pages: 1,
       perPage: CHECK_POSTS,
     });

@@ -78,6 +78,7 @@ test.describe("Acessibilidade: banner e áreas logadas", () => {
       "/admin/acompanhamento",
       "/admin/acompanhamento?aba=respondidos",
       "/admin/fontes",
+      "/admin/fontes/sugeridas",
       "/admin/configuracoes",
       "/admin/anuncios/novo",
       // A listing whose seller was invited (authorization panel with the message).

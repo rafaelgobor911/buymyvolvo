@@ -156,12 +156,11 @@ describe.skipIf(!url)("suggested accounts (fixtures)", () => {
   });
 
   it("checks an account with Business Discovery: profile and counts, or personal", async () => {
-    const client = deps.graph();
+    const graph = () => ({ client: deps.graph(), igUserId: deps.igUserId() });
     const aurora = (await suggestion("aurora.multimarcas.demo"))!;
     const checked = await checkSuggestion(sql, {
       id: aurora.id,
-      client,
-      igUserId: deps.igUserId(),
+      graph,
       actor: ACTOR,
       now: NOW,
     });
@@ -180,8 +179,7 @@ describe.skipIf(!url)("suggested accounts (fixtures)", () => {
     const joana = (await suggestion("joana.particular.demo"))!;
     const personal = await checkSuggestion(sql, {
       id: joana.id,
-      client,
-      igUserId: deps.igUserId(),
+      graph,
       actor: ACTOR,
       now: NOW,
     });

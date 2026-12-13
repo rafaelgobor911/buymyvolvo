@@ -129,6 +129,16 @@ export async function loadDashboard(sql: Sql): Promise<Dashboard> {
     });
   }
 
+  const [suggested] = await sql<{ n: number }[]>`
+    select count(*)::int as n from public.source_suggestions where status = 'pending'`;
+  if (suggested && suggested.n > 0) {
+    alerts.push({
+      tone: "warning",
+      text: `${suggested.n} conta(s) sugerida(s) para conferir (citadas em anúncios de hashtag).`,
+      href: "/admin/fontes/sugeridas",
+    });
+  }
+
   const [claims] = await sql<{ n: number }[]>`
     select count(*)::int as n from public.listing_claims where status = 'pending'`;
   if (claims && claims.n > 0) {

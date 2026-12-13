@@ -62,6 +62,25 @@ const E2E_FOLLOWUP = `
       now() - interval '6 days', now() - interval '6 days');
 `;
 
+/**
+ * Two suggested accounts of the fictitious Instagram (Phase 16), mentioned in
+ * the post of a demo listing, for admin-suggestions.spec.ts: a shop that
+ * "Conferir" reads and a personal account the API does not read. Recreated
+ * each run, together with the source the spec follows.
+ */
+const E2E_SUGGESTIONS = `
+  delete from public.source_suggestions where handle ~ '[._]demo$';
+  delete from public.sources where type = 'ig_business_account' and handle = 'aurora.multimarcas.demo';
+  insert into public.source_suggestions (id, handle, first_seen_at, last_seen_at) values
+    ('00000000-0000-4000-d000-000000000001', 'aurora.multimarcas.demo',
+      now() - interval '2 days', now() - interval '3 hours'),
+    ('00000000-0000-4000-d000-000000000002', 'joana.particular.demo',
+      now() - interval '1 day', now() - interval '1 day');
+  insert into public.source_suggestion_posts (suggestion_id, raw_post_id) values
+    ('00000000-0000-4000-d000-000000000001', '00000000-0000-4000-a000-000000000021'),
+    ('00000000-0000-4000-d000-000000000002', '00000000-0000-4000-a000-000000000012');
+`;
+
 /** The local outbox (demo mode): e-mails to the e2e alert addresses are removed. */
 async function cleanOutbox() {
   const files = await readdir(OUTBOX_DIR).catch(() => [] as string[]);
@@ -90,6 +109,7 @@ export default async function globalSetup() {
     await sql.unsafe(E2E_CLEANUP);
     await sql.unsafe(readFileSync(path.join(process.cwd(), "supabase/seed.sql"), "utf8"));
     await sql.unsafe(E2E_FOLLOWUP);
+    await sql.unsafe(E2E_SUGGESTIONS);
   } finally {
     await sql.end();
   }
