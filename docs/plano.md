@@ -593,7 +593,9 @@ Pedido do dono do produto (12/12/2026): "Precisamos melhorar o que der no SEO e 
 
 **No ar em 12/12/2026:** merge feito com o OK do dono do produto (main em `bd0ecd6`) e deploy da Vercel concluído. Conferido no ar: títulos novos na home, nas páginas de modelo e nos anúncios; título, descrição, canonical e `og:image` no primeiro `<head>` para o robô de busca do ChatGPT; imagens em `/og/...`; `/indexnow-key.txt`; `lastmod` das páginas de modelo no sitemap; links do anúncio para as páginas do modelo. O `ping-indexnow` passa a rodar no agendamento de hora em hora.
 
-Ficou para outro momento (pedido do dono do produto): o ensaio do `hold-unusual-values` em produção (o alerta lista os códigos; o que não for o `p8du80` vai para o dono do produto antes de rodar de verdade), o cadastro no Bing Webmaster Tools (importando do Search Console) e a conferência do primeiro `ping-indexnow`.
+**Varredura em produção (13/12/2026):** o ensaio do `hold-unusual-values` achou 6 anúncios. O dono do produto manteve o `81s40o` (corrigiu a quilometragem para 67.000) e mandou tirar os outros 5 (`uhg1nb`, `p8du80`, `d4r7cl`, `7y4qbv`, `0otw92`), que foram para a moderação; para apagar de vez, é **Rejeitar** na moderação. Dois deles eram de fora do Brasil (Índia e Turquia), vindos de hashtag: daí a Fase 16.1.
+
+Ficou para outro momento (pedido do dono do produto): o cadastro no Bing Webmaster Tools (importando do Search Console) e a conferência do primeiro `ping-indexnow`.
 
 ### 15b e 15c (propostas, aguardam o dono do produto)
 
@@ -601,3 +603,19 @@ Ficou para outro momento (pedido do dono do produto): o ensaio do `hold-unusual-
 - Página "Sobre" (quem está por trás do site, como os anúncios chegam, contato): pede os dados que o dono do produto quiser mostrar.
 - Página por loja (os anúncios de uma conta do Instagram), se fizer sentido para as lojas.
 - Depois: páginas por ano e por cidade (só com anúncios suficientes, para não virarem páginas quase iguais), uma `/volvo` mais rica, perguntas frequentes com os nossos dados, novos guias, um relatório mensal dos preços pedidos e links de fora (Made by Sweden, imprensa, fóruns).
+
+## Fase 16: contas sugeridas e filtro do Brasil
+
+Pedido do dono do produto (13/12/2026): "fazendo a varredura por hashtags nós encontramos além dos anúncios as lojas que estão anunciando… podemos pegar essas contas e popular a fonte de dados de lojas e particulares com os @ do instagram! dessa forma teremos um acompanhamento mais rápido dos anúncios." A API de hashtags não diz quem postou; o caminho legítimo é o @ que a própria legenda cita, conferido pelo Business Discovery, com a decisão de seguir sempre do admin. Aprovado como proposto ("pode seguir como sugeriu no restante também").
+
+### 16.1 Filtro do Brasil mais firme (sem migration)
+
+Um anúncio da Índia e um da Turquia foram ao ar pela hashtag: o celular indiano de 10 dígitos parecia um celular brasileiro antigo (DDD 98, MA), "AC" (ar-condicionado) parecia o Acre, e nada indiano ou turco estava nas listas. Agora contam como estrangeiros: rúpias (₹, Rs, INR, lakh, o agrupamento 12,50,000), lira turca (₺, TL), dirham e rupia paquistanesa; palavras de anúncio da Índia e da Turquia, as letras turcas (ı, ş, ğ) e cidades da Índia, da Turquia, do Golfo e do Paquistão. Só conta como sinal do Brasil o telefone escrito do jeito de hoje (celular com o 9 ou fixo 4-4), o estado pelo nome ou pela sigla em maiúsculas (nunca "AC"; em legenda toda em maiúsculas, só "/SP", "- SP" ou "(SP)") e a sigla em minúsculas marcada ("curitiba/pr", "em sp"). Os dois gabaritos continuam com 100% no pré-filtro; a única mudança de veredito foi um post de Montenegro que antes passava pelo "ba".
+
+### 16.2 e 16.3 Contas sugeridas (migration `20261213120000_source_suggestions.sql`)
+
+- **Job `suggest-sources`** (toda hora, sem chamar a API): lê os @ das legendas dos anúncios de hashtag do Brasil (anúncio não rejeitado nem removido). Nunca sugere o @buymyvolvo, a Made by Sweden, as contas oficiais da Volvo, contas já seguidas, na blocklist ou de anúncio removido.
+- **`/admin/fontes/sugeridas`:** cada conta com os anúncios que a citam. **Conferir** lê o perfil e os 25 posts mais recentes pelo Business Discovery (guarda o perfil e as contagens, nunca as legendas) e mostra quantos parecem anúncios de Volvo no Brasil e o que a bio diz; conta pessoal vai para "Não lidas pela API". **Acompanhar** (só depois de conferir) põe a conta em Fontes; **Dispensar** tira da lista (dá para voltar).
+- **Posts adotados:** a conta seguida assume os posts dela que a hashtag achou primeiro. O anúncio passa a mostrar "Anúncio de @loja", ganha o @ para o contato pelo Direct quando não tinha (`listing.source_adopted` no `audit_log`), sai do aviso "pode não estar mais disponível" e é relido a cada 3 horas (vendido e post apagado saem do ar sozinhos).
+
+**Pendente:** aprovação do dono do produto para o merge e para aplicar a migration em produção (workflow `db-migrate.yml`).

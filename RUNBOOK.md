@@ -128,6 +128,7 @@ Todo dia, a cada hora, aos 17 minutos (UTC):
 | `process-posts`              | toda hora, depois das coletas                 |
 | `token-health`               | 1 vez por dia (06h17 em Brasília)             |
 | `expire-listings`            | 1 vez por dia (06h17 em Brasília)             |
+| `suggest-sources`            | toda hora, depois do `process-posts`          |
 | `send-search-alerts`         | toda hora, depois do `process-posts`          |
 | `ping-indexnow`              | toda hora, depois do `send-search-alerts`     |
 | `purge-stale-queue`          | 1 vez por dia (06h17 em Brasília)             |
@@ -181,6 +182,8 @@ O anúncio de terceiro vai ao ar sozinho quando os dados estão bons e o post é
 5. **Acompanhamento** (desde a Fase 14b, de preferência pelo celular): em `/admin/acompanhamento`, para cada vendedor da aba **Para perguntar**, confira a mensagem, toque em **Abrir o WhatsApp** (ou copie e abra o Direct do @buymyvolvo) e registre a resposta quando ela chegar (a aba **Esperando resposta** guarda os que já foram perguntados). Vendido, o anúncio passa a aparecer como vendido. Vendedor que pedir para sair: registre a resposta e remova o anúncio em Anúncios (com bloqueio).
 
 **Preço ou km fora do comum** (desde a Fase 15a): o anúncio novo com preço acima do dobro do normal do modelo, ou com menos de 1.000 km num carro com mais de um ano, chega na moderação com o motivo na primeira linha ("Preço fora do comum para o XC60: …"). Quase sempre é número lido errado: corrija preço ou km e aprove, ou rejeite. **Uma vez, depois do merge da 15a:** o job **`hold-unusual-values`** faz o mesmo com os anúncios do Instagram que já estavam no ar (só os que ninguém aprovou nem editou no admin). Rode o ensaio (**Jobs agendados** com o job `hold-unusual-values` e "Ensaio" marcado): o alerta lista os códigos e os motivos. Confira antes de rodar de verdade.
+
+**Contas sugeridas** (desde a Fase 16): o aviso "N conta(s) sugerida(s) para conferir" no Início leva a **Fontes → Ver contas sugeridas**. Para cada @ (a loja ou o vendedor citado na legenda de um anúncio de hashtag): **Conferir** (uma chamada da API; conta pessoal vai para "Não lidas pela API", porque a API oficial não lê contas pessoais), olhe o nome, a bio e quantos posts recentes são anúncios de Volvo, e então **Acompanhar** (entra em Fontes e é lida a cada 3 h; defina o local padrão da loja em Fontes) ou **Dispensar** (fotógrafo, oficina, perfil de carros que não vende). Depois de acompanhar, a coleta seguinte junta os anúncios dela que vieram da hashtag. Conta que pedir para sair: pause a fonte em Fontes e, se pedir remoção, use Remoções (que bloqueia o @).
 
 **Uma vez, na volta ao contato direto:** o job **`publish-queue`** publica a fila que esperava autorização. Rode primeiro o ensaio (`/admin/jobs` → "Ensaio", ou **Jobs agendados** com o job `publish-queue` e "Ensaio" marcado) e confira os números (`published`, `held_*`); o alerta lista os códigos que podem não ser do Brasil. Depois rode de verdade. Rodar de novo é inofensivo: só publica o que ainda estiver na fila e passar nas checagens.
 
