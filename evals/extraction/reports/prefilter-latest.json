@@ -1,6 +1,6 @@
 {
-  "date": "2026-11-08T11:42:01.926Z",
-  "promptVersion": "2026-11-08.1",
+  "date": "2026-12-13T14:14:39.512Z",
+  "promptVersion": "2026-12-06.1",
   "report": {
     "model": null,
     "cases": 40,
@@ -105,6 +105,7 @@
       "expected": 6
     },
     "summaryCopied": [],
+    "summarySeller": [],
     "errors": [],
     "mismatches": [
       {

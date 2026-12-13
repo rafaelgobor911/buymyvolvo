@@ -62,6 +62,62 @@ describe("brazilMarket", () => {
   });
 });
 
+describe("brazilMarket: India and Turkey (Phase 16)", () => {
+  it("holds Indian ads: rupees, lakh grouping, Indian wording, a 10-digit mobile and AC", () => {
+    for (const caption of [
+      "Volvo XC60 Inscription 2020, 90 km driven, 1st owner, AC, sunroof. Rs 42,50,000. Call 9876543210",
+      "Volvo XC60 D4 2019 single owner, insurance valid till 2027, ₹ 38 lakh, Indore",
+      "VOLVO XC40 R-DESIGN 2021 | 30,000 KMS DRIVEN | FULLY LOADED | AC | PRICE 19,90,000 | 9425012345",
+      "Volvo XC90 2020 for sale in Mumbai, RTO MH-02, well maintained",
+    ]) {
+      const check = brazilMarket(caption, { origin: "hashtag" });
+      expect(check.brazil, caption).toBe(false);
+      expect(check.foreign.length, caption).toBeGreaterThan(0);
+    }
+  });
+
+  it("holds Turkish ads: lira, Turkish letters and words, Turkish places", () => {
+    for (const caption of [
+      "Volvo XC90 B5 Inscription 2020 hatasız boyasız, 4.850.000 TL, Gaziemir İzmir",
+      "Sahibinden satılık Volvo XC60 2019, değişensiz, takas olur",
+      "Volvo S90 2021 otomobil, tramer yok, 2.100.000 ₺",
+    ]) {
+      const check = brazilMarket(caption, { origin: "hashtag" });
+      expect(check.brazil, caption).toBe(false);
+      expect(check.foreign.length, caption).toBeGreaterThan(0);
+    }
+  });
+
+  it("does not read AC (air conditioning) as Acre, nor an old-format mobile as Brazilian", () => {
+    expect(brazilMarket("Volvo XC60 2019 automatic, AC, sunroof").evidence).not.toContain("estado");
+    expect(brazilMarket("Volvo XC60 2019 automático. 9876543210").evidence).not.toContain(
+      "telefone",
+    );
+    // Acre still counts by name or by its capital.
+    expect(brazilMarket("Volvo XC60 2019, Rio Branco/AC").brazil).toBe(true);
+    expect(brazilMarket("Volvo XC60 2019 no Acre").brazil).toBe(true);
+  });
+
+  it("in a caption written in capitals, a state code counts only when marked", () => {
+    expect(brazilMarket("VOLVO XC60 2019 READY TO GO, AM PICKUP").evidence).not.toContain("estado");
+    expect(brazilMarket("VOLVO XC60 T5 2019 COMPLETO, CAMPINAS - SP").brazil).toBe(true);
+    expect(brazilMarket("VOLVO XC60 T5 2019 COMPLETO, REVISADO (SP)").brazil).toBe(true);
+  });
+
+  it("keeps the Brazilian shapes: mobiles with the 9, landlines split 4-4, lowercase marked states", () => {
+    for (const caption of [
+      "XC60 2019 completo, chama no 41999990000",
+      "XC60 2019 completo, loja (41) 3333-4444",
+      "XC60 2019 completo, estamos em curitiba/pr",
+      "XC60 2019 completo, retirada em sp",
+      "XC60 2019 completo, Belém do Pará",
+      "XC60 2019 completo, Minas Gerais",
+    ]) {
+      expect(brazilMarket(caption, { origin: "hashtag" }).brazil, caption).toBe(true);
+    }
+  });
+});
+
 describe("prefilter with the market check", () => {
   it("drops hashtag posts that look foreign even with a phone shaped like a DDD one", () => {
     const caption = "Vendo Volvo XC40 2021 único dueño, permuto. Consultas 11 2345-6789";

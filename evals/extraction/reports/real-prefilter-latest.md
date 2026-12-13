@@ -1,8 +1,8 @@
 # Avaliação da extração
 
-- Data: 2026-11-08T16:32:11.216Z
+- Data: 2026-12-13T14:14:40.301Z
 - Modelo: (somente pré-filtro, sem chamadas à API)
-- Versão do prompt: 2026-11-08.4
+- Versão do prompt: 2026-12-06.1
 - Casos: 35 (conjunto em `evals/extraction/dataset-real.ts`)
 
 ## Resumo

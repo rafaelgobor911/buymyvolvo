@@ -1,6 +1,6 @@
 {
-  "date": "2026-11-08T16:32:11.216Z",
-  "promptVersion": "2026-11-08.4",
+  "date": "2026-12-13T14:14:40.301Z",
+  "promptVersion": "2026-12-06.1",
   "report": {
     "model": null,
     "cases": 35,
@@ -96,6 +96,7 @@
       "expected": 0
     },
     "summaryCopied": [],
+    "summarySeller": [],
     "errors": [],
     "mismatches": [
       {
@@ -833,7 +834,7 @@
       {
         "id": "r13",
         "field": "phone",
-        "expected": "+5575900000106",
+        "expected": "+5575900000105",
         "actual": null
       },
       {
@@ -905,7 +906,7 @@
       {
         "id": "r14",
         "field": "phone",
-        "expected": "+5575900000108",
+        "expected": "+5575900000106",
         "actual": null
       },
       {
@@ -977,7 +978,7 @@
       {
         "id": "r15",
         "field": "phone",
-        "expected": "+5511900000110",
+        "expected": "+5511900000107",
         "actual": null
       },
       {
@@ -1055,7 +1056,7 @@
       {
         "id": "r16",
         "field": "phone",
-        "expected": "+5511900000111",
+        "expected": "+5511900000108",
         "actual": null
       },
       {
@@ -1121,7 +1122,7 @@
       {
         "id": "r17",
         "field": "phone",
-        "expected": "+5511900000112",
+        "expected": "+5511900000109",
         "actual": null
       },
       {
@@ -1199,7 +1200,7 @@
       {
         "id": "r18",
         "field": "phone",
-        "expected": "+5511900000113",
+        "expected": "+5511900000110",
         "actual": null
       },
       {
@@ -1409,7 +1410,7 @@
       {
         "id": "r24",
         "field": "phone",
-        "expected": "+5551900000114",
+        "expected": "+5551900000111",
         "actual": null
       },
       {
@@ -1463,7 +1464,7 @@
       {
         "id": "r28",
         "field": "phone",
-        "expected": "+5543900000116",
+        "expected": "+5543900000113",
         "actual": null
       }
     ],

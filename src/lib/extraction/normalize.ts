@@ -62,6 +62,28 @@ export function extractPhones(text: string): string[] {
   return found;
 }
 
+/**
+ * Phones written the way Brazilians write them today: a mobile with the
+ * leading 9 (11 digits) or a landline split 4-4 ("3333-4444"). An old-format
+ * mobile (10 digits, no 9) is still read as a contact, but it is not a sign
+ * that the ad is Brazilian: a 10-digit Indian mobile ("9876543210") has the
+ * same shape (DDD 98).
+ */
+export function modernBrazilianPhones(text: string): string[] {
+  const found: string[] = [];
+  for (const m of text.matchAll(PHONE_CANDIDATE)) {
+    const phone = normalizePhoneBR(m[0]);
+    if (!phone || found.includes(phone)) continue;
+    const national = phone.slice(3);
+    // A 9 was added to an old-format mobile: the digits as written do not end with it.
+    if (!m[0].replace(/\D/g, "").endsWith(national)) continue;
+    const landline = national.length === 10;
+    if (landline && !/\d{4}[\s.-]\d{4}$/.test(m[0])) continue;
+    found.push(phone);
+  }
+  return found;
+}
+
 // ---------------------------------------------------------------------------
 // Numbers
 // ---------------------------------------------------------------------------
@@ -81,7 +103,7 @@ function amountFromText(text: string | null | undefined): number | null {
 }
 
 const FOREIGN_CURRENCY =
-  /€|£|\beur(o|os)?\b|\busd\b|u\$s|us\$|\bkz\b|\bakz\b|kwanza|\bdolares\b|\bdollars?\b/;
+  /€|£|₹|₺|\beur(o|os)?\b|\busd\b|u\$s|us\$|\bkz\b|\bakz\b|kwanza|\bdolares\b|\bdollars?\b|\binr\b|\bpkr\b|\baed\b|\bdirhams?\b|\blirasi\b|\d\s?(?:lakhs?|lacs?|crores?|tl)\b/;
 
 /** Folded text quoting a price in another currency and never in reais. */
 export function isForeignCurrency(folded: string): boolean {

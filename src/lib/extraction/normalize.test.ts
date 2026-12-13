@@ -4,6 +4,7 @@ import {
   extractPhones,
   isForeignCurrency,
   hasMinimumFields,
+  modernBrazilianPhones,
   normalizeExtraction,
   normalizeKm,
   normalizePhoneBR,
@@ -71,6 +72,16 @@ describe("phones", () => {
       "+5541900000002",
       "+551130000004",
     ]);
+  });
+
+  it("tells the phones written the Brazilian way today from shapes other countries share", () => {
+    expect(
+      modernBrazilianPhones("zap 41 90000-0002, 41900000003, +55 11 90000-0013 ou (11) 3000-0004"),
+    ).toEqual(["+5541900000002", "+5541900000003", "+5511900000013", "+551130000004"]);
+    // An old-format mobile and an Indian mobile are still contacts, but not a sign of Brazil.
+    expect(extractPhones("(41) 8800-0001")).toEqual(["+5541988000001"]);
+    expect(modernBrazilianPhones("(41) 8800-0001")).toEqual([]);
+    expect(modernBrazilianPhones("Call 9876543210 or 9425012345")).toEqual([]);
   });
 });
 
@@ -237,6 +248,13 @@ describe("normalizeExtraction", () => {
     ["r$ 139.000", false],
     ["189 mil reais", false],
     ["189k", false],
+    ["₹ 38 lakh", true],
+    ["42 lakhs", true],
+    ["inr 4,250,000", true],
+    ["4.850.000 tl", true],
+    ["2.100.000 ₺", true],
+    ["aed 95,000", true],
+    ["150 mil, aceito troca", false],
   ])("isForeignCurrency(%j) → %s", (text, expected) => {
     expect(isForeignCurrency(text)).toBe(expected);
   });
