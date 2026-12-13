@@ -22,7 +22,7 @@ A especificação completa está em `docs/PROMPT.md`. O plano revisado e as deci
 - **Busca:** Postgres full-text (`portuguese`) + `unaccent` + `pg_trgm`. Só proponha Meilisearch/Typesense se o Postgres se mostrar insuficiente.
 - **IA:** Anthropic API, modelo de extração configurável (`ANTHROPIC_MODEL_EXTRACTION`, padrão `claude-haiku-5-5`), **structured outputs** (`output_config.format` com o schema Zod) e nova validação Zod com 1 retry. O Haiku 5.5 **rejeita `temperature`**: a previsibilidade vem de `thinking: disabled` + `effort: "low"`. O prompt de sistema é gerado da taxonomia, fica byte-estável e vai em cache (`cache_control`); dados do post só na mensagem do usuário, entre aspas, como dado (nunca como instrução). Antes de mexer no código da API, carregue a skill `claude-api`.
 - **Testes:** Vitest (unidade, `*.test.ts` ao lado do código) e Playwright (e2e em `tests/e2e/`, projetos `desktop` e `mobile`).
-- **Deploy:** Vercel (plano Hobby por enquanto: só uso não comercial) + Supabase. Crons protegidos por `CRON_SECRET`, idempotentes e com lock, chamados pelo GitHub Actions (`.github/workflows/jobs.yml`). Migrations de produção pelo workflow manual `db-migrate.yml` (nunca o seed).
+- **Deploy:** Vercel (plano Hobby por enquanto: só uso não comercial) + Supabase. Crons protegidos por `CRON_SECRET`, idempotentes e com lock, chamados pelo **Supabase Cron** (`supabase/cron/schedule.sql`, desde a Fase 17), com o GitHub Actions (`.github/workflows/jobs.yml`) de reserva e para rodar à mão. Migrations de produção pelo workflow manual `db-migrate.yml` (nunca o seed).
 
 ## Comandos
 
@@ -82,6 +82,7 @@ scripts/job.ts           roda jobs localmente · scripts/sources.ts: fontes moni
 evals/extraction/        gabaritos: 40 legendas fictícias e 35 reais anonimizadas (dataset-real.ts) + placar
 supabase/
   migrations/            SQL versionado (formato Supabase CLI)
+  cron/schedule.sql      agendamento dos jobs no Supabase Cron (roda-se à mão no SQL Editor de produção; não é migration)
   local/bootstrap.sql    recria roles/schemas do Supabase num Postgres comum (só local)
   seed.sql               GERADO: anúncios fictícios (nunca em produção)
 tests/
@@ -133,7 +134,7 @@ RUNBOOK.md               colocar no ar, rotina e incidentes
 
 ## Coleta do Instagram (Fase 3)
 
-- Jobs em `src/lib/jobs/` (registro em `index.ts`), disparados por `npm run job` ou por `GET/POST /api/cron/<job>` com `Authorization: Bearer <CRON_SECRET>` (`?dry_run=1` para ensaio): `collect-business-discovery` (2–3h), `collect-hashtags` (1h), `process-posts`, `token-health` e `expire-listings` (diários).
+- Jobs em `src/lib/jobs/` (registro em `index.ts`), disparados por `npm run job` ou por `GET/POST /api/cron/<job>` com `Authorization: Bearer <CRON_SECRET>` (`?dry_run=1` para ensaio; `?if_due=1` e `?background=1` nas chamadas agendadas, ver a Fase 17): `collect-business-discovery` (2–3h), `collect-hashtags` (1h), `process-posts`, `token-health` e `expire-listings` (diários).
 - Todo job roda por `runJob()`: trava com prazo em `job_locks` (rodada concorrente vira `skipped`), registro em `job_runs` (estatísticas, tokens, custo de IA, alertas). Escritas só via `ctx.write()`, que no `--dry-run` desfaz a transação no final.
 - Jobs recebem `sql` e `JobDeps` por parâmetro e não importam `server-only`: o mesmo código roda no CLI, nos testes e no Next. Credenciais são exigidas só quando o job usa (`requireKeys` dentro de `createJobDeps`).
 - Cliente da Graph (`instagram/graph.ts`): token **no header**, nunca na URL; `appsecret_proof` quando há `META_APP_SECRET`; erros classificados (`rate_limit`, `auth`, `permission`, `not_found`, `transient`). Não peça `media_url` nem métricas.
@@ -298,6 +299,15 @@ RUNBOOK.md               colocar no ar, rotina e incidentes
 - **Admin (16.3, `/admin/fontes/sugeridas`, `lib/admin/suggestions.ts`):** **Conferir** lê o perfil e 25 posts pelo Business Discovery (handle `.demo`/`_demo` usa o Instagram fictício) e guarda o perfil e as contagens, **nunca as legendas**; código 110 vira `personal`. **Acompanhar** (só depois de conferir) cria a fonte com o perfil (`source.add`); **Dispensar** e **Voltar para conferir**. Tudo no `audit_log` (`source_suggestion.*`). Nada é seguido automaticamente.
 - **Posts adotados:** `upsertPosts(..., { adopt: true })` na coleta das lojas: post que a hashtag achou primeiro passa para a conta seguida (`source_id`), então o `markGone` e o "vendido" valem para ele, a página mostra o crédito do @ e o anúncio sem @ ganha `contact_ig_username` (`listing.source_adopted`, ator `system:collect-business-discovery`). A estatística `adopted` aparece no `collect-business-discovery`.
 - **Fixtures:** `world.others` tem a loja ainda não seguida `aurora.multimarcas.demo` (que postou o `fxm_tag_02`); `joana.particular.demo` responde 110. O e2e cria as duas sugestões no `global-setup.ts`.
+
+## Agendamento e fila (Fase 17)
+
+- **Por quê:** o agendamento do GitHub Actions passou a rodar 1 ou 2 vezes por dia (07/12/2026) em vez de toda hora, e o `process-posts` (50 posts por rodada) ficou com cerca de 1.400 posts na fila. Um S60 da @luxxrepasses de 10/12 não tinha entrado no site em 13/12.
+- **Supabase Cron** (decisão do dono do produto, 13/12/2026): `supabase/cron/schedule.sql` agenda os 9 jobs de rotina com `pg_cron` + `pg_net`, lendo o segredo do Vault (`cron_secret`) a cada chamada. Não é migration (os bancos locais não têm as extensões): o dono roda no SQL Editor de produção (RUNBOOK, "Agendamento (Supabase Cron)"). O workflow do GitHub continua de reserva e chama todos os jobs de rotina em toda rodada.
+- **`?if_due=1`** (`ifDue`, `--if-due` no CLI): jobs com `minIntervalMinutes` no registro (`token-health`, `expire-listings`, `purge-stale-queue`: 20 h) só rodam se a última rodada completa (sucesso, ou "nada a fazer"; trava não conta) for mais antiga; senão voltam `skipped` sem linha em `job_runs`. Rodar à mão sempre roda. As coletas já se controlam pelo intervalo de cada fonte.
+- **`?background=1`:** a rota responde 202 na hora e roda o job com `after()` (dentro do `maxDuration` de 300 s); o resultado vai para `job_runs`. O `pg_net` desiste em segundos e não pode esperar minutos.
+- **`process-posts` processa a fila inteira** (`processPendingRawPosts` em lotes de 100, oldest first) até o orçamento de tempo (240 s; `--limit=N` ainda limita). Posts reprovados no pré-filtro não custam IA. Legendas editadas só se sobrar tempo (até 20). Estatística `pendingLeft` e alerta a partir de 300 posts esperando.
+- **Business Discovery até um post conhecido:** depois das páginas de `business_discovery_pages` (2), a coleta segue lendo (até `MAX_BUSINESS_DISCOVERY_PAGES` = 8, 200 posts) enquanto a última página não tiver nenhum post já gravado nem post mais velho que `queue_max_age_days`. Conta que posta muito não perde post quando a rodada atrasa.
 
 ## Variáveis de ambiente
 

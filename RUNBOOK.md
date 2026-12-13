@@ -5,8 +5,8 @@ Guia de operação: como colocar no ar, rotina, o que fazer quando algo quebra.
 Arquitetura:
 
 - **Vercel** (plano Hobby, gratuito): site e funções.
-- **Supabase**: Postgres, login e fotos dos vendedores.
-- **GitHub Actions**: migrations e agendamento dos jobs.
+- **Supabase**: Postgres, login, fotos dos vendedores e o agendamento dos jobs (Supabase Cron, desde a Fase 17).
+- **GitHub Actions**: migrations, reserva do agendamento e jobs rodados à mão.
 
 Endereço oficial: `https://buymyvolvo.com.br`. O `www` redireciona para ele.
 
@@ -64,7 +64,7 @@ O build de produção **falha de propósito** se faltar algo obrigatório ou se 
    - crie no registro.br os registros DNS que a Vercel indicar.
 5. As prévias (_Preview_) podem usar o modo de prévia (`NEXT_PUBLIC_DEMO_MODE=true`) com um banco à parte. Nunca aponte uma prévia para o banco de produção com o modo de prévia ligado.
 
-### 1.3 GitHub (agendamento)
+### 1.3 GitHub (reserva do agendamento e jobs à mão)
 
 Em **Settings** → **Secrets and variables** → **Actions**:
 
@@ -72,6 +72,8 @@ Em **Settings** → **Secrets and variables** → **Actions**:
 - **Secret** `CRON_SECRET` = o mesmo valor da Vercel.
 
 Depois rode **Actions** → **Jobs agendados** → **Run workflow** com "Ensaio" marcado e confira que todos respondem 200.
+
+O agendamento principal é o Supabase Cron: veja "Agendamento (Supabase Cron)" na seção 2.
 
 ### 1.4 Google (Analytics, Search Console, Ads)
 
@@ -117,27 +119,43 @@ Sem estas duas variáveis, o site simplesmente não oferece alertas (o formulár
 
 ## 2. Rotina
 
-### Jobs (GitHub Actions, `.github/workflows/jobs.yml`)
+### Jobs
 
-Todo dia, a cada hora, aos 17 minutos (UTC):
+Quem chama os jobs é o **Supabase Cron** (desde a Fase 17), com o horário em UTC (Brasília = UTC−3). O workflow **Jobs agendados** do GitHub (`.github/workflows/jobs.yml`) fica de reserva: toda hora, aos 17 minutos, ele chama todos os jobs de rotina. O agendamento do GitHub não é confiável: a partir de 07/12/2026 passou a rodar só 1 ou 2 vezes por dia, e a fila do `process-posts` acumulou cerca de 1.400 posts.
 
-| Job                          | Quando                                        |
-| ---------------------------- | --------------------------------------------- |
-| `collect-business-discovery` | a cada 3 h                                    |
-| `collect-hashtags`           | toda hora (cada hashtag é lida 1 vez por dia) |
-| `process-posts`              | toda hora, depois das coletas                 |
-| `token-health`               | 1 vez por dia (06h17 em Brasília)             |
-| `expire-listings`            | 1 vez por dia (06h17 em Brasília)             |
-| `suggest-sources`            | toda hora, depois do `process-posts`          |
-| `send-search-alerts`         | toda hora, depois do `process-posts`          |
-| `ping-indexnow`              | toda hora, depois do `send-search-alerts`     |
-| `purge-stale-queue`          | 1 vez por dia (06h17 em Brasília)             |
+| Job                          | Supabase Cron (UTC)  | O que faz em cada chamada                                                   |
+| ---------------------------- | -------------------- | --------------------------------------------------------------------------- |
+| `collect-business-discovery` | toda hora, :05       | lê as lojas cujo intervalo (3 h) passou, até achar um post já conhecido     |
+| `collect-hashtags`           | toda hora, :10       | lê as hashtags do dia (cada uma 1 vez por dia; 240 s por chamada)           |
+| `process-posts`              | toda hora, :20       | processa a fila inteira, até 240 s (o pré-filtro descarta a maioria sem IA) |
+| `suggest-sources`            | toda hora, :30       | junta os @ dos anúncios de hashtag (sem API)                                |
+| `send-search-alerts`         | toda hora, :35       | manda os alertas de busca                                                   |
+| `ping-indexnow`              | toda hora, :40       | avisa o Bing dos anúncios novos, vendidos e removidos                       |
+| `token-health`               | 09:17 (06h17 em BSB) | só se a última rodada completa tiver mais de 20 h                           |
+| `expire-listings`            | 09:22 (06h22 em BSB) | só se a última rodada completa tiver mais de 20 h                           |
+| `purge-stale-queue`          | 09:27 (06h27 em BSB) | só se a última rodada completa tiver mais de 20 h                           |
 
-- O GitHub pode atrasar execuções agendadas em alguns minutos. Isso não é problema: os jobs têm trava e são idempotentes.
+- As chamadas agendadas levam `?if_due=1`: os jobs diários rodam na primeira chamada depois de 20 h e as outras voltam na hora, sem registro. Por isso qualquer gatilho pode chamar todos os jobs a qualquer hora. Rodar à mão (GitHub ou `/admin/jobs`) sempre roda.
+- O Supabase Cron chama com `?background=1`: o site responde 202 na hora e roda o job logo depois (até 300 s). O resultado fica em `/admin/jobs`.
+- Chamadas repetidas (Supabase e GitHub na mesma hora) não causam problema: os jobs têm trava e são idempotentes.
 - Para rodar um job na mão:
   - pelo GitHub: **Actions** → **Jobs agendados** → **Run workflow**, escolhendo o job (e "Ensaio" para não gravar);
   - pelo site: `/admin/jobs`.
-- **Minutos do GitHub:** repositório privado tem 2.000 minutos grátis por mês. Cada rodada leva de 1 a 5 minutos. Se passar do limite, reduza as horas (linha `cron` do workflow).
+- **Fila acumulada:** o `process-posts` avisa ("N posts ainda esperando o processamento") quando sobram 300 ou mais depois de uma rodada. Quase sempre é o agendamento parado: veja "Agendamento (Supabase Cron)".
+- **Minutos do GitHub:** o repositório é público, então os minutos do Actions são gratuitos. Se ele voltar a ser privado (2.000 minutos grátis por mês), espace a linha `cron` do workflow.
+
+### Agendamento (Supabase Cron)
+
+Configuração, uma vez só, no projeto de produção do Supabase:
+
+1. **Integrations** → **Cron**: ative (instala o `pg_cron`). Em **Database** → **Extensions**, ative também o **`pg_net`**.
+2. **Integrations** → **Vault** → **Add new secret**: nome `cron_secret`, valor igual ao `CRON_SECRET` da Vercel (o mesmo do GitHub).
+3. **SQL Editor**: cole o conteúdo de [`supabase/cron/schedule.sql`](supabase/cron/schedule.sql) e rode. A última consulta lista os 9 jobs `bmv-…`. Rodar de novo só atualiza os horários.
+4. Na hora seguinte, confira (SQL Editor):
+   - respostas do site, guardadas por 6 h: `select status_code, content::text, created from net._http_response order by created desc limit 20;` (202 = aceito; 401 = segredo diferente do da Vercel);
+   - o que cada job fez: `/admin/jobs`.
+
+O segredo fica só no Vault e é lido a cada chamada: não aparece na lista de jobs. Trocou o `CRON_SECRET` na Vercel? Troque também o `cron_secret` no Vault (e o segredo do GitHub). Para parar todas as chamadas: `select cron.unschedule(jobname) from cron.job where jobname like 'bmv-%';`.
 
 ### Fila antiga (desde a Fase 12)
 
@@ -198,6 +216,8 @@ O anúncio de terceiro vai ao ar sozinho quando os dados estão bons e o post é
 | Meta responde "API access blocked" (código 200)                     | O app ou a conta do Facebook que o administra foi restrito. Entre no Facebook (verificação de segurança, Status da conta) e no painel do app em developers.facebook.com (alertas, "Ação necessária"). Depois de liberado, pode levar alguns minutos.                                                                                                                        |
 | Posts com erro na extração (alerta do `process-posts`)              | A mensagem do erro aparece no alerta do job (GitHub e `/admin/jobs`). Corrija a causa (por exemplo, `ANTHROPIC_API_KEY` ausente ou sem crédito; depois de mudar na Vercel, **Redeploy**) e rode **Jobs agendados** com o job `process-posts` e "Reprocessar posts com erro" marcado.                                                                                        |
 | Orçamento de hashtags no limite                                     | Veja `/admin/fontes`. Pause hashtags pouco úteis; a janela é de 7 dias corridos.                                                                                                                                                                                                                                                                                            |
+| Alerta "N posts ainda esperando o processamento"                    | O agendamento não está rodando de hora em hora. Confira o Supabase Cron (respostas em `net._http_response`: 202 é o certo) e `/admin/jobs`. Enquanto isso, rode **Jobs agendados** com o job `process-posts`: cada rodada processa até 240 s de fila.                                                                                                                       |
+| Supabase Cron com 401 em `net._http_response`                       | O `cron_secret` do Vault não é igual ao `CRON_SECRET` da Vercel. Acerte no Vault (Integrations → Vault). Não precisa rodar o script de novo: o segredo é lido a cada chamada.                                                                                                                                                                                               |
 | Workflow de jobs com 401                                            | `CRON_SECRET` diferente entre GitHub e Vercel. Acerte os dois (no GitHub, em **Repository secrets**, não em Environments) e faça **Redeploy** na Vercel: a variável só vale no deploy seguinte.                                                                                                                                                                             |
 | Workflow de jobs com 503                                            | `CRON_SECRET` ausente na Vercel.                                                                                                                                                                                                                                                                                                                                            |
 | "CRON_SECRET vazio" no workflow                                     | O segredo não está em **Repository secrets** (talvez em Environments → production ou em Variables). Crie em Settings → Secrets and variables → Actions → Repository secrets.                                                                                                                                                                                                |
