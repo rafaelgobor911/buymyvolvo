@@ -24,6 +24,11 @@ export interface JobOptions {
   /** process-posts: first put posts whose extraction failed back in the queue. */
   retryErrors?: boolean;
   /**
+   * Scheduled call (Phase 17): a daily job runs only when its last completed
+   * run is old enough (`minIntervalMinutes` in the registry). Manual runs leave it off.
+   */
+  ifDue?: boolean;
+  /**
    * Time budget for collection jobs: after it, no new source is started (at
    * least one always runs) and the rest stay due for the next trigger.
    * Hashtag reads take 7–20 s each on the real API.

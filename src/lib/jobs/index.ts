@@ -4,6 +4,7 @@
  * the same way from scripts, tests and Next.js.
  */
 import {
+  pendingRawPostCount,
   prefilterOrigin,
   processPendingRawPosts,
   requeueFailedRawPosts,
@@ -33,23 +34,36 @@ import {
 export { createJobDeps, type JobDeps, type JobOptions } from "./deps";
 export type { JobRun } from "./runner";
 
-/** Extraction of pending posts (Phase 2 pipeline) as a job. */
+/** Time budget of a process-posts run when the caller gives none (the cron route gives 240 s). */
+const PROCESS_SECONDS = 240;
+/** Captions edited on Instagram re-read per run, when there is still time. */
+const EDITS_PER_RUN = 20;
+/** A queue this long after a run means the runs are not keeping up (Phase 17). */
+const QUEUE_ALERT_AT = 300;
+
+/**
+ * Extraction of pending posts (Phase 2 pipeline) as a job. Since Phase 17 a
+ * run works through the whole queue until its time budget is spent, instead
+ * of stopping at 50 posts (`--limit=N` still caps it).
+ */
 async function processPosts(
   ctx: JobContext,
   deps: JobDeps,
   options: JobOptions,
 ): Promise<JobResult> {
-  const limit = options.limit ?? 50;
+  const started = Date.now();
+  const deadline = started + (options.maxSeconds ?? PROCESS_SECONDS) * 1000;
+  const limit = options.limit ?? Number.POSITIVE_INFINITY;
   const maxAgeDays = await numberSetting(ctx.sql, "queue_max_age_days", 20);
   if (ctx.dryRun) {
-    // No AI calls in a dry run: report what would be sent to extraction.
+    // No AI calls in a dry run: report what would be sent to extraction (the whole queue).
     const pending = await ctx.sql<
       { caption: string | null; source_type: string | null; posted_at: Date | null }[]
     >`
       select rp.caption, s.type as source_type, rp.posted_at from public.raw_posts rp
       left join public.sources s on s.id = rp.source_id
       where rp.processing_status = 'pending' and rp.gone_at is null
-      order by rp.fetched_at, rp.id limit ${limit}`;
+      order by rp.fetched_at, rp.id`;
     const cutoff = maxAgeDays ? ctx.now.getTime() - maxAgeDays * 86_400_000 : null;
     const isOld = (p: { posted_at: Date | null }) =>
       cutoff !== null && p.posted_at !== null && p.posted_at.getTime() < cutoff;
@@ -82,23 +96,36 @@ async function processPosts(
   const pipelineDeps = { extract: deps.extract(), now: () => ctx.now };
   // Like the pipeline itself, this writes directly (process-posts never runs as a dry run here).
   const requeued = options.retryErrors ? await requeueFailedRawPosts(ctx.sql) : 0;
-  const result = await processPendingRawPosts(ctx.sql, pipelineDeps, { limit, maxAgeDays });
-  // Captions edited after extraction: price and km follow the post (history in audit_log).
-  const edits = await reprocessEditedCaptions(ctx.sql, pipelineDeps, {
-    limit: Math.max(5, limit - result.processed),
+  const result = await processPendingRawPosts(ctx.sql, pipelineDeps, {
+    limit,
+    maxAgeDays,
+    deadline,
   });
+  // Captions edited after extraction: price and km follow the post (history in
+  // audit_log). Each one is an AI call, so only while there is time left.
+  const edits = await reprocessEditedCaptions(ctx.sql, pipelineDeps, {
+    limit: deadline - Date.now() > 30_000 ? EDITS_PER_RUN : 0,
+  });
+  const pendingLeft = await pendingRawPostCount(ctx.sql);
   const u = addUsage(result.usage, edits.usage);
   const worked = result.processed + edits.checked;
-  const alerts = result.outcomes.error
-    ? [
-        `${result.outcomes.error} post(s) com erro na extração (ficam fora do site até reprocessar): ${result.errorMessages.join(" | ")}`,
-      ]
-    : [];
+  const alerts: string[] = [];
+  if (result.outcomes.error) {
+    alerts.push(
+      `${result.outcomes.error} post(s) com erro na extração (ficam fora do site até reprocessar): ${result.errorMessages.join(" | ")}`,
+    );
+  }
+  if (pendingLeft >= QUEUE_ALERT_AT) {
+    alerts.push(
+      `${pendingLeft} posts ainda esperando o processamento: as execuções agendadas podem não estar rodando de hora em hora.`,
+    );
+  }
   return {
     status: worked ? "succeeded" : "skipped",
     alerts,
     stats: {
       processed: result.processed,
+      pendingLeft,
       ...(options.retryErrors ? { requeued } : {}),
       ...result.outcomes,
       ...(edits.checked
@@ -113,6 +140,20 @@ async function processPosts(
     tokensOut: u.outputTokens,
     aiCostUsd: Math.round((result.costUsd + edits.costUsd) * 10_000) / 10_000,
   };
+}
+
+/** Daily jobs: scheduled calls skip them for 20 h after a completed run. */
+const DAILY = 20 * 60;
+
+interface JobSpec {
+  description: string;
+  lockSeconds: number;
+  /**
+   * With `ifDue` (the scheduled calls, Phase 17): skip the job when it last
+   * completed less than this many minutes ago. Manual runs always run.
+   */
+  minIntervalMinutes?: number;
+  run: (ctx: JobContext, deps: JobDeps, options: JobOptions) => Promise<JobResult>;
 }
 
 export const JOBS = {
@@ -140,11 +181,13 @@ export const JOBS = {
   "token-health": {
     description: "Confere validade, vencimento e permissões do token (diário)",
     lockSeconds: 120,
+    minIntervalMinutes: DAILY,
     run: (ctx: JobContext, deps: JobDeps) => tokenHealth(ctx, deps),
   },
   "expire-listings": {
     description: "Expira anúncios só de hashtag após o prazo configurado (diário)",
     lockSeconds: 120,
+    minIntervalMinutes: DAILY,
     run: (ctx: JobContext) => expireListings(ctx),
   },
   "send-search-alerts": {
@@ -163,6 +206,7 @@ export const JOBS = {
     description:
       "Apaga de vez a fila antiga: anúncios nunca publicados e sem autorização, e posts com mais dias que o limite (diário)",
     lockSeconds: 300,
+    minIntervalMinutes: DAILY,
     run: (ctx: JobContext) => purgeStaleQueue(ctx),
   },
   "publish-queue": {
@@ -177,14 +221,7 @@ export const JOBS = {
     lockSeconds: 300,
     run: (ctx: JobContext) => holdUnusualValues(ctx),
   },
-} satisfies Record<
-  string,
-  {
-    description: string;
-    lockSeconds: number;
-    run: (ctx: JobContext, deps: JobDeps, options: JobOptions) => Promise<JobResult>;
-  }
->;
+} satisfies Record<string, JobSpec>;
 
 export type JobName = keyof typeof JOBS;
 export const JOB_NAMES = Object.keys(JOBS) as JobName[];
@@ -194,13 +231,42 @@ export const ONE_OFF_JOBS: readonly JobName[] = ["publish-queue", "hold-unusual-
 /** What `all` runs: collection, processing and maintenance, in this order. */
 export const ROUTINE_JOB_NAMES = JOB_NAMES.filter((name) => !ONE_OFF_JOBS.includes(name));
 
-export function runNamedJob(
+/**
+ * When the job last finished its work (a real run that succeeded, or found
+ * nothing to do; a run skipped because another one held the lock does not count).
+ */
+export async function lastCompletedRun(sql: Sql, name: JobName): Promise<Date | null> {
+  const [row] = await sql<{ at: Date | null }[]>`
+    select max(started_at) as at from public.job_runs
+    where job_name = ${name} and not dry_run
+      and (status = 'succeeded' or (status = 'skipped' and coalesce(stats->>'reason', '') <> 'locked'))`;
+  return row?.at ?? null;
+}
+
+export async function runNamedJob(
   sql: Sql,
   name: JobName,
   deps: JobDeps,
   options: JobOptions = {},
 ): Promise<JobRun> {
-  const job = JOBS[name];
+  const job: JobSpec = JOBS[name];
+  if (options.ifDue && job.minIntervalMinutes) {
+    // Scheduled calls of a daily job: the first call of the day runs it, the
+    // rest return at once (no job_runs row), whatever hour the trigger fires.
+    const last = await lastCompletedRun(sql, name);
+    const now = options.now ?? new Date();
+    if (last && now.getTime() - last.getTime() < job.minIntervalMinutes * 60_000) {
+      return {
+        id: null,
+        job: name,
+        status: "skipped",
+        dryRun: options.dryRun ?? false,
+        durationMs: 0,
+        stats: { reason: "not_due", lastRunAt: last.toISOString() },
+        alerts: [],
+      };
+    }
+  }
   return runJob(sql, name, (ctx) => job.run(ctx, deps, options), {
     dryRun: options.dryRun,
     now: options.now,

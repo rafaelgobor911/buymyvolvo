@@ -72,6 +72,29 @@ const oldestPost = (media: IgMedia[]) =>
 // Business Discovery
 // ---------------------------------------------------------------------------
 
+/**
+ * Cap on the pages of a shop read in one run (25 posts each). A shop that
+ * posts a dozen cars a day fills the usual 2 pages in 4 days; when the runs
+ * are late, the scan goes on until it meets a post we already know (Phase 17).
+ */
+export const MAX_BUSINESS_DISCOVERY_PAGES = 8;
+
+/**
+ * Another page is worth reading when this one has no post we already know
+ * and none older than the queue age limit (those would not be kept anyway).
+ */
+async function pageIsAllNew(sql: Sql, page: IgMedia[], cutoff: number | null): Promise<boolean> {
+  if (
+    cutoff !== null &&
+    page.some((m) => (parseIgTimestamp(m.timestamp)?.getTime() ?? Infinity) < cutoff)
+  ) {
+    return false;
+  }
+  const known = await sql`
+    select 1 from public.raw_posts where ig_media_id = any(${page.map((m) => m.id)}) limit 1`;
+  return known.length === 0;
+}
+
 export async function collectBusinessDiscovery(
   ctx: JobContext,
   deps: JobDeps,
@@ -105,6 +128,7 @@ export async function collectBusinessDiscovery(
   const requestsBefore = client.requests;
   const pages = await numberSetting(ctx.sql, "business_discovery_pages", 2);
   const maxAgeDays = await numberSetting(ctx.sql, "queue_max_age_days", 20);
+  const cutoff = maxAgeDays > 0 ? ctx.now.getTime() - maxAgeDays * 86_400_000 : null;
 
   const started = Date.now();
   for (const [index, source] of sources.entries()) {
@@ -127,7 +151,11 @@ export async function collectBusinessDiscovery(
       continue;
     }
     try {
-      const scan = await scanBusinessAccount(client, igUserId, source.handle, { pages });
+      const scan = await scanBusinessAccount(client, igUserId, source.handle, {
+        pages,
+        maxPages: Math.max(pages, MAX_BUSINESS_DISCOVERY_PAGES),
+        more: (page) => pageIsAllNew(ctx.sql, page, cutoff),
+      });
       const result = await ctx.write(async (tx) => {
         await tx`
           update public.sources set

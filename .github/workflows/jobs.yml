@@ -1,19 +1,21 @@
 # Runs the collection and maintenance jobs on the production site by calling
-# /api/cron/<job> with CRON_SECRET. The free Vercel plan (Hobby) runs its own
-# crons only once a day, so the schedule lives here.
+# /api/cron/<job> with CRON_SECRET.
+#
+# Phase 17: the main trigger is Supabase Cron (supabase/cron/schedule.sql),
+# because GitHub's schedule is not reliable: from 07/12/2026 it fired only once
+# or twice a day instead of every hour. This workflow stays as the backup and
+# for running a job by hand.
 #
 # Needs: repository variable SITE_URL (https://buymyvolvo.com.br) and
 # repository secret CRON_SECRET (the same value as on Vercel). Without
 # SITE_URL the workflow does nothing (before go-live).
 #
-# Every hour at :17 (UTC):
-#   - collect-business-discovery  every 3 hours (00, 03, 06 … UTC)
-#   - collect-hashtags            every hour (each hashtag is due once a day;
-#                                 sources not reached in 240 s wait for the next call)
-#   - process-posts               every hour, after the collections
-#   - send-search-alerts          every hour, after process-posts (new listings → alert e-mails)
-#   - token-health, expire-listings, purge-stale-queue
-#                                 once a day, at 09:17 UTC (06:17 in Brasília)
+# Each scheduled run calls every routine job with ?if_due=1, whatever the hour:
+#   - the collections read only the sources whose interval has passed
+#     (shops every 3 h, hashtags once a day);
+#   - process-posts works through the whole queue within its time budget;
+#   - token-health, expire-listings and purge-stale-queue run only when their
+#     last completed run is more than 20 h old.
 # Jobs hold a lock and are idempotent: a late or repeated run is harmless.
 name: Jobs agendados
 
@@ -23,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "Job (auto = o que estiver na hora)"
+        description: "Job (auto = todos os de rotina; cada um só roda se estiver na hora)"
         type: choice
         default: auto
         options:
@@ -65,13 +67,12 @@ jobs:
         run: |
           if [ "$INPUT_JOB" != "auto" ]; then
             jobs="$INPUT_JOB"
+            if_due=0
           else
-            hour=$((10#$(date -u +%H)))
-            jobs=""
-            [ $((hour % 3)) -eq 0 ] && jobs="collect-business-discovery"
-            jobs="$jobs collect-hashtags process-posts suggest-sources send-search-alerts ping-indexnow"
-            [ "$hour" -eq 9 ] && jobs="$jobs token-health expire-listings purge-stale-queue"
+            jobs="collect-business-discovery collect-hashtags process-posts suggest-sources send-search-alerts ping-indexnow token-health expire-listings purge-stale-queue"
+            if_due=1
           fi
+          echo "if_due=$if_due" >> "$GITHUB_OUTPUT"
           echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
           echo "Jobs: $jobs"
       - name: Call jobs
@@ -79,6 +80,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           JOBS: ${{ steps.plan.outputs.jobs }}
+          IF_DUE: ${{ steps.plan.outputs.if_due }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
           RETRY_ERRORS: ${{ inputs.retry_errors && '1' || '0' }}
         run: |
@@ -93,6 +95,7 @@ jobs:
             url="$SITE_URL/api/cron/$job"
             params=""
             if [ "$DRY_RUN" = "1" ]; then params="dry_run=1"; fi
+            if [ "$IF_DUE" = "1" ]; then params="${params:+$params&}if_due=1"; fi
             if [ "$RETRY_ERRORS" = "1" ] && [ "$job" = "process-posts" ]; then
               params="${params:+$params&}retry_errors=1"
             fi

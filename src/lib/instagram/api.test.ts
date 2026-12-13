@@ -59,6 +59,29 @@ describe("scanBusinessAccount", () => {
     expect(scan.reachedEnd).toBe(false);
   });
 
+  it("keeps paging past `pages` while `more` asks for it, up to `maxPages`", async () => {
+    const { client } = setup();
+    const asked: number[] = [];
+    const scan = await scanBusinessAccount(client, FIXTURE_IG_USER_ID, "nordica.veiculos.demo", {
+      pages: 1,
+      perPage: 10,
+      maxPages: 2,
+      more: async (page) => (asked.push(page.length), true),
+    });
+    // One more page than `pages`, then the cap; the account has 26 posts.
+    expect(scan.media).toHaveLength(20);
+    expect(scan.reachedEnd).toBe(false);
+    expect(asked).toEqual([10]);
+
+    const stopped = await scanBusinessAccount(client, FIXTURE_IG_USER_ID, "nordica.veiculos.demo", {
+      pages: 1,
+      perPage: 10,
+      maxPages: 5,
+      more: async () => false,
+    });
+    expect(stopped.media).toHaveLength(10);
+  });
+
   it("reports a personal or missing account as not_found", async () => {
     const { client } = setup();
     await expect(

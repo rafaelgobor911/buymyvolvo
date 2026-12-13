@@ -348,14 +348,23 @@ export async function processRawPost(
   return { outcome, usage: result.usage, model: result.model };
 }
 
-/** Processes pending raw_posts, oldest first. */
+const PENDING_BATCH = 100;
+
+/**
+ * Processes pending raw_posts, oldest first, in batches until the queue is
+ * empty, `limit` posts were processed (default 50) or the `deadline` (epoch
+ * ms) has passed; at least one post is always processed. Posts the pre-filter
+ * drops cost no AI call, so one run clears hundreds of them: hashtags bring
+ * several hundred posts a day and only a few percent reach the AI (Phase 17).
+ */
 export async function processPendingRawPosts(
   sql: postgres.Sql,
   deps: PipelineDeps,
-  options: { limit?: number; maxAgeDays?: number } = {},
+  options: { limit?: number; maxAgeDays?: number; deadline?: number } = {},
 ): Promise<PipelineStats> {
   const threshold = await publishThreshold(sql);
-  const posts = await sql<RawPostRow[]>`
+  const limit = options.limit ?? 50;
+  const nextBatch = (size: number) => sql<RawPostRow[]>`
     select rp.id, rp.ig_media_id, rp.caption, rp.ig_username, rp.posted_at, s.type as source_type,
       case when s.type = 'ig_business_account' then s.ig_biography end as bio,
       case when s.type = 'ig_business_account' then s.default_city end as default_city,
@@ -364,7 +373,8 @@ export async function processPendingRawPosts(
     left join public.sources s on s.id = rp.source_id
     where rp.processing_status = 'pending' and rp.gone_at is null
     order by rp.fetched_at, rp.id
-    limit ${options.limit ?? 50}`;
+    limit ${size}`;
+  const timeUp = () => options.deadline !== undefined && Date.now() >= options.deadline;
 
   const stats: PipelineStats = {
     processed: 0,
@@ -383,22 +393,41 @@ export async function processPendingRawPosts(
     costUsd: 0,
     errorMessages: [],
   };
-  for (const post of posts) {
-    const { outcome, usage, model, error } = await processRawPost(sql, post, deps, threshold, {
-      maxAgeDays: options.maxAgeDays,
-    });
-    stats.processed++;
-    stats.outcomes[outcome]++;
-    if (error) {
-      const text = publicErrorMessage(error);
-      if (stats.errorMessages.length < 3 && !stats.errorMessages.includes(text)) {
-        stats.errorMessages.push(text);
+  // Every processed post leaves 'pending'; the set only guards against a post
+  // that somehow stays there, which would otherwise be read again forever.
+  const seen = new Set<string>();
+  batches: while (stats.processed < limit) {
+    const posts = (await nextBatch(Math.min(PENDING_BATCH, limit - stats.processed))).filter(
+      (post) => !seen.has(post.id),
+    );
+    if (posts.length === 0) break;
+    for (const post of posts) {
+      if (stats.processed > 0 && timeUp()) break batches;
+      seen.add(post.id);
+      const { outcome, usage, model, error } = await processRawPost(sql, post, deps, threshold, {
+        maxAgeDays: options.maxAgeDays,
+      });
+      stats.processed++;
+      stats.outcomes[outcome]++;
+      if (error) {
+        const text = publicErrorMessage(error);
+        if (stats.errorMessages.length < 3 && !stats.errorMessages.includes(text)) {
+          stats.errorMessages.push(text);
+        }
       }
+      stats.usage = addUsage(stats.usage, usage);
+      stats.costUsd += (model && estimateCostUsd(model, usage)) || 0;
     }
-    stats.usage = addUsage(stats.usage, usage);
-    stats.costUsd += (model && estimateCostUsd(model, usage)) || 0;
   }
   return stats;
+}
+
+/** Posts still waiting for process-posts (the queue left behind by a run). */
+export async function pendingRawPostCount(sql: postgres.Sql): Promise<number> {
+  const [row] = await sql<{ n: number }[]>`
+    select count(*)::int as n from public.raw_posts
+    where processing_status = 'pending' and gone_at is null`;
+  return row?.n ?? 0;
 }
 
 export interface ReprocessStats {

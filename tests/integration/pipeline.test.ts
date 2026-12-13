@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { emptyUsage } from "@/lib/extraction/cost";
 import { type ExtractInput, ExtractionError, type ExtractResult } from "@/lib/extraction/extract";
 import {
+  pendingRawPostCount,
   processPendingRawPosts,
   reprocessEditedCaptions,
   requeueFailedRawPosts,
@@ -387,5 +388,39 @@ describe.skipIf(!url)("extraction pipeline (database)", () => {
       action: "listing.hold",
       changes: { status: { from: "active", to: "pending_review" } },
     });
+  });
+
+  it("works through a queue longer than a batch, and stops at the deadline (Phase 17)", async () => {
+    extract.mockClear();
+    // A day of hashtag posts that are not Volvo listings: no AI call each.
+    await sql`
+      insert into raw_posts (ig_media_id, source_id, permalink, caption, posted_at, media_type)
+      select 'test-bulk-' || n, ${sourceId}, 'https://www.instagram.com/p/bulk' || n || '/',
+        'Encontro de carros antigos no domingo #carros', ${NOW}, 'IMAGE'
+      from generate_series(1, 130) as n`;
+    const all = await processPendingRawPosts(
+      sql,
+      { extract, now: () => NOW },
+      { limit: Number.POSITIVE_INFINITY },
+    );
+    expect(all.processed).toBe(130);
+    expect(all.outcomes.prefiltered_out).toBe(130);
+    expect(extract).not.toHaveBeenCalled();
+
+    await sql`
+      insert into raw_posts (ig_media_id, source_id, permalink, caption, posted_at, media_type)
+      select 'test-late-' || n, ${sourceId}, 'https://www.instagram.com/p/late' || n || '/',
+        'Encontro de carros antigos no domingo #carros', ${NOW}, 'IMAGE'
+      from generate_series(1, 3) as n`;
+    // Out of time: one post (the run always does at least one), the rest waits.
+    const late = await processPendingRawPosts(
+      sql,
+      { extract, now: () => NOW },
+      { limit: Number.POSITIVE_INFINITY, deadline: Date.now() - 1 },
+    );
+    expect(late.processed).toBe(1);
+    expect(await pendingRawPostCount(sql)).toBe(2);
+    expect((await processPendingRawPosts(sql, { extract, now: () => NOW })).processed).toBe(2);
+    expect(await pendingRawPostCount(sql)).toBe(0);
   });
 });

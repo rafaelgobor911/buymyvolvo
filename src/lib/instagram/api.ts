@@ -73,21 +73,31 @@ export interface AccountScan {
  * Reads the profile and the latest posts of a professional account. The API
  * gives cursors but no `next` link, so later pages are requested with
  * `media.after(cursor)`.
+ *
+ * Reads `pages` pages, then (Phase 17) keeps going up to `maxPages` while
+ * `more(lastPage)` says so: the collection asks for another page while the
+ * last one had no post we already know, so a busy shop read late loses nothing.
  */
 export async function scanBusinessAccount(
   client: GraphClient,
   igUserId: string,
   username: string,
-  options: { pages?: number; perPage?: number } = {},
+  options: {
+    pages?: number;
+    perPage?: number;
+    maxPages?: number;
+    more?: (page: IgMedia[]) => Promise<boolean>;
+  } = {},
 ): Promise<AccountScan> {
   const pages = options.pages ?? 2;
+  const maxPages = Math.max(pages, options.maxPages ?? pages);
   const perPage = options.perPage ?? 25;
   const media: IgMedia[] = [];
   let profile: AccountScan["profile"] | null = null;
   let after: string | undefined;
   let reachedEnd = false;
 
-  for (let page = 0; page < pages; page++) {
+  for (let page = 0; page < maxPages; page++) {
     const mediaEdge = `media${after ? `.after(${after})` : ""}.limit(${perPage}){${MEDIA_FIELDS}}`;
     const profileFields = page === 0 ? "username,name,biography,website,media_count," : "";
     const res = await client.get(
@@ -112,6 +122,8 @@ export async function scanBusinessAccount(
       reachedEnd = true;
       break;
     }
+    const last = page + 1 >= maxPages;
+    if (last || (page + 1 >= pages && !(options.more && (await options.more(data))))) break;
     after = next;
   }
   return { profile: profile!, media, reachedEnd };

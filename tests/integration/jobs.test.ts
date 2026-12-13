@@ -140,6 +140,23 @@ describe.skipIf(!url)("collection jobs (fixtures)", () => {
     expect(byHandle["perfil.pessoal.demo"]!.consecutive_failures).toBe(2);
   });
 
+  it("reads a shop past the usual pages until it meets a known post (Phase 17)", async () => {
+    await sql`update public.app_settings set value = '1' where key = 'business_discovery_pages'`;
+    try {
+      const nordica = sql`select id from public.sources where handle = 'nordica.veiculos.demo'`;
+      await sql`delete from public.raw_posts where source_id in (${nordica})`;
+      const only = { only: ["nordica.veiculos.demo"] };
+      // Read late: the first page is all new, so the scan reads the next one (26 posts in all).
+      const late = await run("collect-business-discovery", only);
+      expect(late.stats).toMatchObject({ scanned: 1, posts: 26, new: 26, apiRequests: 2 });
+      // On time: the first page already has known posts, so one page is enough.
+      const onTime = await run("collect-business-discovery", only);
+      expect(onTime.stats).toMatchObject({ posts: 25, new: 0, gone: 0, apiRequests: 1 });
+    } finally {
+      await sql`update public.app_settings set value = '2' where key = 'business_discovery_pages'`;
+    }
+  });
+
   it("skips the run while another one holds the lock", async () => {
     await sql`insert into public.job_locks (job_name, locked_until, locked_by)
               values ('collect-business-discovery', now() + interval '1 hour', 'other-worker')`;
@@ -286,5 +303,35 @@ describe.skipIf(!url)("collection jobs (fixtures)", () => {
     const invalid = await run("token-health");
     expect(invalid.status).toBe("failed");
     expect(invalid.error).toMatch(/Token do Instagram inválido/);
+  });
+
+  it("a scheduled call runs a daily job once a day, whatever the hour (Phase 17)", async () => {
+    await sql`delete from public.job_runs where job_name = 'expire-listings'`;
+    const now = new Date();
+    const scheduled = (at: Date) =>
+      runNamedJob(sql, "expire-listings", deps, { now: at, ifDue: true });
+
+    const first = await scheduled(now);
+    expect(first.status).not.toBe("failed");
+    expect(first.id).not.toBeNull();
+
+    // An hour later: already done today, no run and no job_runs row.
+    const again = await scheduled(new Date(now.getTime() + 3_600_000));
+    expect(again).toMatchObject({ id: null, status: "skipped", stats: { reason: "not_due" } });
+    // A manual run (no ifDue) always runs.
+    expect((await runNamedJob(sql, "expire-listings", deps, { now })).id).not.toBeNull();
+    // A lock-skipped run does not count as done.
+    await sql`delete from public.job_runs where job_name = 'expire-listings'`;
+    await sql`
+      insert into public.job_runs (job_name, status, finished_at, stats)
+      values ('expire-listings', 'skipped', now(), '{"reason":"locked"}')`;
+    expect((await scheduled(now)).id).not.toBeNull();
+    // 21 hours later it is due again.
+    const tomorrow = await scheduled(new Date(now.getTime() + 21 * 3_600_000));
+    expect(tomorrow.id).not.toBeNull();
+    // Jobs without an interval ignore ifDue.
+    expect(
+      (await runNamedJob(sql, "suggest-sources", deps, { now, ifDue: true })).id,
+    ).not.toBeNull();
   });
 });
