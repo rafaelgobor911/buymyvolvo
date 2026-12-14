@@ -20,6 +20,18 @@ declare
   site constant text := 'https://buymyvolvo.com.br';
   j record;
 begin
+  if to_regnamespace('cron') is null then
+    raise exception 'Ative antes o Cron (Integrations → Cron).';
+  end if;
+  if not exists (
+    select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'net' and p.proname = 'http_post'
+  ) then
+    raise exception 'Ative antes a extensão pg_net (Database → Extensions, busque "pg_net").';
+  end if;
+  if to_regclass('vault.decrypted_secrets') is null then
+    raise exception 'Ative antes o Vault (Integrations → Vault).';
+  end if;
   if not exists (select 1 from vault.decrypted_secrets where name = 'cron_secret') then
     raise exception 'Crie antes o segredo cron_secret no Vault (Integrations → Vault).';
   end if;
