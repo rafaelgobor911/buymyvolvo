@@ -12,6 +12,8 @@ import {
   checkSuggestion,
   followSuggestion,
   setSuggestionStatus,
+  skipPostAuthor,
+  suggestFromPost,
   type SuggestionResult,
 } from "@/lib/admin/suggestions";
 import { db } from "@/lib/db/client";
@@ -59,6 +61,27 @@ export async function suggestionAction(_prev: FormState, form: FormData): Promis
       break;
     case "reabrir":
       result = await setSuggestionStatus(sql, { id, status: "pending", actor });
+      break;
+    default:
+      return { status: "error", message: "Ação desconhecida." };
+  }
+  if (result.ok) refresh();
+  return toState(result);
+}
+
+/** "Sugerir conta" (the @ the admin read on a hashtag post) or "Pular" (Phase 16.4). */
+export async function postAuthorAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const admin = await requireAdmin();
+  const actor = actorOf(admin);
+  const input = { listingId: str(form, "listing_id"), postId: str(form, "post_id"), actor };
+  const sql = db();
+  let result: SuggestionResult;
+  switch (str(form, "acao")) {
+    case "sugerir":
+      result = await suggestFromPost(sql, { ...input, handle: str(form, "conta") });
+      break;
+    case "pular":
+      result = await skipPostAuthor(sql, input);
       break;
     default:
       return { status: "error", message: "Ação desconhecida." };

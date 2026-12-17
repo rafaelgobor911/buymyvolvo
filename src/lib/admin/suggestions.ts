@@ -13,6 +13,8 @@ import type postgres from "postgres";
 import { prefilter } from "@/lib/extraction/prefilter";
 import { GraphError, scanBusinessAccount } from "@/lib/instagram/api";
 import type { GraphClient } from "@/lib/instagram/graph";
+import { typedHandle } from "@/lib/instagram/mentions";
+import { site } from "@/lib/site";
 
 import { DEFAULT_INTERVAL } from "./sources";
 
@@ -249,7 +251,7 @@ export async function followSuggestion(
         insert into public.audit_log (actor, action, entity, entity_id, changes, note)
         values (${input.actor}, 'source.add', 'source', ${fresh.id},
           ${tx.json({ type: { from: null, to: "ig_business_account" }, handle: { from: null, to: suggestion.handle } })},
-          'Conta sugerida (citada em anúncios de hashtag).')`;
+          'Conta sugerida (de anúncios de hashtag).')`;
     }
     await tx`
       update public.source_suggestions set status = 'added', source_id = ${source!.id},
@@ -297,5 +299,227 @@ export async function setSuggestionStatus(
           ? `@${suggestion.handle} dispensada.`
           : `@${suggestion.handle} voltou para conferir.`,
     };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Assisted suggestions (Phase 16.4): the admin types who posted a hashtag post
+// ---------------------------------------------------------------------------
+
+/** Listing statuses worth finding the account for: on the site or waiting for review. */
+const AUTHOR_STATUSES = ["active", "pending_review"];
+
+/**
+ * Hashtag listings nobody knows the account of: no @ on the listing, no post
+ * from a followed account, no account linked to any of their posts (typed or
+ * mentioned in a caption) and at least one hashtag post nobody looked at yet.
+ */
+const withoutAccount = (sql: Sql | postgres.TransactionSql) => sql`
+  l.status = any(${AUTHOR_STATUSES}) and l.contact_ig_username is null
+  and exists (
+    select 1 from public.listing_sources ls
+    join public.raw_posts rp on rp.id = ls.raw_post_id
+    join public.sources s on s.id = rp.source_id and s.type = 'ig_hashtag'
+    where ls.listing_id = l.id and rp.author_checked_at is null)
+  and not exists (
+    select 1 from public.listing_sources ls
+    join public.raw_posts rp on rp.id = ls.raw_post_id
+    join public.sources s on s.id = rp.source_id
+    where ls.listing_id = l.id and (s.type <> 'ig_hashtag' or exists (
+      select 1 from public.source_suggestion_posts sp where sp.raw_post_id = rp.id)))`;
+
+export interface PostWithoutAccount {
+  listingId: string;
+  shortId: string;
+  status: string;
+  title: string;
+  priceCents: number | null;
+  city: string | null;
+  uf: string | null;
+  /** The newest hashtag post nobody looked at: the one to open. */
+  postId: string;
+  permalink: string;
+  postedAt: Date | null;
+  hashtag: string;
+  /** All the hashtag posts of the listing (reposts of the same car). */
+  posts: number;
+}
+
+export async function listPostsWithoutAccount(sql: Sql, limit = 50): Promise<PostWithoutAccount[]> {
+  return sql<PostWithoutAccount[]>`
+    select l.id as "listingId", l.short_id as "shortId", l.status,
+      'Volvo ' || concat_ws(' ', m.name, coalesce(t.name, l.version_text), l.year_model::text) as title,
+      l.price_cents as "priceCents", l.city, l.uf,
+      p.id as "postId", p.permalink, p.posted_at as "postedAt", p.hashtag,
+      (select count(*)::int from public.listing_sources ls where ls.listing_id = l.id) as posts
+    from public.listings l
+    left join public.vehicle_models m on m.id = l.model_id
+    left join public.vehicle_trims t on t.id = l.trim_id
+    join lateral (
+      select rp.id, rp.permalink, rp.posted_at, s.handle as hashtag
+      from public.listing_sources ls
+      join public.raw_posts rp on rp.id = ls.raw_post_id
+      join public.sources s on s.id = rp.source_id and s.type = 'ig_hashtag'
+      where ls.listing_id = l.id and rp.author_checked_at is null
+      order by rp.posted_at desc nulls last, rp.id
+      limit 1
+    ) p on true
+    where ${withoutAccount(sql)}
+    order by p.posted_at desc nulls last, l.id
+    limit ${limit}`;
+}
+
+export async function countPostsWithoutAccount(sql: Sql): Promise<number> {
+  const [row] = await sql<{ n: number }[]>`
+    select count(*)::int as n from public.listings l where ${withoutAccount(sql)}`;
+  return row?.n ?? 0;
+}
+
+/** The hashtag post must belong to the listing; returns the listing's short id. */
+async function hashtagPostOf(
+  tx: postgres.TransactionSql,
+  listingId: string,
+  postId: string,
+): Promise<string | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(listingId) || !/^[0-9a-f-]{36}$/i.test(postId)) return null;
+  const [row] = await tx<{ short_id: string }[]>`
+    select l.short_id from public.listings l
+    join public.listing_sources ls on ls.listing_id = l.id and ls.raw_post_id = ${postId}
+    join public.raw_posts rp on rp.id = ls.raw_post_id
+    join public.sources s on s.id = rp.source_id and s.type = 'ig_hashtag'
+    where l.id = ${listingId}`;
+  return row?.short_id ?? null;
+}
+
+/** Marks every hashtag post of the listing as looked at (a new repost brings it back). */
+async function markPostsChecked(
+  tx: postgres.TransactionSql,
+  listingId: string,
+  actor: string,
+  now: Date,
+) {
+  await tx`
+    update public.raw_posts rp set author_checked_at = ${now}, author_checked_by = ${actor}
+    from public.listing_sources ls, public.sources s
+    where ls.listing_id = ${listingId} and ls.raw_post_id = rp.id
+      and s.id = rp.source_id and s.type = 'ig_hashtag' and rp.author_checked_at is null`;
+}
+
+async function auditListing(
+  tx: postgres.TransactionSql,
+  actor: string,
+  action: string,
+  listingId: string,
+  changes: Record<string, { from: unknown; to: unknown }>,
+  note: string,
+) {
+  await tx`
+    insert into public.audit_log (actor, action, entity, entity_id, changes, note)
+    values (${actor}, ${action}, 'listing', ${listingId}, ${tx.json(changes as postgres.JSONValue)}, ${note})`;
+}
+
+/**
+ * "Sugerir": the account the admin read on the post becomes a suggestion (or
+ * one more piece of evidence for it). The follow decision is the usual one:
+ * "Conferir", then "Acompanhar". A dismissed account goes back to "Para
+ * conferir" (the admin is suggesting it again); an account already followed
+ * is recorded as such, and its collection takes the post over when it reads it.
+ */
+export async function suggestFromPost(
+  sql: Sql,
+  input: { listingId: string; postId: string; handle: string; actor: string; now?: Date },
+): Promise<SuggestionResult> {
+  const typed = typedHandle(input.handle, site.instagramHandle);
+  if ("error" in typed) return { ok: false, error: typed.error };
+  const { handle } = typed;
+  const now = input.now ?? new Date();
+  return sql.begin(async (tx): Promise<SuggestionResult> => {
+    const shortId = await hashtagPostOf(tx, input.listingId, input.postId);
+    if (!shortId) return { ok: false, error: "Post de hashtag não encontrado neste anúncio." };
+    const [blocked] = await tx`
+      select 1 from public.blocklist where kind = 'ig_username' and value = ${handle}`;
+    if (blocked) return { ok: false, error: `@${handle} está na blocklist.` };
+    const [followed] = await tx<{ id: string }[]>`
+      select id from public.sources where type = 'ig_business_account' and handle = ${handle}`;
+
+    const [existing] = await tx<{ id: string; status: SuggestionStatus }[]>`
+      select id, status from public.source_suggestions where handle = ${handle} for update`;
+    let id: string;
+    let status: SuggestionStatus;
+    if (!existing) {
+      status = followed ? "added" : "pending";
+      const [row] = await tx<{ id: string }[]>`
+        insert into public.source_suggestions
+          (handle, status, first_seen_at, last_seen_at, source_id, decided_by, decided_at)
+        values (${handle}, ${status}, ${now}, ${now}, ${followed?.id ?? null},
+          ${followed ? input.actor : null}, ${followed ? now : null})
+        returning id`;
+      id = row!.id;
+    } else {
+      id = existing.id;
+      status = followed ? "added" : existing.status === "dismissed" ? "pending" : existing.status;
+      await tx`
+        update public.source_suggestions set last_seen_at = ${now}, status = ${status},
+          source_id = coalesce(${followed?.id ?? null}, source_id),
+          decided_by = case when ${status} = 'pending' then null
+            when ${status} <> status then ${input.actor} else decided_by end,
+          decided_at = case when ${status} = 'pending' then null
+            when ${status} <> status then ${now} else decided_at end
+        where id = ${id}`;
+    }
+    await tx`
+      insert into public.source_suggestion_posts (suggestion_id, raw_post_id)
+      values (${id}, ${input.postId}) on conflict do nothing`;
+    await markPostsChecked(tx, input.listingId, input.actor, now);
+    await audit(
+      tx,
+      input.actor,
+      "source_suggestion.suggest",
+      id,
+      { status: { from: existing?.status ?? null, to: status } },
+      `Conta informada pelo admin no post do anúncio ${shortId}.`,
+    );
+    await auditListing(
+      tx,
+      input.actor,
+      "listing.post_author",
+      input.listingId,
+      { post_author: { from: null, to: `@${handle}` } },
+      "Conta de quem postou, lida no post pelo admin.",
+    );
+
+    const message =
+      status === "added"
+        ? `@${handle} já é acompanhada: a coleta dela assume o post quando o ler.`
+        : status === "personal"
+          ? `@${handle} já foi conferida: a API não lê essa conta (pessoal, com restrição de idade ou inexistente).`
+          : existing?.status === "dismissed"
+            ? `@${handle} tinha sido dispensada e voltou para conferir.`
+            : existing
+              ? `@${handle} já estava em Contas sugeridas: o post entrou como mais uma prova.`
+              : `@${handle} entrou em Contas sugeridas, para conferir.`;
+    return { ok: true, message };
+  });
+}
+
+/** "Pular": nobody could tell the account (or it is not worth it). A repost brings it back. */
+export async function skipPostAuthor(
+  sql: Sql,
+  input: { listingId: string; postId: string; actor: string; now?: Date },
+): Promise<SuggestionResult> {
+  const now = input.now ?? new Date();
+  return sql.begin(async (tx): Promise<SuggestionResult> => {
+    const shortId = await hashtagPostOf(tx, input.listingId, input.postId);
+    if (!shortId) return { ok: false, error: "Post de hashtag não encontrado neste anúncio." };
+    await markPostsChecked(tx, input.listingId, input.actor, now);
+    await auditListing(
+      tx,
+      input.actor,
+      "listing.post_author_skip",
+      input.listingId,
+      {},
+      "Conta de quem postou não informada (pulado na lista de anúncios sem conta).",
+    );
+    return { ok: true, message: `Anúncio ${shortId} saiu da lista.` };
   });
 }

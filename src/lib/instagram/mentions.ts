@@ -37,3 +37,42 @@ export function captionMentions(caption: string | null | undefined, ownHandle?: 
   }
   return found;
 }
+
+/** Instagram paths that are not profiles (a post, a reel, a story...). */
+const NOT_PROFILE = /^(p|reel|reels|tv|stories|explore|accounts|direct)$/i;
+
+export type TypedHandle = { handle: string } | { error: string };
+
+/**
+ * The account the admin typed for a hashtag post (Phase 16.4): "@Loja.X",
+ * "loja.x" or the profile link. Same rules as the accounts found in captions:
+ * the site, Made by Sweden and Volvo's official accounts are never suggested.
+ */
+export function typedHandle(raw: string, ownHandle = "buymyvolvo"): TypedHandle {
+  let value = raw.trim();
+  if (!value) return { error: "Digite o @ de quem postou." };
+  const link = /instagram\.com\/([^/?#\s]+)/i.exec(value);
+  if (link) {
+    if (NOT_PROFILE.test(link[1]!)) {
+      return { error: "Esse é o link do post. Digite o @ da conta, que aparece no alto do post." };
+    }
+    value = link[1]!;
+  }
+  const handle = value.replace(/^@/, "").replace(/\.+$/, "").toLowerCase();
+  if (
+    !USERNAME.test(handle) ||
+    handle.startsWith(".") ||
+    handle.includes("..") ||
+    !/[a-z]/.test(handle)
+  ) {
+    return {
+      error: "Isso não parece um @ do Instagram: só letras, números, ponto e _, até 30.",
+    };
+  }
+  if (!suggestibleHandle(handle, ownHandle)) {
+    return {
+      error: `@${handle} é do site, da Made by Sweden ou uma conta oficial da Volvo: não entra nas sugestões.`,
+    };
+  }
+  return { handle };
+}

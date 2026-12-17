@@ -203,6 +203,8 @@ O anúncio de terceiro vai ao ar sozinho quando os dados estão bons e o post é
 
 **Contas sugeridas** (desde a Fase 16): o aviso "N conta(s) sugerida(s) para conferir" no Início leva a **Fontes → Ver contas sugeridas**. Para cada @ (a loja ou o vendedor citado na legenda de um anúncio de hashtag): **Conferir** (uma chamada da API; conta pessoal vai para "Não lidas pela API", porque a API oficial não lê contas pessoais), olhe o nome, a bio e quantos posts recentes são anúncios de Volvo, e então **Acompanhar** (entra em Fontes e é lida a cada 3 h; defina o local padrão da loja em Fontes) ou **Dispensar** (fotógrafo, oficina, perfil de carros que não vende). Depois de acompanhar, a coleta seguinte junta os anúncios dela que vieram da hashtag. Conta que pedir para sair: pause a fonte em Fontes e, se pedir remoção, use Remoções (que bloqueia o @).
 
+**Anúncios sem conta** (desde 17/12/2026): quase ninguém cita o próprio @ na legenda, e a API de hashtags não diz quem postou. Em **Fontes → Anúncios sem conta**, abra o post de cada anúncio, leia o @ no alto e digite em "Conta que postou" → **Sugerir conta** (a conta vai para "Para conferir"); **Pular** quando não der para saber (uma repostagem traz o anúncio de volta). Dá para fazer o mesmo na tela do anúncio no admin.
+
 **Uma vez, na volta ao contato direto:** o job **`publish-queue`** publica a fila que esperava autorização. Rode primeiro o ensaio (`/admin/jobs` → "Ensaio", ou **Jobs agendados** com o job `publish-queue` e "Ensaio" marcado) e confira os números (`published`, `held_*`); o alerta lista os códigos que podem não ser do Brasil. Depois rode de verdade. Rodar de novo é inofensivo: só publica o que ainda estiver na fila e passar nas checagens.
 
 ---

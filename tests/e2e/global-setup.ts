@@ -66,7 +66,8 @@ const E2E_FOLLOWUP = `
  * Two suggested accounts of the fictitious Instagram (Phase 16), mentioned in
  * the post of a demo listing, for admin-suggestions.spec.ts: a shop that
  * "Conferir" reads and a personal account the API does not read. Recreated
- * each run, together with the source the spec follows.
+ * each run, together with the source the spec follows. Also two hashtag
+ * listings whose account nobody typed yet (Phase 16.4).
  */
 const E2E_SUGGESTIONS = `
   delete from public.source_suggestions where handle ~ '[._]demo$';
@@ -79,6 +80,27 @@ const E2E_SUGGESTIONS = `
   insert into public.source_suggestion_posts (suggestion_id, raw_post_id) values
     ('00000000-0000-4000-d000-000000000001', '00000000-0000-4000-a000-000000000021'),
     ('00000000-0000-4000-d000-000000000002', '00000000-0000-4000-a000-000000000012');
+
+  -- Phase 16.4: two old demo listings posted with a fictitious hashtag, account
+  -- unknown ("Anúncios sem conta"). The source is inactive and never read.
+  insert into public.sources (id, type, handle, active, poll_interval_minutes, notes)
+  values ('00000000-0000-4000-b000-000000000002', 'ig_hashtag', 'e2esemconta_demo', false, 1440,
+    'Hashtag fictícia do e2e: anúncios sem conta')
+  on conflict do nothing;
+  insert into public.raw_posts (id, ig_media_id, source_id, permalink, caption, media_type,
+    posted_at, processing_status)
+  values
+    ('00000000-0000-4000-a000-000000000152', 'e2e-tag-52', '00000000-0000-4000-b000-000000000002',
+      'https://www.instagram.com/p/E2ETAG52/', 'Legenda fictícia: V70 T5 2004 #volvoavenda',
+      'IMAGE', now() - interval '2 days', 'extracted'),
+    ('00000000-0000-4000-a000-000000000156', 'e2e-tag-56', '00000000-0000-4000-b000-000000000002',
+      'https://www.instagram.com/p/E2ETAG56/', 'Legenda fictícia: Volvo 240 1992 #volvoavenda',
+      'IMAGE', now() - interval '3 days', 'extracted')
+  on conflict (id) do update set author_checked_at = null, author_checked_by = null;
+  insert into public.listing_sources (listing_id, raw_post_id, is_primary) values
+    ('00000000-0000-4000-8000-000000000052', '00000000-0000-4000-a000-000000000152', true),
+    ('00000000-0000-4000-8000-000000000056', '00000000-0000-4000-a000-000000000156', true)
+  on conflict do nothing;
 `;
 
 /** The local outbox (demo mode): e-mails to the e2e alert addresses are removed. */

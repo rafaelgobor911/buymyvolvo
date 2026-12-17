@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/admin/auth";
 import { hashtagBudget, listSources, type SourceRow } from "@/lib/admin/sources";
-import { suggestionCounts } from "@/lib/admin/suggestions";
+import { countPostsWithoutAccount, suggestionCounts } from "@/lib/admin/suggestions";
 import { db } from "@/lib/db/client";
 
 import { toggleSourceAction } from "../ops-actions";
@@ -114,10 +114,11 @@ async function SourcesView() {
   await connection();
   await requireAdmin();
   const sql = db();
-  const [sources, budget, suggested] = await Promise.all([
+  const [sources, budget, suggested, withoutAccount] = await Promise.all([
     listSources(sql),
     hashtagBudget(sql),
     suggestionCounts(sql),
+    countPostsWithoutAccount(sql),
   ]);
   const accounts = sources.filter((s) => s.type === "ig_business_account");
   const hashtags = sources.filter((s) => s.type === "ig_hashtag");
@@ -133,15 +134,24 @@ async function SourcesView() {
             Contas sugeridas: {suggested.pending} para conferir
           </h2>
           <p className="text-sm text-muted-foreground">
-            Lojas e vendedores citados (@) nos anúncios de hashtag do Brasil.
+            Lojas e vendedores citados (@) nos anúncios de hashtag do Brasil, ou informados por você
+            nos anúncios de hashtag sem conta ({withoutAccount} esperando).
           </p>
         </div>
-        <Link
-          href="/admin/fontes/sugeridas"
-          className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted"
-        >
-          Ver contas sugeridas
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/fontes/sugeridas?aba=sem-conta"
+            className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted"
+          >
+            Anúncios sem conta
+          </Link>
+          <Link
+            href="/admin/fontes/sugeridas"
+            className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium hover:bg-muted"
+          >
+            Ver contas sugeridas
+          </Link>
+        </div>
       </section>
       <section aria-labelledby="contas" className="flex flex-col gap-3">
         <h2 id="contas" className="text-lg font-semibold">

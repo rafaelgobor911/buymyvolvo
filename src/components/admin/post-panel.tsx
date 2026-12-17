@@ -1,11 +1,14 @@
 import { ExternalLink, FileText } from "lucide-react";
+import Link from "next/link";
 
 import type { AdminListing } from "@/lib/admin/listings";
 import { publishable } from "@/lib/admin/listing-form";
 import { MANUAL_CHANNEL_LABELS } from "@/lib/admin/manual-channels";
+import { isSuggestionStatus, SUGGESTION_TAB_LABELS } from "@/lib/admin/suggestions";
 import { RED_FLAG_LABELS, type RedFlag } from "@/lib/extraction/schema";
 
 import { formatDateTime } from "./bits";
+import { PostAuthorForm } from "./suggestion-actions";
 
 /** Why a listing is waiting for a moderator, in plain words. */
 export function moderationReasons(listing: AdminListing, threshold: number): string[] {
@@ -82,7 +85,49 @@ export function PostPanel({ listing }: { listing: AdminListing }) {
       <p className="max-h-96 overflow-y-auto text-sm whitespace-pre-wrap">
         {post.caption ?? "(post sem legenda)"}
       </p>
+      {post.sourceType === "ig_hashtag" && !listing.igUsername && (
+        <PostAuthor listingId={listing.id} post={post} />
+      )}
     </section>
+  );
+}
+
+/**
+ * Hashtag posts come without the account (Phase 16.4): the accounts already
+ * linked to the post, and the field to type the @ read on it.
+ */
+function PostAuthor({
+  listingId,
+  post,
+}: {
+  listingId: string;
+  post: NonNullable<AdminListing["post"]>;
+}) {
+  return (
+    <div className="flex flex-col gap-3 border-t border-border pt-3">
+      {post.accounts.length > 0 ? (
+        <ul className="flex flex-col gap-1 text-sm">
+          {post.accounts.map((a) => (
+            <li key={a.handle}>
+              Conta ligada ao post: <span className="font-medium">@{a.handle}</span> (
+              <Link
+                href={`/admin/fontes/sugeridas?aba=${a.status}`}
+                className="underline hover:text-foreground"
+              >
+                {isSuggestionStatus(a.status) ? SUGGESTION_TAB_LABELS[a.status] : a.status}
+              </Link>
+              )
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-pretty text-muted-foreground">
+          A API de hashtags não diz quem postou. Abra o post no Instagram e digite o @ que aparece
+          no alto: a conta vai para Contas sugeridas.
+        </p>
+      )}
+      <PostAuthorForm listingId={listingId} postId={post.id} />
+    </div>
   );
 }
 

@@ -79,6 +79,9 @@ test.describe("Acessibilidade: banner e áreas logadas", () => {
       "/admin/acompanhamento?aba=respondidos",
       "/admin/fontes",
       "/admin/fontes/sugeridas",
+      "/admin/fontes/sugeridas?aba=sem-conta",
+      // A hashtag listing: the field for the account of the post (Phase 16.4).
+      "/admin/anuncios/00000000-0000-4000-8000-000000000056",
       "/admin/configuracoes",
       "/admin/anuncios/novo",
       // A listing whose seller was invited (authorization panel with the message).

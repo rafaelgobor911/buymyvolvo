@@ -2,8 +2,9 @@
 
 import { startTransition, useActionState } from "react";
 
-import { suggestionAction } from "@/app/admin/(painel)/fontes/sugeridas/actions";
+import { postAuthorAction, suggestionAction } from "@/app/admin/(painel)/fontes/sugeridas/actions";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { IDLE } from "@/lib/admin/form-state";
 import type { SuggestionStatus } from "@/lib/admin/suggestions";
 
@@ -93,6 +94,75 @@ export function SuggestionActions({
             Voltar para conferir
           </Button>
         )}
+      </div>
+      <FormMessage state={state} />
+    </form>
+  );
+}
+
+/**
+ * Who posted a hashtag post (Phase 16.4): the admin reads the @ on the post
+ * and types it; the account becomes a suggestion with the post as evidence.
+ * "Pular" (in the list only) takes the listing out until a repost.
+ */
+export function PostAuthorForm({
+  listingId,
+  postId,
+  withSkip = false,
+}: {
+  listingId: string;
+  postId: string;
+  withSkip?: boolean;
+}) {
+  const [state, formAction, pending] = useActionState(postAuthorAction, IDLE);
+  const inputId = `conta-${postId}`;
+  return (
+    <form onSubmit={submitWith(formAction)} className="flex flex-col gap-2">
+      <input type="hidden" name="listing_id" value={listingId} />
+      <input type="hidden" name="post_id" value={postId} />
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={inputId} className="text-sm font-medium">
+          Conta que postou
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <Input
+            id={inputId}
+            name="conta"
+            placeholder="@loja"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={120}
+            aria-describedby={`${inputId}-dica`}
+            className="w-full max-w-64"
+          />
+          <div className="flex gap-2">
+            <Button
+              type="submit"
+              name="acao"
+              value="sugerir"
+              disabled={pending}
+              className="rounded-lg"
+            >
+              Sugerir conta
+            </Button>
+            {withSkip && (
+              <Button
+                type="submit"
+                name="acao"
+                value="pular"
+                variant="ghost"
+                disabled={pending}
+                className="rounded-lg"
+              >
+                Pular
+              </Button>
+            )}
+          </div>
+        </div>
+        <p id={`${inputId}-dica`} className="text-xs text-pretty text-muted-foreground">
+          O @ que aparece no alto do post, ou o link do perfil.
+        </p>
       </div>
       <FormMessage state={state} />
     </form>

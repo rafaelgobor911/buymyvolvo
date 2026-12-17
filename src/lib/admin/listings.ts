@@ -77,6 +77,8 @@ export interface AdminListing extends ListingPatch {
     source: string | null;
     sourceType: string | null;
     issues: ModerationIssue[];
+    /** Accounts linked to the post (Phase 16): mentioned in its caption or typed by the admin. */
+    accounts: { handle: string; status: string }[];
   } | null;
   /** Ad text pasted by the admin (origin 'admin', Phase 9a). Internal. */
   manual: {
@@ -168,6 +170,7 @@ export async function getAdminListing(sql: Sql, id: string): Promise<AdminListin
       posted_at: Date | null;
       source_handle: string | null;
       source_type: string | null;
+      post_accounts: { handle: string; status: string }[] | null;
       extraction_json: { normalized?: { issues?: ModerationIssue[] } } | null;
       manual_channel: ManualChannel | null;
       manual_url: string | null;
@@ -179,7 +182,13 @@ export async function getAdminListing(sql: Sql, id: string): Promise<AdminListin
   >`
     select ${LISTING_COLUMNS(sql)}, rp.id as post_id, rp.caption, rp.permalink,
       rp.ig_username as post_username, rp.posted_at, s.handle as source_handle,
-      s.type as source_type, rp.extraction_json, ms.channel as manual_channel,
+      s.type as source_type, rp.extraction_json, (
+        select json_agg(json_build_object('handle', g.handle, 'status', g.status)
+          order by sp.created_at, g.handle)
+        from public.source_suggestion_posts sp
+        join public.source_suggestions g on g.id = sp.suggestion_id
+        where sp.raw_post_id = rp.id
+      ) as post_accounts, ms.channel as manual_channel,
       ms.source_url as manual_url, ms.text as manual_text, ms.created_by as manual_by,
       ms.created_at as manual_at, ms.extraction_json as manual_json
     from public.listings l
@@ -217,6 +226,7 @@ export async function getAdminListing(sql: Sql, id: string): Promise<AdminListin
           source: row.source_handle,
           sourceType: row.source_type,
           issues: row.extraction_json?.normalized?.issues ?? [],
+          accounts: row.post_accounts ?? [],
         }
       : null,
     manual: row.manual_text

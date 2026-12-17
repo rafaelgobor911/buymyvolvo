@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { captionMentions, suggestibleHandle } from "./mentions";
+import { captionMentions, suggestibleHandle, typedHandle } from "./mentions";
 
 describe("captionMentions", () => {
   it("reads the accounts a caption mentions, once each, without the trailing period", () => {
@@ -36,5 +36,27 @@ describe("captionMentions", () => {
     expect(suggestibleHandle("Loja.X.")).toBe("loja.x");
     expect(suggestibleHandle("buymyvolvo")).toBeNull();
     expect(suggestibleHandle("minha.loja", "minha.loja")).toBeNull();
+  });
+});
+
+describe("typedHandle", () => {
+  it("reads an @, a bare name or the profile link", () => {
+    expect(typedHandle(" @Loja.X ")).toEqual({ handle: "loja.x" });
+    expect(typedHandle("loja_y.")).toEqual({ handle: "loja_y" });
+    expect(typedHandle("https://www.instagram.com/Loja.Z/?hl=pt-br")).toEqual({ handle: "loja.z" });
+    expect(typedHandle("instagram.com/loja.w")).toEqual({ handle: "loja.w" });
+  });
+
+  it("explains what is wrong", () => {
+    expect(typedHandle("  ")).toEqual({ error: "Digite o @ de quem postou." });
+    expect(typedHandle("https://www.instagram.com/p/DgxOrEPATYR/")).toMatchObject({
+      error: expect.stringContaining("link do post"),
+    });
+    for (const bad of ["loja x", ".loja", "lo..ja", "2020", "x".repeat(31), "lojá"]) {
+      expect(typedHandle(bad)).toMatchObject({ error: expect.stringContaining("não parece") });
+    }
+    for (const never of ["@buymyvolvo", "madebysweden", "volvocarsbrasil"]) {
+      expect(typedHandle(never)).toMatchObject({ error: expect.stringContaining("não entra") });
+    }
   });
 });

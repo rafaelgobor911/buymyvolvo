@@ -42,6 +42,8 @@ const ACTIONS: Record<string, string> = {
   "listing.status": "Mudou o status",
   "listing.reject": "Rejeitou",
   "listing.reopen": "Voltou para a moderação",
+  "listing.post_author": "Informou a conta do post",
+  "listing.post_author_skip": "Pulou a conta do post",
   "lead.followup_ask": "Perguntou ao vendedor se vendeu",
   "lead.followup_answer": "Registrou a resposta do vendedor",
   "lead.followup_dismiss": "Dispensou o acompanhamento",
@@ -78,7 +80,13 @@ function changeLines(entry: AuditEntry) {
     }
     const label =
       FIELD_LABELS[field as keyof ListingPatch] ??
-      (field === "status" ? "Status" : field === "slug" ? "Endereço" : field);
+      (field === "status"
+        ? "Status"
+        : field === "slug"
+          ? "Endereço"
+          : field === "post_author"
+            ? "Conta do post"
+            : field);
     const fmt = (v: unknown) => {
       if (v === null || v === undefined) return "vazio";
       if (field === "status") return STATUS_LABELS[v as keyof typeof STATUS_LABELS] ?? show(v);
