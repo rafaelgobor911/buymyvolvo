@@ -8,6 +8,7 @@ export const FOLLOWUP_RESULTS = [
   "sold_via_site",
   "sold_other",
   "available",
+  "not_received",
   "no_answer",
   "dismissed",
 ] as const;
@@ -18,6 +19,7 @@ export const ANSWER_RESULTS = [
   "sold_via_site",
   "sold_other",
   "available",
+  "not_received",
   "no_answer",
 ] as const satisfies readonly FollowupResult[];
 export type AnswerResult = (typeof ANSWER_RESULTS)[number];
@@ -26,6 +28,8 @@ export const RESULT_LABELS: Record<FollowupResult, string> = {
   sold_via_site: "Vendeu para quem veio do site",
   sold_other: "Vendeu para outra pessoa",
   available: "Ainda está à venda",
+  // Phase 18: the seller has no message with the code (the contact may not have been a person).
+  not_received: "Não recebeu mensagem com esse código",
   no_answer: "Não respondeu",
   dismissed: "Dispensado sem perguntar",
 };

@@ -27,7 +27,7 @@ const SAMPLE = {
   modelo: "XC60",
   versao: "T8 Polestar Engineered",
   ano: 2024,
-  url: "/a/4245s2",
+  url: "/a/VX-7K3P9",
   ref: "VX-7K3P9",
 };
 

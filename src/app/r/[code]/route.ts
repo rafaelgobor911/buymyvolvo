@@ -1,19 +1,24 @@
 /**
- * Contact click: GET /r/<listing code> records a lead and redirects (302) to
- * the seller's WhatsApp with the pre-filled message, or, when the listing has
- * no phone, to /r/direct/<ref> (the message to copy and the seller's Direct).
- * The phone only ever appears in this redirect, never in page HTML.
+ * Contact click: GET /r/<listing code>?t=<signature> records a lead and
+ * redirects (302) to the seller's WhatsApp with the pre-filled message, or,
+ * when the listing has no phone, to /r/direct/<ref> (the message to copy and
+ * the seller's Direct). The phone only ever appears in this redirect, never in
+ * page HTML.
  *
- * Not a click (no lead, no phone): prefetches get 204; bots and link previews
- * go to the listing page. No cookies; IP and user agent are kept only as
- * salted hashes (HASH_SALT).
+ * Only a confirmed click gets there (Phase 18, `checkClick`): the signature the
+ * listing page put in the button (same network, at most 2 hours old) and the
+ * browser saying the click came from our page. Anything else goes back to the
+ * listing page, without a lead and without the phone, and only adds to the
+ * day's counter of bounced clicks. Prefetches get 204. No cookies; IP and user
+ * agent are kept only as salted hashes (HASH_SALT).
  */
 import type { NextRequest } from "next/server";
 
 import { db } from "@/lib/db/client";
 import { requireKeys, serverEnv } from "@/lib/env/server";
-import { publicSlugFor, recordClick } from "@/lib/leads/record";
-import { clickOrigin, clientIp, isBot, isPrefetch, saltedHash } from "@/lib/leads/request";
+import { bounceTarget, checkClick, verifyClick } from "@/lib/leads/click-check";
+import { publicSlugFor, recordBounce, recordClick } from "@/lib/leads/record";
+import { clickOrigin, clientIp, isPrefetch, saltedHash } from "@/lib/leads/request";
 import { site } from "@/lib/site";
 
 const NO_STORE = {
@@ -29,19 +34,29 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/r/[code]">) 
   const headers = request.headers;
   if (isPrefetch(headers)) return new Response(null, { status: 204, headers: NO_STORE });
 
+  const { HASH_SALT } = requireKeys(serverEnv(), ["HASH_SALT"]);
   const sql = db();
   const userAgent = headers.get("user-agent");
-  if (isBot(userAgent)) {
-    const slug = await publicSlugFor(sql, code);
-    return redirect(slug ? `/anuncio/${slug}` : "/busca");
+  const ip = clientIp(headers);
+  const origin = clickOrigin(request.url, headers.get("referer"));
+  const check = checkClick({
+    shortId: code,
+    userAgent,
+    headers,
+    referrerPath: origin.referrer?.startsWith("/") ? origin.referrer : null,
+    token: verifyClick(HASH_SALT, code, ip, request.nextUrl.searchParams.get("t")),
+  });
+  if (!check.ok) {
+    await recordBounce(sql, check.reason).catch(() => {});
+    return redirect(bounceTarget(await publicSlugFor(sql, code), check.reason));
   }
 
-  const { HASH_SALT } = requireKeys(serverEnv(), ["HASH_SALT"]);
   const result = await recordClick(sql, {
     shortId: code,
-    ipHash: saltedHash(HASH_SALT, clientIp(headers)),
+    ipHash: saltedHash(HASH_SALT, ip),
     uaHash: saltedHash(HASH_SALT, userAgent),
-    origin: clickOrigin(request.url, headers.get("referer")),
+    origin,
+    signals: check.signals,
     site: { name: site.name, url: site.url },
   });
   switch (result.kind) {

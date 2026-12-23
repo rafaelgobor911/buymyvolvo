@@ -5,6 +5,7 @@
 import type postgres from "postgres";
 
 import { followupCounts } from "./followups";
+import { contactSpikes } from "./leads-report";
 
 type Sql = postgres.Sql;
 
@@ -18,8 +19,11 @@ export interface Dashboard {
   pending: number;
   active: number;
   newToday: number;
+  /** Confirmed contacts (Phase 18). */
   leads7d: number;
   clicks7d: number;
+  /** Clicks sent back to the listing page in 7 days (no contact, no phone), bots apart. */
+  bounced7d: number;
   /** Sellers to ask whether the car was sold (Acompanhamento). */
   followupDue: number;
   /** Sales to buyers who came through the site, reported in the last 30 days. */
@@ -35,6 +39,7 @@ export async function loadDashboard(sql: Sql): Promise<Dashboard> {
       new_today: number;
       leads: number;
       clicks: number;
+      bounced: number;
       sold_via_site: number;
     }[]
   >`
@@ -42,9 +47,12 @@ export async function loadDashboard(sql: Sql): Promise<Dashboard> {
       (select count(*)::int from public.listings where status = 'pending_review') as pending,
       (select count(*)::int from public.listings where status = 'active') as active,
       (select count(*)::int from public.listings where created_at > now() - interval '24 hours') as new_today,
-      (select count(*)::int from public.leads where created_at > now() - interval '7 days') as leads,
+      (select count(*)::int from public.leads
+        where confirmed and created_at > now() - interval '7 days') as leads,
       (select coalesce(sum(click_count), 0)::int from public.leads
-        where created_at > now() - interval '7 days') as clicks,
+        where confirmed and created_at > now() - interval '7 days') as clicks,
+      (select coalesce(sum(count), 0)::int from public.contact_bounces_daily
+        where reason <> 'bot' and day > (now() at time zone 'America/Sao_Paulo')::date - 7) as bounced,
       (select count(*)::int from public.leads where outcome = 'sold_via_site'
         and outcome_reported_at > now() - interval '30 days') as sold_via_site`;
   const followups = await followupCounts(sql);
@@ -68,6 +76,20 @@ export async function loadDashboard(sql: Sql): Promise<Dashboard> {
       tone: "warning",
       text: `${followups.due} vendedor(es) para perguntar se a venda saiu.`,
       href: "/admin/acompanhamento",
+    });
+  }
+  for (const spike of await contactSpikes(sql)) {
+    const zone = { timeZone: "America/Sao_Paulo" } as const;
+    const date = spike.hour.toLocaleDateString("pt-BR", {
+      ...zone,
+      day: "2-digit",
+      month: "2-digit",
+    });
+    const hour = spike.hour.toLocaleString("pt-BR", { ...zone, hour: "2-digit", hour12: false });
+    alerts.push({
+      tone: "warning",
+      text: `Pico de contatos: ${spike.contacts} em uma hora (${date}, a partir das ${hour}h). Confira em Leads se são pessoas.`,
+      href: "/admin/leads?dias=7",
     });
   }
   if (counts!.pending > 0) {
@@ -165,6 +187,7 @@ export async function loadDashboard(sql: Sql): Promise<Dashboard> {
     newToday: counts!.new_today,
     leads7d: counts!.leads,
     clicks7d: counts!.clicks,
+    bounced7d: counts!.bounced,
     followupDue: followups.due,
     soldViaSite30d: counts!.sold_via_site,
     alerts,

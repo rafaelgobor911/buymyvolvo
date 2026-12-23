@@ -54,7 +54,8 @@ export async function listSellers(sql: Sql): Promise<SellerRow[]> {
       (select count(*)::int from public.listings l where l.seller_id = s.id and l.status = 'active')
         as "activeListings",
       (select count(*)::int from public.leads ld join public.listings l on l.id = ld.listing_id
-        where l.seller_id = s.id and ld.created_at > now() - interval '30 days') as "leads30d"
+        where l.seller_id = s.id and ld.confirmed
+          and ld.created_at > now() - interval '30 days') as "leads30d"
     from public.sellers s
     order by s.display_name`;
 }

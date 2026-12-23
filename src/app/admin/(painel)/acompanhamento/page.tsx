@@ -88,13 +88,14 @@ async function FollowupView({
         <h2 id="numeros" className="sr-only">
           Números dos últimos {stats.days} dias
         </h2>
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
           {[
             ["Anúncios perguntados", stats.asked],
             ["Responderam", `${stats.answered} (${pct(stats.answered, stats.asked)})`],
             ["Venderam pelo site", stats.soldViaSite],
             ["Para outra pessoa", stats.soldOther],
             ["Ainda à venda", stats.available],
+            ["Não receberam a mensagem", stats.notReceived],
             ["Sem resposta", stats.noAnswer],
           ].map(([label, value]) => (
             <div

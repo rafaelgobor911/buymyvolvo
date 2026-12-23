@@ -84,7 +84,7 @@ export const TERMS_OF_USE: LegalDocument = {
 
 export const PRIVACY_POLICY: LegalDocument = {
   title: "Política de Privacidade",
-  version: "2026-12-12-rascunho",
+  version: "2026-12-23-rascunho",
   draftNotice: DRAFT_NOTICE,
   sections: [
     {
@@ -96,7 +96,8 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       heading: "2. Visitantes e compradores",
       paragraphs: [
-        "Você não precisa de conta para buscar ou entrar em contato. Quando você clica no botão de contato de um anúncio, registramos o anúncio, a data, o canal (WhatsApp ou Instagram), a página de origem e os parâmetros de campanha do link (UTM), com um código de referência. Nesse clique não guardamos seu nome, telefone nem o endereço IP: guardamos apenas uma assinatura irreversível (hash com chave secreta) do IP e do navegador, usada para não contar o mesmo clique duas vezes e para evitar abuso.",
+        "Você não precisa de conta para buscar ou entrar em contato. Quando você clica no botão de contato de um anúncio, registramos o anúncio, a data, o canal (WhatsApp ou Instagram), a página de origem e os parâmetros de campanha do link (UTM), com um código de referência. Nesse clique não guardamos seu nome, telefone nem o endereço IP: guardamos apenas uma assinatura irreversível (hash com chave secreta) do IP e do navegador, usada para não contar o mesmo clique duas vezes e para evitar abuso. Para separar pessoas de programas automáticos, o botão leva uma assinatura que vale por 2 horas para a rede que abriu a página, e guardamos o que o próprio navegador informa sobre a origem do clique (se veio de uma página do site). Um clique que não confirma isso volta para a página do anúncio.",
+        "A mensagem pronta traz um link do [NOME_DO_SITE] próprio daquele contato. Quando o aplicativo de mensagens monta a prévia desse link, ou quando alguém o abre em outra rede, guardamos só a data e o nome do aplicativo (WhatsApp, Instagram ou Facebook, Telegram), nunca quem abriu.",
         "A conversa com o vendedor acontece no WhatsApp ou no Instagram, direto entre vocês: o [NOME_DO_SITE] não recebe essa conversa. A mensagem pronta só diz o carro, que você o viu no [NOME_DO_SITE] e o código de referência.",
         "As páginas que listam anúncios (página inicial, busca, páginas de modelo e guias) e as páginas dos anúncios vindos do Instagram mostram os posts pela incorporação oficial do Instagram. Ao exibir um post, o Instagram (Meta) recebe dados técnicos do seu acesso, como o endereço IP e o navegador, conforme a política de privacidade dele.",
         "As visitas às páginas de anúncio são contadas apenas como um total por dia, sem nenhum dado de quem visitou.",

@@ -22,6 +22,7 @@ import {
   renderMessage,
   whatsappUrl,
 } from "./contact";
+import type { BounceReason, ClickSignals } from "./click-check";
 import type { ClickOrigin } from "./request";
 
 type Sql = postgres.Sql;
@@ -111,7 +112,9 @@ function messageFor(row: ContactRow, template: string, site: SiteInfo, ref: stri
     versao: version || fallback,
     ano: row.year_model,
     site: site.name,
-    url: `${site.url}/a/${row.short_id}`,
+    // One link per contact (Phase 18): when the messaging app builds its preview, or
+    // someone on another network opens it, the contact shows that the message went out.
+    url: `${site.url}/a/${ref}`,
     ref,
   });
 }
@@ -121,6 +124,8 @@ export interface ClickInput {
   ipHash: string | null;
   uaHash: string | null;
   origin: ClickOrigin;
+  /** What the browser said at the click (checkClick): kept with the lead. */
+  signals: ClickSignals;
   site: SiteInfo;
 }
 
@@ -150,7 +155,7 @@ export async function recordClick(sql: Sql, input: ClickInput): Promise<ClickRes
   if (!channel) return { kind: "listing", slug: row.slug };
 
   const settings = await contactSettings(sql);
-  const { origin } = input;
+  const { origin, signals } = input;
   const lead = await sql.begin(async (tx) => {
     // Serializes simultaneous clicks of the same device on the same listing.
     const lockKey = [row.id, input.ipHash ?? "", input.uaHash ?? "", channel].join("|");
@@ -158,6 +163,7 @@ export async function recordClick(sql: Sql, input: ClickInput): Promise<ClickRes
     const [existing] = await tx<{ id: string; ref_code: string }[]>`
       select id, ref_code from public.leads
       where listing_id = ${row.id} and channel = ${channel}
+        and confirmed = ${signals.confirmed}
         and ip_hash is not distinct from ${input.ipHash}
         and ua_hash is not distinct from ${input.uaHash}
         and created_at > now() - make_interval(secs => ${Math.round(settings.dedupeHours * 3600)})
@@ -173,11 +179,13 @@ export async function recordClick(sql: Sql, input: ClickInput): Promise<ClickRes
       const [inserted] = await tx<{ ref_code: string }[]>`
         insert into public.leads (
           listing_id, seller_id, ref_code, channel, ip_hash, ua_hash, referrer,
-          utm_source, utm_medium, utm_campaign
+          utm_source, utm_medium, utm_campaign, confirmed, fetch_site, fetch_user,
+          from_listing_page
         ) values (
           ${row.id}, ${row.seller_id}, ${generateRefCode()}, ${channel}, ${input.ipHash},
           ${input.uaHash}, ${origin.referrer}, ${origin.utmSource}, ${origin.utmMedium},
-          ${origin.utmCampaign}
+          ${origin.utmCampaign}, ${signals.confirmed}, ${signals.fetchSite},
+          ${signals.fetchUser}, ${signals.fromListingPage}
         )
         on conflict (ref_code) do nothing
         returning ref_code`;
@@ -199,6 +207,49 @@ export async function recordClick(sql: Sql, input: ClickInput): Promise<ClickRes
     repeated: lead.repeated,
     fictitious: isFictitiousPhone(row.contact_phone_e164),
   };
+}
+
+/** A bounced click (checkClick): one more in the day's counter for that reason, nothing else. */
+export async function recordBounce(sql: Sql, reason: BounceReason): Promise<void> {
+  await sql`
+    insert into public.contact_bounces_daily (day, reason, count)
+    values ((now() at time zone 'America/Sao_Paulo')::date, ${reason}, 1)
+    on conflict (day, reason) do update set count = public.contact_bounces_daily.count + 1`;
+}
+
+/** Who fetched the message link `/a/<ref>`: a messaging app's preview or a person's browser. */
+export type MessageLinkVisit =
+  | { kind: "preview"; app: "whatsapp" | "meta" | "telegram" }
+  | { kind: "browser"; ipHash: string | null };
+
+/**
+ * The message link of a contact (`/a/VX-…`): the listing page it leads to, and
+ * the signal that the message went out. A messaging app's preview marks
+ * `message_preview_at`; a browser on another network than the click (the
+ * seller, most likely) marks `link_opened_at`. Only the first time, and only
+ * the date: nothing about who opened it is kept.
+ */
+export async function messageLinkTarget(
+  sql: Sql,
+  refCode: string,
+  visit: MessageLinkVisit | null,
+): Promise<string | null> {
+  if (!REF_CODE_PATTERN.test(refCode)) return null;
+  if (visit?.kind === "preview") {
+    await sql`
+      update public.leads set message_preview_at = now(), message_preview_app = ${visit.app}
+      where ref_code = ${refCode} and message_preview_at is null`;
+  } else if (visit?.kind === "browser" && visit.ipHash) {
+    await sql`
+      update public.leads set link_opened_at = now()
+      where ref_code = ${refCode} and link_opened_at is null
+        and ip_hash is distinct from ${visit.ipHash}`;
+  }
+  const [row] = await sql<{ slug: string }[]>`
+    select l.slug from public.leads ld
+    join public.listings l on l.id = ld.listing_id
+    where ld.ref_code = ${refCode} and l.status in ('active', 'sold', 'expired')`;
+  return row?.slug ?? null;
 }
 
 /** Public listing page for a short code, without recording anything (bots, short links). */

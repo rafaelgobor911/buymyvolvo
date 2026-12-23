@@ -27,9 +27,9 @@ async function HomeView() {
     { label: "Anúncios no ar", value: d.active, href: "/admin/anuncios?status=active" },
     { label: "Novos em 24h", value: d.newToday, href: "/admin/anuncios" },
     {
-      label: "Contatos em 7 dias",
+      label: "Contatos confirmados em 7 dias",
       value: d.leads7d,
-      detail: `${d.clicks7d} cliques`,
+      detail: `${d.clicks7d} cliques · ${d.bounced7d} barrados`,
       href: "/admin/leads",
     },
     { label: "Para perguntar se vendeu", value: d.followupDue, href: "/admin/acompanhamento" },

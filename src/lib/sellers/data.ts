@@ -194,7 +194,8 @@ export async function sellerListings(sql: Sql, sellerId: string): Promise<Seller
       l.price_cents as "priceCents", l.sold_via_site as "soldViaSite",
       (select coalesce(sum(v.views), 0)::int from public.listing_views_daily v
         where v.listing_id = l.id and v.day > current_date - 30) as "views30d",
-      (select count(*)::int from public.leads ld where ld.listing_id = l.id) as leads
+      (select count(*)::int from public.leads ld where ld.listing_id = l.id and ld.confirmed)
+        as leads
     from public.listings l
     join public.vehicle_models m on m.id = l.model_id
     left join public.vehicle_engines e on e.id = l.engine_id
@@ -215,7 +216,10 @@ export interface SellerLead {
   outcome: "unknown" | "sold_via_site" | "not_sold";
 }
 
-/** Contacts of one of the seller's listings: code, channel and date only (no buyer data). */
+/**
+ * Contacts of one of the seller's listings: code, channel and date only (no
+ * buyer data). Only confirmed clicks (Phase 18): robots never show here.
+ */
 export async function sellerListingLeads(
   sql: Sql,
   input: { sellerId: string; listingId: string },
@@ -226,6 +230,7 @@ export async function sellerListingLeads(
     from public.leads ld
     join public.listings l on l.id = ld.listing_id
     where ld.listing_id = ${input.listingId} and l.seller_id = ${input.sellerId}
+      and ld.confirmed
     order by ld.created_at desc limit 200`;
 }
 

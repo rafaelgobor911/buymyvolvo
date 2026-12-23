@@ -40,15 +40,16 @@ describe.skipIf(!url)("follow-up with sellers (database)", () => {
   const lead = async (
     listingId: string,
     daysAgo: number,
-    fields: { routed?: boolean; outcome?: string } = {},
+    fields: { routed?: boolean; outcome?: string; confirmed?: boolean } = {},
   ) => {
     refCounter += 1;
     const ref = `TF-${run.toUpperCase().slice(0, 4)}${String(refCounter).padStart(2, "0")}`;
     const [{ id }] = await sql<{ id: string }[]>`
-      insert into leads (listing_id, ref_code, channel, created_at, last_clicked_at, routed_to, outcome)
+      insert into leads (listing_id, ref_code, channel, created_at, last_clicked_at, routed_to, outcome,
+        confirmed)
       values (${listingId}, ${ref}, 'whatsapp', ${new Date(Date.now() - daysAgo * DAY)},
         ${new Date(Date.now() - daysAgo * DAY)}, ${fields.routed ? "+5511900000000" : null},
-        ${fields.outcome ?? "unknown"})
+        ${fields.outcome ?? "unknown"}, ${fields.confirmed ?? true})
       returning id`;
     return { id, ref };
   };
@@ -88,6 +89,7 @@ describe.skipIf(!url)("follow-up with sellers (database)", () => {
     await lead(b, 5, { routed: true }); // intermediated (Phase 8a): went to Buy My Volvo
     await lead(c, 5, { outcome: "not_sold" }); // the seller already said
     await lead(removed, 5);
+    await lead(a, 5, { confirmed: false }); // not confirmed by the browser (Phase 18)
 
     const groups = await mine("perguntar");
     expect(groups).toHaveLength(2);

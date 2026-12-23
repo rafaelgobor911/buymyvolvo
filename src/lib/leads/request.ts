@@ -29,6 +29,18 @@ export function isBot(userAgent: string | null): boolean {
   return !userAgent?.trim() || BOT_UA.test(userAgent);
 }
 
+/**
+ * The messaging app that fetched a link to build its preview: WhatsApp, the
+ * Meta apps (Instagram Direct, Messenger, Facebook) or Telegram.
+ */
+export function previewApp(userAgent: string | null): "whatsapp" | "meta" | "telegram" | null {
+  if (!userAgent) return null;
+  if (/whatsapp\//i.test(userAgent)) return "whatsapp";
+  if (/facebookexternalhit/i.test(userAgent)) return "meta";
+  if (/telegrambot/i.test(userAgent)) return "telegram";
+  return null;
+}
+
 /** Speculative loads (browser prefetch/prerender, Next router prefetch) are not clicks. */
 export function isPrefetch(headers: Headers): boolean {
   const purpose = `${headers.get("sec-purpose") ?? ""} ${headers.get("purpose") ?? ""}`;

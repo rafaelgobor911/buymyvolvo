@@ -77,6 +77,17 @@ test.describe("Admin: operação", () => {
     await expect(
       page.getByRole("link", { name: /Volvo XC60 T5 Dynamic 2014/ }).first(),
     ).toBeVisible();
+    // Phase 18: the funnel, and each contact with what is known about it (global-setup.ts).
+    await expect(page.getByRole("heading", { name: "Do clique à venda (7 dias)" })).toBeVisible();
+    const fup = page.getByRole("listitem").filter({ hasText: "EE-FUP001" });
+    await expect(fup.getByText("Clique confirmado pelo navegador")).toBeVisible();
+    await expect(fup.getByText("Mensagem montada no WhatsApp")).toBeVisible();
+    await expect(fup.getByText("Link aberto em outra rede")).toBeVisible();
+    await expect(page.getByText("EE-NCF001")).toHaveCount(0);
+    await page.getByRole("link", { name: /^Não confirmados/ }).click();
+    const ncf = page.getByRole("listitem").filter({ hasText: "EE-NCF001" });
+    await expect(ncf.getByText("Sem confirmação do navegador")).toBeVisible();
+
     const csv = await page.request.get("/admin/leads/csv?dias=7");
     expect(csv.status()).toBe(200);
     expect(csv.headers()["content-type"]).toContain("text/csv");

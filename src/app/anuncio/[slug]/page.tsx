@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
-import { after, connection } from "next/server";
+import { connection } from "next/server";
 import { cache, Suspense } from "react";
 
 import { TrackEvent } from "@/components/analytics/analytics";
 import { AlertForm } from "@/components/alerts/alert-form";
 import { InstagramEmbed } from "@/components/instagram-embed";
+import { ListingViewBeacon } from "@/components/listing-view-beacon";
 import { JsonLd } from "@/components/json-ld";
 import { ListingAlerts } from "@/components/listing-alerts";
 import { ListingGrid, listingTitle, RepasseBadge } from "@/components/listing-card";
@@ -29,13 +30,13 @@ import {
   formatYears,
 } from "@/lib/listings/format";
 import { leadParams, type ListingForAnalytics, viewItemParams } from "@/lib/analytics/items";
-import { db } from "@/lib/db/client";
 import { publicEnv } from "@/lib/env/public";
-import { isBot, isPrefetch } from "@/lib/leads/request";
+import { serverEnv } from "@/lib/env/server";
+import { signClick } from "@/lib/leads/click-check";
+import { clientIp } from "@/lib/leads/request";
 import { formatInteger } from "@/lib/listings/format";
 import { getListingBySlug, getSimilarListings, type ListingDetail } from "@/lib/listings/queries";
 import { instagramEmbedUrl, instagramPostUrl, instagramProfileUrl } from "@/lib/instagram/embed";
-import { recordView } from "@/lib/listings/views";
 import { listingRecalls } from "@/lib/recalls/recalls";
 import { breadcrumbJsonLd, carJsonLd } from "@/lib/seo/json-ld";
 import { landingPath, LANDING_ROOT, listingLandingLinks } from "@/lib/seo/landing";
@@ -88,23 +89,36 @@ export async function generateMetadata(props: PageProps<"/anuncio/[slug]">): Pro
 export default function ListingPage(props: PageProps<"/anuncio/[slug]">) {
   return (
     <Suspense fallback={<DetailSkeleton />}>
-      <ListingView params={props.params} />
+      <ListingView params={props.params} searchParams={props.searchParams} />
     </Suspense>
   );
 }
 
-async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
+/**
+ * The contact button's link, signed for this listing and the network that
+ * loaded the page (Phase 18): the click only reaches the seller from here.
+ */
+async function contactHref(shortId: string): Promise<string> {
+  const salt = serverEnv().HASH_SALT;
+  if (!salt) return `/r/${shortId}`;
+  const token = signClick(salt, shortId, clientIp(await headers()));
+  return `/r/${shortId}?t=${token}`;
+}
+
+async function ListingView({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await connection();
   const { slug } = await params;
   const listing = await loadListing(slug);
   if (!listing) notFound();
-  // Views for the admin's click rate: a daily counter, no visitor data; bots and prefetches skipped.
-  if (listing.status === "active") {
-    const requestHeaders = await headers();
-    if (!isBot(requestHeaders.get("user-agent")) && !isPrefetch(requestHeaders)) {
-      after(() => recordView(db(), listing.id).catch(() => {}));
-    }
-  }
+  // A click that could not be confirmed comes back here (?contato=repetir).
+  const retry = (await searchParams).contato === "repetir";
+  const href = listing.status === "active" ? await contactHref(listing.shortId) : null;
   const now = new Date();
   const [similar, counts] = await Promise.all([
     getSimilarListings(listing.modelId, listing.id, 3),
@@ -138,6 +152,7 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 pt-6 pb-32 sm:px-6 lg:pb-16">
+      {isActive && <ListingViewBeacon code={listing.shortId} />}
       {isActive && (
         <TrackEvent
           name="view_item"
@@ -306,7 +321,7 @@ async function ListingView({ params }: { params: Promise<{ slug: string }> }) {
 
           <ListingAlerts alerts={listing.alerts} />
 
-          <ContactActions listing={listing} />
+          {href && <ContactActions listing={listing} href={href} retry={retry} />}
 
           <p className="flex gap-2 rounded-xl bg-muted p-4 text-sm text-muted-foreground">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -575,13 +590,28 @@ function contactChannel(listing: ListingDetail): "whatsapp" | "instagram" | null
  * The phone never reaches the HTML. A plain <a> (not next/link) so nothing
  * prefetches the click.
  */
-function ContactActions({ listing }: { listing: ListingDetail }) {
+function ContactActions({
+  listing,
+  href,
+  retry,
+}: {
+  listing: ListingDetail;
+  /** `/r/<code>?t=<signature>` (contactHref). */
+  href: string;
+  /** The last click could not be confirmed: ask to tap again. */
+  retry: boolean;
+}) {
   const channel = listing.status === "active" ? contactChannel(listing) : null;
   if (!channel) return null;
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 border-t border-border bg-background/95 p-4 backdrop-blur lg:static lg:border-0 lg:bg-transparent lg:p-0">
+      {retry && (
+        <p role="status" className="rounded-lg bg-secondary px-3 py-2 text-sm text-balance">
+          Não conseguimos confirmar o clique. Toque no botão de novo para falar com o vendedor.
+        </p>
+      )}
       <a
-        href={`/r/${listing.shortId}`}
+        href={href}
         rel="nofollow"
         aria-describedby="contato-nota"
         data-track="generate_lead"

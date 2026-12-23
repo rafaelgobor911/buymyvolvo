@@ -100,12 +100,14 @@ export async function followupAfterDays(sql: Sql | Tx): Promise<number> {
 const ASKABLE_STATUSES = ["active", "sold", "expired"];
 
 /**
- * Contacts waiting for the question: old enough (but not too old), no answer
- * from the seller yet (leads.outcome) and never asked. Leads routed to Buy My
- * Volvo in the intermediated model (Phase 8a, routed_to) did not reach the seller.
+ * Contacts waiting for the question: confirmed clicks (Phase 18), old enough
+ * (but not too old), no answer from the seller yet (leads.outcome) and never
+ * asked. Leads routed to Buy My Volvo in the intermediated model (Phase 8a,
+ * routed_to) did not reach the seller.
  */
 const dueWhere = (sql: Sql | Tx, afterDays: number) => sql`
   f.lead_id is null
+  and ld.confirmed
   and ld.routed_to is null
   and ld.outcome = 'unknown'
   and l.status = any(${ASKABLE_STATUSES})
@@ -258,6 +260,8 @@ export interface FollowupStats {
   soldViaSite: number;
   soldOther: number;
   available: number;
+  /** The seller found no message with the code (Phase 18). */
+  notReceived: number;
   noAnswer: number;
 }
 
@@ -272,15 +276,24 @@ export async function followupStats(sql: Sql, days = 90): Promise<FollowupStats>
       order by ld.listing_id, f.answered_at desc nulls last
     )
     select count(*)::int as asked,
-      count(*) filter (where result in ('sold_via_site', 'sold_other', 'available'))::int as answered,
+      count(*) filter (where result in ('sold_via_site', 'sold_other', 'available', 'not_received'))::int as answered,
       count(*) filter (where result = 'sold_via_site')::int as "soldViaSite",
       count(*) filter (where result = 'sold_other')::int as "soldOther",
       count(*) filter (where result = 'available')::int as available,
+      count(*) filter (where result = 'not_received')::int as "notReceived",
       count(*) filter (where result = 'no_answer')::int as "noAnswer"
     from f`;
   return {
     days,
-    ...(row ?? { asked: 0, answered: 0, soldViaSite: 0, soldOther: 0, available: 0, noAnswer: 0 }),
+    ...(row ?? {
+      asked: 0,
+      answered: 0,
+      soldViaSite: 0,
+      soldOther: 0,
+      available: 0,
+      notReceived: 0,
+      noAnswer: 0,
+    }),
   };
 }
 

@@ -34,7 +34,7 @@ test.describe("Busca e anúncio", () => {
     await expect(page.getByRole("heading", { name: "Compre com segurança" })).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Falar com o vendedor no WhatsApp" }),
-    ).toHaveAttribute("href", /^\/r\/[a-z0-9]+$/);
+    ).toHaveAttribute("href", /^\/r\/[a-z0-9]+\?t=[0-9a-z]+\.[\w-]{22}$/);
   });
 
   test("repasse: selo na busca e quadro de cuidados no anúncio", async ({ page }) => {

@@ -4,7 +4,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   instagramContact,
   leadPreview,
+  messageLinkTarget,
   publicSlugFor,
+  recordBounce,
   recordClick,
   type ClickInput,
 } from "@/lib/leads/record";
@@ -28,6 +30,7 @@ const click = (shortId: string, n = 1, extra: Partial<ClickInput> = {}): ClickIn
     utmMedium: null,
     utmCampaign: null,
   },
+  signals: { fetchSite: "same-origin", fetchUser: true, fromListingPage: true, confirmed: true },
   site: SITE,
   ...extra,
 });
@@ -47,10 +50,16 @@ describe.skipIf(!url)("leads (database)", () => {
           utm_source: string | null;
           channel: string;
           routed_to: string | null;
+          confirmed: boolean;
+          fetch_site: string | null;
+          message_preview_app: string | null;
+          message_preview_at: Date | null;
+          link_opened_at: Date | null;
         }[]
       >`
-        select click_count, ip_hash, referrer, utm_source, channel, routed_to from leads
-        where ref_code = ${ref}`
+        select click_count, ip_hash, referrer, utm_source, channel, routed_to, confirmed,
+          fetch_site, message_preview_app, message_preview_at, link_opened_at
+        from leads where ref_code = ${ref}`
     )[0];
 
   beforeAll(async () => {
@@ -108,7 +117,7 @@ describe.skipIf(!url)("leads (database)", () => {
     expect(result).toMatchObject({ channel: "whatsapp", repeated: false, fictitious: false });
     expect(result.refCode).toMatch(/^VX-[2-9A-Z]{5}$/);
     expect(result.message).toBe(
-      `Olá! Vi seu Volvo XC60 T8 Inscription 2020 anunciado no Volvo Teste (https://site.test/a/lt0001). Ainda está disponível? (ref. ${result.refCode})`,
+      `Olá! Vi seu Volvo XC60 T8 Inscription 2020 anunciado no Volvo Teste (https://site.test/a/${result.refCode}). Ainda está disponível? (ref. ${result.refCode})`,
     );
     // Direct contact (Phase 14): straight to the seller's own phone.
     expect(result.url).toBe(
@@ -121,7 +130,78 @@ describe.skipIf(!url)("leads (database)", () => {
       utm_source: "instagram",
       channel: "whatsapp",
       routed_to: null,
+      confirmed: true,
+      fetch_site: "same-origin",
+      message_preview_app: null,
+      message_preview_at: null,
+      link_opened_at: null,
     });
+  });
+
+  it("an unconfirmed click is its own lead, even on the same device (Phase 18)", async () => {
+    const confirmed = await recordClick(sql, click("lt0008", 31));
+    const unconfirmed = await recordClick(
+      sql,
+      click("lt0008", 31, {
+        signals: { fetchSite: null, fetchUser: null, fromListingPage: false, confirmed: false },
+      }),
+    );
+    if (confirmed.kind !== "contact" || unconfirmed.kind !== "contact") {
+      throw new Error("expected contacts");
+    }
+    expect(unconfirmed.refCode).not.toBe(confirmed.refCode);
+    expect(await lead(unconfirmed.refCode)).toMatchObject({ confirmed: false, fetch_site: null });
+    await expect(
+      sql`update leads set confirmed = true where ref_code = ${unconfirmed.refCode}`,
+    ).rejects.toThrow(/Only seller_id, outcome/);
+  });
+
+  it("the message link marks the app preview and the opening on another network, once", async () => {
+    const result = await recordClick(sql, click("lt0001", 40));
+    if (result.kind !== "contact") throw new Error("expected contact");
+    const ref = result.refCode;
+    const slug = "volvo-xc60-t8-inscription-2020-teste-lt0001";
+
+    // Same network as the click (the buyer): nothing.
+    expect(await messageLinkTarget(sql, ref, { kind: "browser", ipHash: device(40).ipHash })).toBe(
+      slug,
+    );
+    expect(await lead(ref)).toMatchObject({ message_preview_at: null, link_opened_at: null });
+
+    expect(await messageLinkTarget(sql, ref, { kind: "preview", app: "whatsapp" })).toBe(slug);
+    expect(await messageLinkTarget(sql, ref, { kind: "browser", ipHash: device(41).ipHash })).toBe(
+      slug,
+    );
+    const marked = await lead(ref);
+    expect(marked.message_preview_app).toBe("whatsapp");
+    expect(marked.message_preview_at).toBeInstanceOf(Date);
+    expect(marked.link_opened_at).toBeInstanceOf(Date);
+
+    // Only the first time.
+    await messageLinkTarget(sql, ref, { kind: "preview", app: "meta" });
+    expect((await lead(ref)).message_preview_app).toBe("whatsapp");
+
+    expect(await messageLinkTarget(sql, "VX-ZZZZZ", null)).toBeNull();
+    expect(await messageLinkTarget(sql, "lt0001", null)).toBeNull();
+  });
+
+  it("bounced clicks only add to the day's counter", async () => {
+    const count = async () =>
+      (
+        await sql<{ n: number }[]>`
+          select coalesce(sum(count), 0)::int as n from contact_bounces_daily
+          where reason = 'no_token' and day = (now() at time zone 'America/Sao_Paulo')::date`
+      )[0]!.n;
+    const before = await count();
+    await recordBounce(sql, "no_token");
+    await recordBounce(sql, "no_token");
+    expect(await count()).toBe(before + 2);
+    await expect(
+      sql.begin(async (tx) => {
+        await tx`set local role anon`;
+        return tx`select * from contact_bounces_daily limit 1`;
+      }),
+    ).rejects.toThrow(/permission denied/);
   });
 
   it("the same device within the window reuses the lead; another device gets a new one", async () => {

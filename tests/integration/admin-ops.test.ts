@@ -9,10 +9,17 @@ import {
   rejectRemoval,
   removeBlock,
 } from "@/lib/admin/blocklist";
-import { leadsByDay, leadsByListing, leadsBySeller, leadsCsv } from "@/lib/admin/leads-report";
+import {
+  contactFunnel,
+  leadsByDay,
+  leadsByListing,
+  leadsBySeller,
+  leadsCsv,
+  recentLeads,
+} from "@/lib/admin/leads-report";
 import { setListingStatus } from "@/lib/admin/listings";
 import { addSources, hashtagBudget, listSources, setSourceActive } from "@/lib/admin/sources";
-import { recordView } from "@/lib/listings/views";
+import { recordView, recordViewByCode } from "@/lib/listings/views";
 
 const url = process.env.TEST_DATABASE_URL;
 const ACTOR = "admin:admin.teste@example.com";
@@ -200,14 +207,28 @@ describe.skipIf(!url)("admin operations (database)", () => {
     await recordView(sql, id);
     await recordView(sql, id);
     await sql`
-      insert into leads (listing_id, ref_code, channel, click_count, utm_source)
-      values (${id}, 'VX-OPS01', 'whatsapp', 2, 'insta;gram')`;
+      insert into leads (listing_id, ref_code, channel, click_count, utm_source, confirmed)
+      values (${id}, 'VX-OPS01', 'whatsapp', 2, 'insta;gram', true),
+        (${id}, 'VX-OPS02', 'whatsapp', 1, null, false)`;
+    // The browser's beacon counts active listings only (Phase 18).
+    await recordViewByCode(sql, "ops004");
+    await recordViewByCode(sql, "zz9999");
 
     const [today] = await leadsByDay(sql, 7);
-    expect(today!.views).toBeGreaterThanOrEqual(4);
+    expect(today!.views).toBeGreaterThanOrEqual(5);
     expect(today!.leads).toBeGreaterThanOrEqual(1);
+    expect(today!.unconfirmed).toBeGreaterThanOrEqual(1);
     const row = (await leadsByListing(sql, 7)).find((r) => r.id === id);
-    expect(row).toMatchObject({ views: 4, leads: 1, clicks: 2, rate: 0.25 });
+    // The unconfirmed click (VX-OPS02) is not a contact.
+    expect(row).toMatchObject({ views: 5, leads: 1, clicks: 2, rate: 0.2 });
+    const funnel = await contactFunnel(sql, 7);
+    expect(funnel.contacts).toBeGreaterThanOrEqual(1);
+    expect(funnel.unconfirmed).toBeGreaterThanOrEqual(1);
+    const confirmedRefs = (await recentLeads(sql, { days: 7, confirmed: true, limit: 200 })).map(
+      (l) => l.refCode,
+    );
+    expect(confirmedRefs).toContain("VX-OPS01");
+    expect(confirmedRefs).not.toContain("VX-OPS02");
     expect(
       (await leadsBySeller(sql, 7)).find((s) => s.sellerId === null)?.leads,
     ).toBeGreaterThanOrEqual(1);
@@ -217,6 +238,7 @@ describe.skipIf(!url)("admin operations (database)", () => {
     const line = csv.split("\r\n").find((l) => l.includes("VX-OPS01"))!;
     expect(line).toContain(";whatsapp;2;");
     expect(line).toContain(';"insta;gram";');
+    expect(line).toContain(";sim;");
     expect(csv).not.toMatch(/ip_hash|ua_hash/);
   });
 });

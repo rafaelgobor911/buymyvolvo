@@ -643,3 +643,13 @@ Pergunta do dono do produto (17/12/2026): "a população de contas de instagram 
 - **Sugerir conta** cria a sugestão com o post como prova (ou soma a prova) e segue o fluxo de sempre: Conferir, Acompanhar ou Dispensar. Conta dispensada volta para conferir; conta já seguida fica registrada como acompanhada. **Pular** tira o anúncio da lista; uma repostagem do carro traz de volta.
 - **Tela do anúncio no admin** (post de hashtag sem @): as contas ligadas ao post e o mesmo campo. O histórico mostra "Informou a conta do post" e "Pulou a conta do post".
 - Nada é lido do post automaticamente. O @ digitado não vira crédito público: o "Anúncio de @…" continua vindo da API, quando a conta é acompanhada e a coleta assume o post.
+
+## Fase 18: contatos confirmados
+
+Pergunta do dono do produto (23/12/2026): "o painel admin mostra MUITO contato … não consigo acreditar que tem tudo isso de contato". Diagnóstico com duas consultas agregadas no SQL Editor (30 dias): 219 contatos para 1.015 visitas; 167 com origem na página do anúncio, de 166 aparelhos em 165 anúncios; 51 sem origem (link `/r/` aberto direto) de um mesmo "navegador"; 154 só em 19/12, 129 deles às 13h. Robôs que fingem ser navegador, trocam de IP a cada pedido e mandam o `Referer`. Aprovado ("Plano inteiro"):
+
+- **18.1 Clique confirmado:** botão assinado (HMAC do código, da rede que abriu a página e do minuto; 2 h), `Sec-Fetch-Site` igual a `same-origin` quando existe, e programa que se diz Chrome/Firefox moderno sem o cabeçalho é barrado. Barrado volta ao anúncio sem lead e sem telefone ("Toque no botão de novo"), com contagem diária por motivo. Sem os cabeçalhos (iPhone), passa: confirmado se veio da página, senão não confirmado.
+- **18.2 Link do contato na mensagem:** `{url}` passa a ser `/a/<ref>`; a prévia do aplicativo e a abertura em outra rede gravam só as datas e o aplicativo.
+- **18.3 Painéis:** só confirmados em Leads, Início, Acompanhamento, painel do vendedor e Vendedores; funil, filtrados por motivo, últimos contatos com os sinais, alerta de pico, visitas contadas pelo navegador; leads antigos reclassificados pela migration.
+- **18.4 Acompanhamento:** resposta "Não recebeu mensagem com esse código".
+- Limites conhecidos: um robô que rode um navegador de verdade, abra a página e clique da mesma rede passa como confirmado; o pico e os sinais da mensagem ajudam a enxergar isso. A assinatura vale por rede, não por aparelho: o celular que troca de Wi-Fi para 4G entre abrir a página e tocar no botão precisa tocar de novo.

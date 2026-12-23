@@ -52,14 +52,22 @@ const E2E_CLEANUP = `
 const E2E_FOLLOWUP = `
   begin;
   set local buymyvolvo.allow_lead_delete = 'on';
-  delete from public.leads where ref_code in ('EE-FUP001', 'EE-FUP002');
+  delete from public.leads where ref_code in ('EE-FUP001', 'EE-FUP002', 'EE-NCF001');
   commit;
   update public.app_settings set value = '3' where key = 'lead_followup_after_days';
-  insert into public.leads (listing_id, ref_code, channel, created_at, last_clicked_at) values
+  insert into public.leads (listing_id, ref_code, channel, created_at, last_clicked_at, confirmed,
+      fetch_site, fetch_user, from_listing_page, message_preview_at, message_preview_app,
+      link_opened_at) values
     ('00000000-0000-4000-8000-000000000063', 'EE-FUP001', 'whatsapp',
-      now() - interval '5 days', now() - interval '5 days'),
+      now() - interval '5 days', now() - interval '5 days', true, 'same-origin', true, true,
+      now() - interval '5 days', 'whatsapp', now() - interval '5 days'),
     ('00000000-0000-4000-8000-000000000063', 'EE-FUP002', 'whatsapp',
-      now() - interval '6 days', now() - interval '6 days');
+      now() - interval '6 days', now() - interval '6 days', true, 'same-origin', true, true,
+      null, null, null),
+    -- Phase 18: a click that got through without the browser's word; never asked about.
+    ('00000000-0000-4000-8000-000000000063', 'EE-NCF001', 'whatsapp',
+      now() - interval '4 days', now() - interval '4 days', false, null, null, false,
+      null, null, null);
 `;
 
 /**

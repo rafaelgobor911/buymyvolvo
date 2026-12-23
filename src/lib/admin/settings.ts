@@ -39,7 +39,7 @@ export const SETTINGS: SettingDef[] = [
   {
     key: "whatsapp_message_template",
     label: "Mensagem do comprador ao vendedor",
-    help: "Já vem escrita quando o comprador clica no botão do anúncio e abre o WhatsApp do vendedor (no Instagram, é a mensagem para copiar). Variáveis: {modelo}, {versao}, {ano}, {site}, {url} (link curto do anúncio) e {ref} (código do contato, obrigatório).",
+    help: "Já vem escrita quando o comprador clica no botão do anúncio e abre o WhatsApp do vendedor (no Instagram, é a mensagem para copiar). Variáveis: {modelo}, {versao}, {ano}, {site}, {url} (link curto do anúncio, um por contato: mostra se a mensagem chegou ao aplicativo e se o link foi aberto) e {ref} (código do contato, obrigatório).",
     kind: "message",
     group: "contact",
     fallback: DEFAULT_MESSAGE_TEMPLATE,
